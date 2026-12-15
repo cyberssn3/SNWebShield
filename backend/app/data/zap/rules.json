@@ -167,6 +167,150 @@
    "why": "This helps someone choose what to try against your site.",
    "fix": "Turn off the X-Powered-By header.",
    "snippet": true
+  },
+  "40018": {
+   "title": "Your site may be open to SQL injection",
+   "why": "Someone could send database commands through a form or address, and read or change your data.",
+   "fix": "Have a developer use parameterised queries (prepared statements) for every database call that uses visitor input.",
+   "snippet": false
+  },
+  "40019": {
+   "title": "Your site may be open to SQL injection",
+   "why": "Someone could send database commands through a form or address, and read or change your data.",
+   "fix": "Have a developer use parameterised queries (prepared statements) for every database call that uses visitor input.",
+   "snippet": false
+  },
+  "40020": {
+   "title": "Your site may be open to SQL injection",
+   "why": "Someone could send database commands through a form or address, and read or change your data.",
+   "fix": "Have a developer use parameterised queries (prepared statements) for every database call that uses visitor input.",
+   "snippet": false
+  },
+  "40021": {
+   "title": "Your site may be open to SQL injection",
+   "why": "Someone could send database commands through a form or address, and read or change your data.",
+   "fix": "Have a developer use parameterised queries (prepared statements) for every database call that uses visitor input.",
+   "snippet": false
+  },
+  "40022": {
+   "title": "Your site may be open to SQL injection",
+   "why": "Someone could send database commands through a form or address, and read or change your data.",
+   "fix": "Have a developer use parameterised queries (prepared statements) for every database call that uses visitor input.",
+   "snippet": false
+  },
+  "40027": {
+   "title": "Your site may be open to SQL injection",
+   "why": "Someone could send database commands through a form or address, and read or change your data.",
+   "fix": "Have a developer use parameterised queries (prepared statements) for every database call that uses visitor input.",
+   "snippet": false
+  },
+  "40012": {
+   "title": "Your site may be open to cross-site scripting (XSS)",
+   "why": "Text typed by a visitor is shown back on a page without being made safe, so an attacker could run their own script in another visitor's browser.",
+   "fix": "Escape or encode everything a visitor can type before it is shown, and add a Content Security Policy.",
+   "snippet": false
+  },
+  "40014": {
+   "title": "Your site may be open to cross-site scripting (XSS)",
+   "why": "Text typed by a visitor is shown back on a page without being made safe, so an attacker could run their own script in another visitor's browser.",
+   "fix": "Escape or encode everything a visitor can type before it is shown, and add a Content Security Policy.",
+   "snippet": false
+  },
+  "40016": {
+   "title": "Your site may be open to cross-site scripting (XSS)",
+   "why": "Text typed by a visitor is shown back on a page without being made safe, so an attacker could run their own script in another visitor's browser.",
+   "fix": "Escape or encode everything a visitor can type before it is shown, and add a Content Security Policy.",
+   "snippet": false
+  },
+  "40017": {
+   "title": "Your site may be open to cross-site scripting (XSS)",
+   "why": "Text typed by a visitor is shown back on a page without being made safe, so an attacker could run their own script in another visitor's browser.",
+   "fix": "Escape or encode everything a visitor can type before it is shown, and add a Content Security Policy.",
+   "snippet": false
+  },
+  "6": {
+   "title": "Your site may let visitors read files they should not",
+   "why": "A crafted address could reach files outside the folder the site is meant to serve.",
+   "fix": "Never build a file path from visitor input; allow only a fixed list of files and refuse '..' in names.",
+   "snippet": false
+  },
+  "7": {
+   "title": "Your site may load a file from another website on a visitor's request",
+   "why": "An attacker could make your server run or show content they host elsewhere.",
+   "fix": "Do not include files by an address given by the visitor; use a fixed list.",
+   "snippet": false
+  },
+  "90020": {
+   "title": "Your site may run system commands built from visitor input",
+   "why": "An attacker could make the server run their own commands.",
+   "fix": "Never pass visitor input to a system command; use library functions and a strict allow-list.",
+   "snippet": false
+  },
+  "90019": {
+   "title": "Your site may run code or templates built from visitor input",
+   "why": "An attacker could make the server run their own code.",
+   "fix": "Do not evaluate visitor input as code or as a template; use fixed templates and escape values.",
+   "snippet": false
+  },
+  "90035": {
+   "title": "Your site may run code or templates built from visitor input",
+   "why": "An attacker could make the server run their own code.",
+   "fix": "Do not evaluate visitor input as code or as a template; use fixed templates and escape values.",
+   "snippet": false
+  },
+  "90036": {
+   "title": "Your site may run code or templates built from visitor input",
+   "why": "An attacker could make the server run their own code.",
+   "fix": "Do not evaluate visitor input as code or as a template; use fixed templates and escape values.",
+   "snippet": false
+  },
+  "90023": {
+   "title": "Your site may read files through XML it receives (XXE)",
+   "why": "An attacker could send XML that makes the server read its own files.",
+   "fix": "Turn off external entities and DTDs in the XML parser.",
+   "snippet": false
+  },
+  "90021": {
+   "title": "Your site may pass visitor input into another system unsafely",
+   "why": "Input reaches a directory, XML path, include or header without being made safe.",
+   "fix": "Validate input against a strict allow-list and use the safe API of that system.",
+   "snippet": false
+  },
+  "40009": {
+   "title": "Your site may pass visitor input into another system unsafely",
+   "why": "Input reaches a directory, XML path, include or header without being made safe.",
+   "fix": "Validate input against a strict allow-list and use the safe API of that system.",
+   "snippet": false
+  },
+  "40003": {
+   "title": "Your site may pass visitor input into another system unsafely",
+   "why": "Input reaches a directory, XML path, include or header without being made safe.",
+   "fix": "Validate input against a strict allow-list and use the safe API of that system.",
+   "snippet": false
+  },
+  "20019": {
+   "title": "Your site may send visitors to any website an attacker chooses",
+   "why": "A link on your own domain could silently lead visitors to a fake page.",
+   "fix": "Redirect only to addresses on a fixed list, or use an internal page name instead of an address.",
+   "snippet": false
+  },
+  "40008": {
+   "title": "Your site may accept changed form or address values it should reject",
+   "why": "Changing a value in a request made the site fail or behave differently.",
+   "fix": "Validate every value on the server and refuse anything unexpected.",
+   "snippet": false
+  },
+  "90037": {
+   "title": "Your site may run system commands built from visitor input",
+   "why": "An attacker could make the server run their own commands.",
+   "fix": "Never pass visitor input to a system command; use library functions and a strict allow-list.",
+   "snippet": false
+  },
+  "90017": {
+   "title": "Your site may run code or templates built from visitor input",
+   "why": "An attacker could make the server run their own code.",
+   "fix": "Do not evaluate visitor input as code or as a template; use fixed templates and escape values.",
+   "snippet": false
   }
  }
 }

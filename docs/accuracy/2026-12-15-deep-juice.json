@@ -1,0 +1,450 @@
+{
+ "target": "OWASP Juice Shop (local)",
+ "study_id": "deepstudy-9f50bdaa80f8",
+ "run_at": "2026-12-15T10:26:14+00:00",
+ "state": "ok",
+ "detail": {
+  "mode": "deep",
+  "targets": [
+   "http://localhost"
+  ],
+  "selftest_at": 1797330064.962455,
+  "zap_version": "2.17.1",
+  "seeded_requests": 5,
+  "attack_policy": {
+   "policy": "cyberssn-deep",
+   "rules": [
+    "6",
+    "7",
+    "20019",
+    "40003",
+    "40008",
+    "40009",
+    "40012",
+    "40014",
+    "40016",
+    "40017",
+    "40018",
+    "40019",
+    "40020",
+    "40021",
+    "40022",
+    "40027",
+    "90017",
+    "90019",
+    "90020",
+    "90021",
+    "90023",
+    "90035",
+    "90036",
+    "90037"
+   ],
+   "strength": "LOW",
+   "threshold": "MEDIUM",
+   "oast": {
+    "active_scan_service": "none",
+    "callback_port": 0
+   }
+  },
+  "targets_attacked": 1,
+  "requests_by_method": {
+   "GET": 505,
+   "POST": 220
+  },
+  "urls": 30,
+  "alerts": 32,
+  "findings": 5,
+  "dropped_results": 0,
+  "unmapped_rules": [
+   "10028",
+   "40018"
+  ],
+  "requests": 706,
+  "proxy": {
+   "allowed": 706,
+   "refused": 0,
+   "refused_reasons": {},
+   "ips_contacted": [
+    "127.0.0.1"
+   ],
+   "hosts_allowed": [
+    "localhost"
+   ],
+   "bytes": 6430449
+  },
+  "seconds": 309.9,
+  "pages": 12
+ },
+ "alerts_by_rule": {
+  "10098 Cross-Domain Misconfiguration": 12,
+  "10038 Content Security Policy (CSP) Header Not Set": 12,
+  "10109 Modern Web Application": 3,
+  "10096 Timestamp Disclosure - Unix": 2,
+  "40018 SQL Injection": 2,
+  "10028 Off-site Redirect": 1
+ },
+ "score": {
+  "kind": "hand-made list of known weaknesses",
+  "classes": {
+   "sql_injection": {
+    "true_positives": [
+     "sqli-search",
+     "sqli-login"
+    ],
+    "misses": [],
+    "out_of_reach": [],
+    "not_in_ground_truth": []
+   },
+   "open_redirect": {
+    "true_positives": [],
+    "misses": [
+     "open-redirect"
+    ],
+    "out_of_reach": [],
+    "not_in_ground_truth": []
+   },
+   "path_traversal": {
+    "true_positives": [],
+    "misses": [
+     "ftp-path"
+    ],
+    "out_of_reach": [],
+    "not_in_ground_truth": []
+   },
+   "xss": {
+    "true_positives": [],
+    "misses": [],
+    "out_of_reach": [
+     {
+      "id": "xss-dom-search",
+      "why": "client-side only (DOM): needs a browser to run the page's script"
+     }
+    ],
+    "not_in_ground_truth": []
+   }
+  }
+ },
+ "lab_seeding": true,
+ "alerts": [
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/robots.txt",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/sitemap.xml",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/sitemap.xml",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/",
+   "param": "",
+   "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-te"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/sitemap.xml",
+   "param": "",
+   "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-te"
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/assets/public/favicon_js.ico",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/ftp",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/ftp",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/styles.css",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/rolldown-runtime-BoHGiXSq.js",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/chunk-DBPdFzgj.js",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/chunk-ChpS9ZCw.js",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/chunk-DUxhVIAN.js",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/polyfills.js",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10098",
+   "name": "Cross-Domain Misconfiguration",
+   "risk": "Medium",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/scripts.js",
+   "param": "",
+   "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/ftp/quarantine",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/ftp/coupons_2013.md.bak",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/ftp/eastere.gg",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/ftp/encrypt.pyc",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/ftp/package-lock.json.bak",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/ftp/package.json.bak",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/ftp/suspicious_errors.yml",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/ftp/.%5C..",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/ftp/",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/ftp/",
+   "param": "",
+   "evidence": "<a href=\"\">ftp</a>"
+  },
+  {
+   "rule": "10028",
+   "name": "Off-site Redirect",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/redirect?to=…",
+   "param": "to",
+   "evidence": ""
+  },
+  {
+   "rule": "10096",
+   "name": "Timestamp Disclosure - Unix",
+   "risk": "Low",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/api/Products",
+   "param": "",
+   "evidence": "1969196030"
+  },
+  {
+   "rule": "10096",
+   "name": "Timestamp Disclosure - Unix",
+   "risk": "Low",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/api/Products",
+   "param": "",
+   "evidence": "1970691216"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "POST",
+   "path": "/rest/user/login",
+   "param": "email",
+   "evidence": "HTTP/1.1 500 Internal Server Error"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/rest/products/search?q=…",
+   "param": "q",
+   "evidence": "HTTP/1.1 500 Internal Server Error"
+  }
+ ]
+}

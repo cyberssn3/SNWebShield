@@ -25,6 +25,7 @@ from uuid import uuid4
 
 from app.cli import zap_study
 from app.core import environment
+from app.core.config import settings
 from app.db.session import SessionLocal
 from app.services import job_engine
 from app.services import deep_scoring, egress_proxy, engine_zap_baseline, zap_deep, zap_lock, zap_selftest
@@ -105,6 +106,7 @@ def audit(name: str, action: str, detail: dict) -> None:
 async def study(name: str, report_dir: Path = REPORT_DIR) -> Path:
     target = TARGETS[name]
     await identify(name)
+    settings.zap_active_enabled = True      # this process only: the self-test must include its active-scan check (it is never saved anywhere)
     zap_lock.verified_install()
     slot = ZapSlot()
     if not await slot.acquire(0, None):
