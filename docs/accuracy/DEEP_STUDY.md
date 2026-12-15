@@ -53,9 +53,28 @@ Notes: the open redirect was seen by a *passive* rule (10028, "Off-site Redirect
 redirects (20019) did not confirm it, so it is counted as a miss for the attack. The ftp null-byte bypass needs a specific
 `%2500` payload that the low-strength path-traversal rule does not send.
 
-## OWASP Benchmark
-Pending (downloading and building in the background). Per-category scores will be added here: true-positive rate, false-positive
-rate and their difference per category, from the project's own `expectedresults` file.
+## OWASP Benchmark (commit 6fa3c606, 15 Dec 2026)
+Report: `docs/accuracy/2026-12-15-deep-benchmark.json`, state `ok`, 52 minutes. Lab only: built locally, listening on 127.0.0.1
+(Tomcat 8443, HSQLDB 9001, LDAP 10389), reached through the same egress proxy. The study attacks a sample of 40 labelled test cases
+per category (20 truly vulnerable, 20 safe; XPath has 15 vulnerable), picked by a stable hash from the project's `expectedresults-1.2.csv`
+(`backend/tools/make_benchmark_truth.py`). ZAP sent 114,634 requests; the proxy refused 0 and contacted only `localhost` (127.0.0.1).
 
+| Category | True positives | Misses | False positives | Safe cases (true negatives) | TPR | FPR | Benchmark score (TPR - FPR) |
+|---|---|---|---|---|---|---|---|
+| SQL injection | 8 | 12 | 0 | 20 | 40% | 0% | 40% |
+| Cross-site scripting | 10 | 10 | 0 | 20 | 50% | 0% | 50% |
+| Command injection | 7 | 13 | 0 | 20 | 35% | 0% | 35% |
+| Path traversal | 2 | 18 | 0 | 20 | 10% | 0% | 10% |
+| XPath injection | 0 | 15 | 0 | 20 | 0% | 0% | 0% |
+| LDAP injection | 0 | 20 | 0 | 20 | 0% | 0% | 0% |
+
+How to read it honestly:
+- **No false alarms in 120 safe cases**, but the attack finds only part of what is there. A Deep scan result is "found", never "all clear".
+- Only the form-field way in is tried (not headers or cookies), so the true-positive rate is a **lower bound** on what a human tester would find.
+- LDAP injection: this ZAP build has no rule for it (0% by construction). XPath injection: no rule in the allowed list matched.
+- Samples are small (20 per category): rates carry roughly +/- 20 points of uncertainty.
+- The proxy counts only plain-HTTP requests (3,170); HTTPS is an opaque tunnel, so the request total (114,634) is read from ZAP.
+- A first run was not counted: the request history exceeded the 5,000-entry safety limit and the scan was (correctly) reported
+  `could_not_check: requests_not_counted`. Deep scans now read ZAP's message counter instead. Its alerts matched the second run.
 ## DVWA
 Skipped for now (owner decision, 15 Dec 2026).

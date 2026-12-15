@@ -1181,5 +1181,5 @@ ZAP paused; live HTTPS proof and Z2–Z4 pending. `ZAP_ENABLED` is false by defa
 | Consent rows removed with a website's queued scan and with a deleted account; exported in "Download my data" | ✅ | `scans.discard_for_removal`, `account_deletion.BY_SCAN`, `data_export`; tests |
 | Deep scan button and consent dialog; deep scans labelled in history; Scan health reasons | ✅ | `DeepScanDialog.jsx`, `lib/deep.js`; `tests/deep.test.js` |
 | OWASP Top 10 coverage page (checked / partly / not checked, per website) | ✅ | `owasp_coverage.py`, `owasp_top10.json`, `OwaspCoverage.jsx`; `test_owasp_coverage.py` |
-| Pinned active-scan add-ons and the proof on Juice Shop, OWASP Benchmark and DVWA | ⏳ | see `docs/accuracy/DEEP_STUDY.md` (written when the proof runs) |
+| Pinned active-scan add-ons (owner-approved list of 11) and the proof on Juice Shop and OWASP Benchmark (DVWA skipped by decision) | ✅ | see `docs/accuracy/DEEP_STUDY.md`: Benchmark 120 safe cases, 0 false positives, true-positive rates 0-50% per category (lower bound, form fields only) |
 | TLS checks | ✅ built | weak-cipher test cannot run on this Windows OpenSSL: **verify on the Linux server at deployment** |

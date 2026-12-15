@@ -1,0 +1,1580 @@
+{
+ "target": "OWASP Benchmark (local)",
+ "study_id": "deepstudy-7767068b5986",
+ "run_at": "2026-12-15T17:03:21+00:00",
+ "state": "ok",
+ "detail": {
+  "mode": "deep",
+  "targets": [
+   "https://localhost/benchmark"
+  ],
+  "selftest_at": 1797351073.7022133,
+  "zap_version": "2.17.1",
+  "seeded_requests": 235,
+  "attack_policy": {
+   "policy": "cyberssn-deep",
+   "rules": [
+    "6",
+    "7",
+    "20019",
+    "40003",
+    "40008",
+    "40009",
+    "40012",
+    "40014",
+    "40016",
+    "40017",
+    "40018",
+    "40019",
+    "40020",
+    "40021",
+    "40022",
+    "40027",
+    "90017",
+    "90019",
+    "90020",
+    "90021",
+    "90023",
+    "90035",
+    "90036",
+    "90037"
+   ],
+   "strength": "LOW",
+   "threshold": "MEDIUM",
+   "oast": {
+    "active_scan_service": "none",
+    "callback_port": 0
+   }
+  },
+  "targets_attacked": 1,
+  "requests_total": 114634,
+  "requests_by_method": {},
+  "urls": 462,
+  "alerts": 132,
+  "findings": 16,
+  "dropped_results": 0,
+  "unmapped_rules": [
+   "10009",
+   "10031"
+  ],
+  "requests": 3170,
+  "proxy": {
+   "allowed": 3170,
+   "refused": 0,
+   "refused_reasons": {},
+   "ips_contacted": [
+    "127.0.0.1"
+   ],
+   "hosts_allowed": [
+    "localhost"
+   ],
+   "bytes": 173037661
+  },
+  "seconds": 3127.4,
+  "pages": 462
+ },
+ "alerts_by_rule": {
+  "40018 SQL Injection": 16,
+  "90003 Sub Resource Integrity Attribute Missing": 12,
+  "10202 Absence of Anti-CSRF Tokens": 12,
+  "10109 Modern Web Application": 12,
+  "10031 User Controllable HTML Element Attribute (Potential XSS)": 12,
+  "10024 Information Disclosure - Sensitive Information in URL": 12,
+  "40012 Cross Site Scripting (Reflected)": 10,
+  "90020 Remote OS Command Injection": 8,
+  "10009 In Page Banner Information Leak": 6,
+  "10055 CSP: Failure to Define Directive with No Fallback": 4,
+  "10055 CSP: script-src unsafe-inline": 4,
+  "10055 CSP: script-src unsafe-eval": 4,
+  "90022 Application Error Disclosure": 4,
+  "10023 Information Disclosure - Debug Error Messages": 4,
+  "6 Path Traversal": 3,
+  "90037 Remote OS Command Injection (Time Based)": 3,
+  "10038 Content Security Policy (CSP) Header Not Set": 2,
+  "10035 Strict-Transport-Security Header Not Set": 2,
+  "10027 Information Disclosure - Suspicious Comments": 1,
+  "40018 SQL Injection - Hypersonic SQL": 1
+ },
+ "score": {
+  "kind": "every test case labelled",
+  "classes": {
+   "path_traversal": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 18,
+    "tn": 20,
+    "false_positive_cases": [],
+    "missed_cases": [
+     "BenchmarkTest00011",
+     "BenchmarkTest00040",
+     "BenchmarkTest00061",
+     "BenchmarkTest00062",
+     "BenchmarkTest00264",
+     "BenchmarkTest00525",
+     "BenchmarkTest00619",
+     "BenchmarkTest00623",
+     "BenchmarkTest00785",
+     "BenchmarkTest01032",
+     "BenchmarkTest01034",
+     "BenchmarkTest01234",
+     "BenchmarkTest01403",
+     "BenchmarkTest01408",
+     "BenchmarkTest01571",
+     "BenchmarkTest01987",
+     "BenchmarkTest02302",
+     "BenchmarkTest02378"
+    ],
+    "true_positive_rate": 0.1,
+    "false_positive_rate": 0.0
+   },
+   "ldap_injection": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 20,
+    "tn": 20,
+    "false_positive_cases": [],
+    "missed_cases": [
+     "BenchmarkTest00012",
+     "BenchmarkTest00021",
+     "BenchmarkTest00044",
+     "BenchmarkTest00694",
+     "BenchmarkTest00947",
+     "BenchmarkTest01241",
+     "BenchmarkTest01242",
+     "BenchmarkTest01326",
+     "BenchmarkTest01490",
+     "BenchmarkTest01501",
+     "BenchmarkTest01568",
+     "BenchmarkTest01831",
+     "BenchmarkTest01832",
+     "BenchmarkTest01902",
+     "BenchmarkTest02036",
+     "BenchmarkTest02037",
+     "BenchmarkTest02196",
+     "BenchmarkTest02299",
+     "BenchmarkTest02305",
+     "BenchmarkTest02472"
+    ],
+    "true_positive_rate": 0.0,
+    "false_positive_rate": 0.0
+   },
+   "command_injection": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 13,
+    "tn": 20,
+    "false_positive_cases": [],
+    "missed_cases": [
+     "BenchmarkTest00077",
+     "BenchmarkTest00092",
+     "BenchmarkTest00567",
+     "BenchmarkTest00740",
+     "BenchmarkTest00979",
+     "BenchmarkTest00981",
+     "BenchmarkTest01531",
+     "BenchmarkTest01690",
+     "BenchmarkTest01938",
+     "BenchmarkTest02155",
+     "BenchmarkTest02343",
+     "BenchmarkTest02431",
+     "BenchmarkTest02512"
+    ],
+    "true_positive_rate": 0.35,
+    "false_positive_rate": 0.0
+   },
+   "sql_injection": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 12,
+    "tn": 20,
+    "false_positive_cases": [],
+    "missed_cases": [
+     "BenchmarkTest00106",
+     "BenchmarkTest00198",
+     "BenchmarkTest00342",
+     "BenchmarkTest00600",
+     "BenchmarkTest00606",
+     "BenchmarkTest01000",
+     "BenchmarkTest01005",
+     "BenchmarkTest01084",
+     "BenchmarkTest01471",
+     "BenchmarkTest02090",
+     "BenchmarkTest02092",
+     "BenchmarkTest02364"
+    ],
+    "true_positive_rate": 0.4,
+    "false_positive_rate": 0.0
+   },
+   "injection_other": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 15,
+    "tn": 20,
+    "false_positive_cases": [],
+    "missed_cases": [
+     "BenchmarkTest00207",
+     "BenchmarkTest00442",
+     "BenchmarkTest00607",
+     "BenchmarkTest01223",
+     "BenchmarkTest01224",
+     "BenchmarkTest01316",
+     "BenchmarkTest01478",
+     "BenchmarkTest01561",
+     "BenchmarkTest01734",
+     "BenchmarkTest01736",
+     "BenchmarkTest01892",
+     "BenchmarkTest01894",
+     "BenchmarkTest01974",
+     "BenchmarkTest02100",
+     "BenchmarkTest02189"
+    ],
+    "true_positive_rate": 0.0,
+    "false_positive_rate": 0.0
+   },
+   "xss": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 10,
+    "tn": 20,
+    "false_positive_cases": [],
+    "missed_cases": [
+     "BenchmarkTest00150",
+     "BenchmarkTest00155",
+     "BenchmarkTest00280",
+     "BenchmarkTest00301",
+     "BenchmarkTest00554",
+     "BenchmarkTest01050",
+     "BenchmarkTest01418",
+     "BenchmarkTest01424",
+     "BenchmarkTest01666",
+     "BenchmarkTest02055"
+    ],
+    "true_positive_rate": 0.5,
+    "false_positive_rate": 0.0
+   }
+  }
+ },
+ "lab_seeding": true,
+ "alerts": [
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/robots.txt",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10009",
+   "name": "In Page Banner Information Leak",
+   "risk": "Low",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/robots.txt",
+   "param": "",
+   "evidence": "Tomcat/9.0.12"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: Failure to Define Directive with No Fallback",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: script-src unsafe-inline",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: script-src unsafe-eval",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "10035",
+   "name": "Strict-Transport-Security Header Not Set",
+   "risk": "Low",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/robots.txt",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "10038",
+   "name": "Content Security Policy (CSP) Header Not Set",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/sitemap.xml",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10009",
+   "name": "In Page Banner Information Leak",
+   "risk": "Low",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/sitemap.xml",
+   "param": "",
+   "evidence": "Tomcat/9.0.12"
+  },
+  {
+   "rule": "10035",
+   "name": "Strict-Transport-Security Header Not Set",
+   "risk": "Low",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/sitemap.xml",
+   "param": "",
+   "evidence": ""
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: Failure to Define Directive with No Fallback",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/securecookie-Index.html",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: script-src unsafe-inline",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/securecookie-Index.html",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: script-src unsafe-eval",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/securecookie-Index.html",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: Failure to Define Directive with No Fallback",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/cmdi-Index.html",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: script-src unsafe-inline",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/cmdi-Index.html",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: script-src unsafe-eval",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/cmdi-Index.html",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/securecookie-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: Failure to Define Directive with No Fallback",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/ldapi-Index.html",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/cmdi-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: script-src unsafe-inline",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/ldapi-Index.html",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "10055",
+   "name": "CSP: script-src unsafe-eval",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/ldapi-Index.html",
+   "param": "Content-Security-Policy",
+   "evidence": "frame-ancestors 'self'; form-action 'self'; default-src 'unsafe-inline' 'unsafe-eval' 'self'; style-src 'unsafe-inline' 'self'; style-src-elem 'self' fonts.googleapis.com; font-src 'self' fonts.gstati"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/ldapi-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/pathtraver-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/sqli-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/trustbound-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/crypto-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/hash-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/xpathi-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/weakrand-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "90003",
+   "name": "Sub Resource Integrity Attribute Missing",
+   "risk": "Medium",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/xss-Index.html",
+   "param": "",
+   "evidence": "<link href=\"https://fonts.googleapis.com/css?family=Raleway:400,300,600\" rel=\"stylesheet\" type=\"text/css\">"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00077",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-00/BenchmarkTest00077\" method=\"POST\" id=\"FormBenchmarkTest00077\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00077",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00090",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-00/BenchmarkTest00090\" method=\"POST\" id=\"FormBenchmarkTest00090\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00090",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00092",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-00/BenchmarkTest00092\" method=\"POST\" id=\"FormBenchmarkTest00092\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00092",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00093",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-00/BenchmarkTest00093\" method=\"POST\" id=\"FormBenchmarkTest00093\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00093",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00567.html?BenchmarkTest00567=…",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-00/BenchmarkTest00567\" method=\"POST\" id=\"FormBenchmarkTest00567\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00567.html?BenchmarkTest00567=…",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00658.html?BenchmarkTest00658=…",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-00/BenchmarkTest00658\" method=\"POST\" id=\"FormBenchmarkTest00658\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00658.html?BenchmarkTest00658=…",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00659.html?BenchmarkTest00659=…",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00740.html?BenchmarkTest00740=…",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-00/BenchmarkTest00740\" method=\"POST\" id=\"FormBenchmarkTest00740\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00740.html?BenchmarkTest00740=…",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00741.html?BenchmarkTest00741=…",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-00/BenchmarkTest00741\" method=\"POST\" id=\"FormBenchmarkTest00741\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00741.html?BenchmarkTest00741=…",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest00978",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-01/BenchmarkTest00978\" method=\"POST\" id=\"FormBenchmarkTest00978\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest00978",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest00979",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-01/BenchmarkTest00979\" method=\"POST\" id=\"FormBenchmarkTest00979\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest00979",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest00981",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-01/BenchmarkTest00981\" method=\"POST\" id=\"FormBenchmarkTest00981\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10109",
+   "name": "Modern Web Application",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest00981",
+   "param": "",
+   "evidence": "<script src=\"/benchmark/js/jquery.min.js\" type=\"text/javascript\"></script>"
+  },
+  {
+   "rule": "10202",
+   "name": "Absence of Anti-CSRF Tokens",
+   "risk": "Medium",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01182.html?BenchmarkTest01182=…",
+   "param": "",
+   "evidence": "<form action=\"/benchmark/cmdi-01/BenchmarkTest01182\" method=\"POST\" id=\"FormBenchmarkTest01182\" autocomplete=\"off\">"
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-00/BenchmarkTest00377.html?BenchmarkTest00377=…",
+   "param": "BenchmarkTest00377",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-00/BenchmarkTest00384.html?BenchmarkTest00384=…",
+   "param": "BenchmarkTest00384",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-00/BenchmarkTest00468.html?BenchmarkTest00468=…",
+   "param": "BenchmarkTest00468",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-00/BenchmarkTest00471.html?BenchmarkTest00471=…",
+   "param": "BenchmarkTest00471",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-01/BenchmarkTest00554.html?BenchmarkTest00554=…",
+   "param": "BenchmarkTest00554",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-00/BenchmarkTest00474.html?BenchmarkTest00474=…",
+   "param": "BenchmarkTest00474",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-01/BenchmarkTest00644.html?BenchmarkTest00644=…",
+   "param": "BenchmarkTest00644",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-01/BenchmarkTest00646.html?BenchmarkTest00646=…",
+   "param": "BenchmarkTest00646",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-01/BenchmarkTest00881.html?BenchmarkTest00881=…",
+   "param": "BenchmarkTest00881",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-01/BenchmarkTest00712.html?BenchmarkTest00712=…",
+   "param": "BenchmarkTest00712",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-01/BenchmarkTest00884.html?BenchmarkTest00884=…",
+   "param": "BenchmarkTest00884",
+   "evidence": ""
+  },
+  {
+   "rule": "10031",
+   "name": "User Controllable HTML Element Attribute (Potential XSS)",
+   "risk": "Informational",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xss-01/BenchmarkTest00892.html?BenchmarkTest00892=…",
+   "param": "BenchmarkTest00892",
+   "evidence": ""
+  },
+  {
+   "rule": "10027",
+   "name": "Information Disclosure - Suspicious Comments",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/js/testsuiteutils.js",
+   "param": "",
+   "evidence": "// FIXME: This is a hack. Th"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00659?BenchmarkTest00659=…&password=…&username=…",
+   "param": "password",
+   "evidence": "password"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-00/BenchmarkTest00659?BenchmarkTest00659=…&password=…&username=…",
+   "param": "username",
+   "evidence": "username"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01516?BenchmarkTest01516=…&password=…&username=…",
+   "param": "password",
+   "evidence": "password"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01516?BenchmarkTest01516=…&password=…&username=…",
+   "param": "username",
+   "evidence": "username"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01531?BenchmarkTest01531=…&password=…&username=…",
+   "param": "password",
+   "evidence": "password"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01531?BenchmarkTest01531=…&password=…&username=…",
+   "param": "username",
+   "evidence": "username"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01672?BenchmarkTest01672=…&password=…&username=…",
+   "param": "password",
+   "evidence": "password"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01672?BenchmarkTest01672=…&password=…&username=…",
+   "param": "username",
+   "evidence": "username"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/ldapi-00/BenchmarkTest00021?BenchmarkTest00021=…&password=…&username=…",
+   "param": "password",
+   "evidence": "password"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/ldapi-00/BenchmarkTest00021?BenchmarkTest00021=…&password=…&username=…",
+   "param": "username",
+   "evidence": "username"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01689?BenchmarkTest01689=…&password=…&username=…",
+   "param": "password",
+   "evidence": "password"
+  },
+  {
+   "rule": "10024",
+   "name": "Information Disclosure - Sensitive Information in URL",
+   "risk": "Informational",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01689?BenchmarkTest01689=…&password=…&username=…",
+   "param": "username",
+   "evidence": "username"
+  },
+  {
+   "rule": "90022",
+   "name": "Application Error Disclosure",
+   "risk": "Low",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/sqli-01/BenchmarkTest00837?BenchmarkTest00837=…&password=…&username=…",
+   "param": "",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "10009",
+   "name": "In Page Banner Information Leak",
+   "risk": "Low",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/sqli-01/BenchmarkTest00837?BenchmarkTest00837=…&password=…&username=…",
+   "param": "",
+   "evidence": "Tomcat/9.0.12"
+  },
+  {
+   "rule": "10023",
+   "name": "Information Disclosure - Debug Error Messages",
+   "risk": "Low",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/sqli-01/BenchmarkTest00837?BenchmarkTest00837=…&password=…&username=…",
+   "param": "",
+   "evidence": "Internal Server Error"
+  },
+  {
+   "rule": "90022",
+   "name": "Application Error Disclosure",
+   "risk": "Low",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/sqli-05/BenchmarkTest02629?BenchmarkTest02629=…&password=…&username=…",
+   "param": "",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "10009",
+   "name": "In Page Banner Information Leak",
+   "risk": "Low",
+   "confidence": "High",
+   "method": "GET",
+   "path": "/benchmark/sqli-05/BenchmarkTest02629?BenchmarkTest02629=…&password=…&username=…",
+   "param": "",
+   "evidence": "Tomcat/9.0.12"
+  },
+  {
+   "rule": "10023",
+   "name": "Information Disclosure - Debug Error Messages",
+   "risk": "Low",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/sqli-05/BenchmarkTest02629?BenchmarkTest02629=…&password=…&username=…",
+   "param": "",
+   "evidence": "Internal Server Error"
+  },
+  {
+   "rule": "90022",
+   "name": "Application Error Disclosure",
+   "risk": "Low",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/sqli-01/BenchmarkTest00762",
+   "param": "",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "10009",
+   "name": "In Page Banner Information Leak",
+   "risk": "Low",
+   "confidence": "High",
+   "method": "POST",
+   "path": "/benchmark/sqli-01/BenchmarkTest00762",
+   "param": "",
+   "evidence": "Tomcat/9.0.12"
+  },
+  {
+   "rule": "10023",
+   "name": "Information Disclosure - Debug Error Messages",
+   "risk": "Low",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/sqli-01/BenchmarkTest00762",
+   "param": "",
+   "evidence": "Internal Server Error"
+  },
+  {
+   "rule": "90022",
+   "name": "Application Error Disclosure",
+   "risk": "Low",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/sqli-02/BenchmarkTest01000",
+   "param": "",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "10009",
+   "name": "In Page Banner Information Leak",
+   "risk": "Low",
+   "confidence": "High",
+   "method": "POST",
+   "path": "/benchmark/sqli-02/BenchmarkTest01000",
+   "param": "",
+   "evidence": "Tomcat/9.0.12"
+  },
+  {
+   "rule": "10023",
+   "name": "Information Disclosure - Debug Error Messages",
+   "risk": "Low",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/sqli-02/BenchmarkTest01000",
+   "param": "",
+   "evidence": "Internal Server Error"
+  },
+  {
+   "rule": "6",
+   "name": "Path Traversal",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/pathtraver-02/BenchmarkTest02465",
+   "param": "BenchmarkTest02465",
+   "evidence": "[drivers]"
+  },
+  {
+   "rule": "6",
+   "name": "Path Traversal",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/pathtraver-02/BenchmarkTest02465",
+   "param": "BenchmarkTest02465",
+   "evidence": "[drivers]"
+  },
+  {
+   "rule": "6",
+   "name": "Path Traversal",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/pathtraver-01/BenchmarkTest01496?username=…&password=…&BenchmarkTest01496=…",
+   "param": "BenchmarkTest01496",
+   "evidence": "[drivers]"
+  },
+  {
+   "rule": "40012",
+   "name": "Cross Site Scripting (Reflected)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/xss-00/BenchmarkTest00384",
+   "param": "BenchmarkTest00384",
+   "evidence": "<scrIpt>alert(1);</scRipt>"
+  },
+  {
+   "rule": "40012",
+   "name": "Cross Site Scripting (Reflected)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/xss-03/BenchmarkTest01590",
+   "param": "BenchmarkTest01590",
+   "evidence": "<scrIpt>alert(1);</scRipt>"
+  },
+  {
+   "rule": "40012",
+   "name": "Cross Site Scripting (Reflected)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/xss-04/BenchmarkTest02129",
+   "param": "BenchmarkTest02129",
+   "evidence": "<scrIpt>alert(1);</scRipt>"
+  },
+  {
+   "rule": "40012",
+   "name": "Cross Site Scripting (Reflected)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/xss-04/BenchmarkTest02234",
+   "param": "BenchmarkTest02234",
+   "evidence": "<scrIpt>alert(1);</scRipt>"
+  },
+  {
+   "rule": "40012",
+   "name": "Cross Site Scripting (Reflected)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/xss-05/BenchmarkTest02493",
+   "param": "BenchmarkTest02493",
+   "evidence": "<scrIpt>alert(1);</scRipt>"
+  },
+  {
+   "rule": "40012",
+   "name": "Cross Site Scripting (Reflected)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/xss-01/BenchmarkTest00644?username=…&password=…&BenchmarkTest00644=…",
+   "param": "BenchmarkTest00644",
+   "evidence": "<scrIpt>alert(1);</scRipt>"
+  },
+  {
+   "rule": "40012",
+   "name": "Cross Site Scripting (Reflected)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/xss-02/BenchmarkTest01263?username=…&password=…&BenchmarkTest01263=…",
+   "param": "BenchmarkTest01263",
+   "evidence": "<scrIpt>alert(1);</scRipt>"
+  },
+  {
+   "rule": "40012",
+   "name": "Cross Site Scripting (Reflected)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/xss-02/BenchmarkTest01268?username=…&password=…&BenchmarkTest01268=…",
+   "param": "BenchmarkTest01268",
+   "evidence": "<scrIpt>alert(1);</scRipt>"
+  },
+  {
+   "rule": "40012",
+   "name": "Cross Site Scripting (Reflected)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/xss-04/BenchmarkTest02133?username=…&password=…&BenchmarkTest02133=…",
+   "param": "BenchmarkTest02133",
+   "evidence": "<scrIpt>alert(1);</scRipt>"
+  },
+  {
+   "rule": "40012",
+   "name": "Cross Site Scripting (Reflected)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/xss-05/BenchmarkTest02608?username=…&password=…&BenchmarkTest02608=…",
+   "param": "BenchmarkTest02608",
+   "evidence": "<scrIpt>alert(1);</scRipt>"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "POST",
+   "path": "/benchmark/pathtraver-02/BenchmarkTest02378",
+   "param": "BenchmarkTest02378",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "POST",
+   "path": "/benchmark/sqli-00/BenchmarkTest00429",
+   "param": "BenchmarkTest00429",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection - Hypersonic SQL",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/sqli-01/BenchmarkTest00762",
+   "param": "BenchmarkTest00762",
+   "evidence": "org.hsql"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "POST",
+   "path": "/benchmark/sqli-01/BenchmarkTest00770",
+   "param": "BenchmarkTest00770",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "POST",
+   "path": "/benchmark/sqli-02/BenchmarkTest01381",
+   "param": "BenchmarkTest01381",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "POST",
+   "path": "/benchmark/sqli-02/BenchmarkTest01381",
+   "param": "BenchmarkTest01381",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "POST",
+   "path": "/benchmark/sqli-05/BenchmarkTest02287",
+   "param": "BenchmarkTest02287",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "POST",
+   "path": "/benchmark/xpathi-00/BenchmarkTest01316",
+   "param": "BenchmarkTest01316",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "POST",
+   "path": "/benchmark/xpathi-00/BenchmarkTest01316",
+   "param": "BenchmarkTest01316",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "POST",
+   "path": "/benchmark/xpathi-00/BenchmarkTest02189",
+   "param": "BenchmarkTest02189",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/sqli-03/BenchmarkTest01715?username=…&password=…&BenchmarkTest01715=…",
+   "param": "BenchmarkTest01715",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/sqli-03/BenchmarkTest01731?username=…&password=…&BenchmarkTest01731=…",
+   "param": "BenchmarkTest01731",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/sqli-05/BenchmarkTest02646?username=…&password=…&BenchmarkTest02646=…",
+   "param": "BenchmarkTest02646",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xpathi-00/BenchmarkTest00442?username=…&password=…&BenchmarkTest00442=…",
+   "param": "BenchmarkTest00442",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xpathi-00/BenchmarkTest01561?username=…&password=…&BenchmarkTest01561=…",
+   "param": "BenchmarkTest01561",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xpathi-00/BenchmarkTest01734?username=…&password=…&BenchmarkTest01734=…",
+   "param": "BenchmarkTest01734",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "40018",
+   "name": "SQL Injection",
+   "risk": "High",
+   "confidence": "Low",
+   "method": "GET",
+   "path": "/benchmark/xpathi-00/BenchmarkTest01736?username=…&password=…&BenchmarkTest01736=…",
+   "param": "BenchmarkTest01736",
+   "evidence": "HTTP/1.1 500"
+  },
+  {
+   "rule": "90020",
+   "name": "Remote OS Command Injection",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01609",
+   "param": "BenchmarkTest01609",
+   "evidence": "[fonts]"
+  },
+  {
+   "rule": "90020",
+   "name": "Remote OS Command Injection",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01609",
+   "param": "BenchmarkTest01609",
+   "evidence": "[fonts]"
+  },
+  {
+   "rule": "90020",
+   "name": "Remote OS Command Injection",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/cmdi-02/BenchmarkTest02150",
+   "param": "BenchmarkTest02150",
+   "evidence": "[fonts]"
+  },
+  {
+   "rule": "90020",
+   "name": "Remote OS Command Injection",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/cmdi-02/BenchmarkTest02411",
+   "param": "BenchmarkTest02411",
+   "evidence": "[fonts]"
+  },
+  {
+   "rule": "90020",
+   "name": "Remote OS Command Injection",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/cmdi-02/BenchmarkTest02414",
+   "param": "BenchmarkTest02414",
+   "evidence": "[fonts]"
+  },
+  {
+   "rule": "90020",
+   "name": "Remote OS Command Injection",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/cmdi-02/BenchmarkTest02496",
+   "param": "BenchmarkTest02496",
+   "evidence": "[fonts]"
+  },
+  {
+   "rule": "90020",
+   "name": "Remote OS Command Injection",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/cmdi-02/BenchmarkTest02433",
+   "param": "BenchmarkTest02433",
+   "evidence": "[fonts]"
+  },
+  {
+   "rule": "90020",
+   "name": "Remote OS Command Injection",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "GET",
+   "path": "/benchmark/cmdi-01/BenchmarkTest01689?username=…&password=…&BenchmarkTest01689=…",
+   "param": "BenchmarkTest01689",
+   "evidence": "[fonts]"
+  },
+  {
+   "rule": "90037",
+   "name": "Remote OS Command Injection (Time Based)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/cmdi-02/BenchmarkTest02411",
+   "param": "BenchmarkTest02411",
+   "evidence": ""
+  },
+  {
+   "rule": "90037",
+   "name": "Remote OS Command Injection (Time Based)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/cmdi-02/BenchmarkTest02414",
+   "param": "BenchmarkTest02414",
+   "evidence": ""
+  },
+  {
+   "rule": "90037",
+   "name": "Remote OS Command Injection (Time Based)",
+   "risk": "High",
+   "confidence": "Medium",
+   "method": "POST",
+   "path": "/benchmark/cmdi-02/BenchmarkTest02496",
+   "param": "BenchmarkTest02496",
+   "evidence": ""
+  }
+ ]
+}
