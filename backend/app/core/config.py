@@ -34,7 +34,7 @@ VERIFY_PREFIXES = (BRAND_FILE["verifyPrefix"], *BRAND_FILE["oldVerifyPrefixes"])
 
 
 class Settings(BaseSettings):
-    environment: Literal["development", "production"] = "development"   # ENVIRONMENT; anything else stops the start-up (app/core/environment.py)
+    environment: Literal["development", "production"] = "production"   # ENVIRONMENT; missing = production (fail safe); empty or any other value stops the start-up (app/core/environment.py)
     brand_name: str = BRAND_FILE["name"]      # BRAND_NAME: the product name in text, emails and reports
     brand_short: str = BRAND_FILE["short"]    # BRAND_SHORT: one word, for User-Agents, email subject tags and file names
     app_name: str = f"{BRAND_FILE['name']} API"

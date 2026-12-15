@@ -58,7 +58,7 @@ def check_request(plan: dict, website, consent_version, used_so_far: int, accoun
     if scans.is_test_target(website):
         raise HTTPException(422, "Test targets only allow standard scans.")
     if not available(account):
-        raise HTTPException(503, {"code": "deep_scan_unavailable", "message": "The Deep web app scan is not switched on for this server yet."})
+        raise HTTPException(403, {"code": "deep_scan_unavailable", "message": "The Deep web app scan is not available yet. It is coming soon."})
     if not plan.get("deep_scan"):
         details = limits.info("deep_scan", f"The Deep web app scan is not part of the {plan['label']} plan.", upgrade=limits.upgrade_helps(plan, "deep_scan"))
         raise limits.refused(402, "plan_feature", details, plan=plan["name"], plan_label=plan["label"])

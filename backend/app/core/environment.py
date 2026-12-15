@@ -1,4 +1,5 @@
-"""ENVIRONMENT: "development" (the default) or "production".
+"""ENVIRONMENT: "development" or "production". If it is MISSING it is production (fail safe: a forgotten line never opens the development-only tools).
+An empty or misspelled value stops the start-up. A development machine must say ENVIRONMENT=development in its .env.
 
 In production:
   * development-only tools (the accuracy benchmark, the CVE audit, ground truth import, any future dev token tool) REFUSE to run;

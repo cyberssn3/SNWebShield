@@ -20,10 +20,23 @@ def production(monkeypatch):
 
 # ---- the setting -----------------------------------------------------------------------------------------------------------------------------
 
-def test_the_default_is_development(monkeypatch):
+def test_a_missing_environment_is_production(monkeypatch, tmp_path):
     monkeypatch.delenv("ENVIRONMENT", raising=False)
-    assert Settings(_env_file=None).environment == "development"
-    assert settings.environment == "development" and not environment.is_production()
+    assert Settings(_env_file=None).environment == "production"
+    empty_env_file = tmp_path / ".env"
+    empty_env_file.write_text("JWT_SECRET_KEY=x\n", encoding="utf-8")             # a .env without the line behaves the same
+    assert Settings(_env_file=str(empty_env_file)).environment == "production"
+
+
+def test_a_missing_environment_never_opens_the_deep_scan_or_dev_tools(monkeypatch):
+    from types import SimpleNamespace
+    from app.services import deep_scan
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    monkeypatch.setattr(settings, "environment", Settings(_env_file=None).environment)
+    monkeypatch.setattr(settings, "zap_enabled", True)
+    monkeypatch.setattr(settings, "zap_active_enabled", True)
+    assert environment.is_production() and environment.refuse_in_production("a tool") is True
+    assert deep_scan.available(SimpleNamespace(role="admin")) is False
 
 
 @pytest.mark.parametrize("raw,expected", [("production", "production"), (" Production ", "production"), ("DEVELOPMENT", "development"), ("development", "development")])

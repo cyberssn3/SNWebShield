@@ -57,7 +57,7 @@ def test_it_is_refused_while_the_server_has_not_switched_it_on(client):
     _, _, headers = account_headers(client, plan="pro")
     site = add_verified(client, headers)
     refused = press(client, headers, site, scan_type="deep", consent_version=CONSENT)
-    assert refused.status_code == 503 and refused.json()["detail"]["code"] == "deep_scan_unavailable"
+    assert refused.status_code == 403 and refused.json()["detail"]["code"] == "deep_scan_unavailable"
 
 
 @pytest.mark.parametrize("consent", [None, "", "2020-01-1", "x" * 19])
@@ -274,4 +274,4 @@ def test_a_paying_customer_is_refused_while_the_customer_switch_is_off(client, m
     _, _, headers = account_headers(client, plan="pro")
     site = add_verified(client, headers)
     refused = press(client, headers, site, scan_type="deep", consent_version=CONSENT)
-    assert refused.status_code == 503 and refused.json()["detail"]["code"] == "deep_scan_unavailable"
+    assert refused.status_code == 403 and refused.json()["detail"]["code"] == "deep_scan_unavailable"
