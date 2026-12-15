@@ -80,7 +80,7 @@ After the six DETECT steps, a scan runs three more steps, each an **engine** wit
 
 **What the screen says.** Findings are grouped Critical, High, Medium, Low (red, orange, yellow, blue; the word is always shown), then **Needs checking**, then "Good to know" (Info). An empty list reads **"No findings from these checks"**, never "safe" or "clean", and a check that did not finish is listed under **"Could not check"** with the reason.
 
-**Limits worth knowing.** The weak-cipher test needs a weak cipher that this computer's OpenSSL can offer; on this Windows machine it cannot, so that single test is listed as "not available" in the step details (never counted as a pass) and will work on a Linux host whose OpenSSL has them. Joomla and Drupal versions are not matched yet. Distribution hints cover common Ubuntu, Debian and CentOS releases only. Nuclei is not part of 3A.
+**Limits worth knowing.** TLS checks are **built**. The weak-cipher test needs a weak cipher that this computer's OpenSSL can offer; on this Windows machine it cannot, so that single test is listed as "not available" in the step details (never counted as a pass). **To verify on the Linux server at deployment**, where OpenSSL can offer them. Joomla and Drupal versions are not matched yet. Distribution hints cover common Ubuntu, Debian and CentOS releases only. Nuclei is not part of 3A.
 
 Stored in `scan_findings` and `vuln_cache` (migration `0019_findings`); returned as `findings` by `GET /websites/{id}/scans/{scan_id}`.
 

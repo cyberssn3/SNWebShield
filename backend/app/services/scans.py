@@ -30,7 +30,7 @@ from app.core.config import settings
 from app.core.time import as_utc, utc_now
 from app.models.admin import Admin
 from app.models.jobs import ExecutionEvent
-from app.models.scan import ACTIVE_SCAN_STATES, Scan
+from app.models.scan import ACTIVE_SCAN_STATES, DeepScanConsent, Scan
 from app.models.website import Website
 from app.services import deep_scan, ip_policy, ownership, plans, scanner_identity
 from app.services import job_engine as engine
@@ -299,6 +299,8 @@ def discard_for_removal(db, website: Website) -> dict:
     audit entry. The worker notices within about a second (scan_guard), stops, and saves what it had found so far.
     """
     now = utc_now()
+    queued = select(Scan.id).where(Scan.website_id == website.id, Scan.status == "queued")
+    db.execute(delete(DeepScanConsent).where(DeepScanConsent.scan_id.in_(queued)).execution_options(synchronize_session=False))   # its scan never ran
     deleted = db.execute(delete(Scan).where(Scan.website_id == website.id, Scan.status == "queued")
                          .execution_options(synchronize_session=False)).rowcount
     stopped = 0

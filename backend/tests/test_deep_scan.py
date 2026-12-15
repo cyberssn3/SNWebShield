@@ -229,3 +229,15 @@ def test_a_policy_that_did_not_apply_stops_the_scan():
     with pytest.raises(Exception) as caught:
         asyncio.run(zap_deep.configure_active(Api(zap_deep.rule_ids() + ["40043"]), 30))
     assert "attack_rules_not_applied" in str(caught.value) or getattr(caught.value, "code", "") == "attack_rules_not_applied"
+
+
+def test_removing_a_website_with_a_queued_deep_scan_deletes_the_scan_and_its_consent_row(client, switched_on):
+    _, _, headers = account_headers(client, plan="pro")
+    site = add_verified(client, headers)
+    assert press(client, headers, site, scan_type="deep", consent_version=CONSENT).status_code == 200
+    removed = client.post(f"/api/v1/websites/{site}/remove", headers=headers, json={"confirm_domain": "example.com"})
+    assert removed.status_code == 200, removed.text
+    with SessionLocal() as db:
+        assert db.scalars(select(Scan).where(Scan.website_id == site)).all() == []
+        assert db.scalars(select(DeepScanConsent)).all() == []
+        assert db.scalars(select(ExecutionEvent).where(ExecutionEvent.action == "deep_scan_requested")).all()     # the audit event stays

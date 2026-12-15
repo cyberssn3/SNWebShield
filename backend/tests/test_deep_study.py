@@ -1,0 +1,136 @@
+"""The dev-only Deep scan proof tool: three fixed loopback targets, never in production, always audited, and a score that
+separates true positives, misses and false positives per class."""
+import asyncio
+
+import pytest
+from sqlalchemy import select
+
+from app.cli import deep_study, zap_study
+from app.core.config import settings
+from app.models.jobs import ExecutionEvent
+from app.services import deep_scoring, egress_proxy, engines
+
+
+def test_refused_in_production(monkeypatch, capsys):
+    monkeypatch.setattr(settings, "environment", "production")
+    monkeypatch.setattr(deep_study, "study", lambda *a: pytest.fail("it must not run"))
+    assert deep_study.main(["juice"]) == 3
+    assert "refuses to run" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("args", [[], ["example.com"], ["juice", "benchmark"], ["--host", "example.com"], ["JUICE"]])
+def test_only_one_of_the_three_fixed_names_is_accepted(monkeypatch, args):
+    monkeypatch.setattr(deep_study, "study", lambda *a: pytest.fail("it must not run"))
+    assert deep_study.main(args) == 2
+
+
+def test_targets_are_fixed_and_loopback_only():
+    assert deep_study.IP == "127.0.0.1" and set(deep_study.TARGETS) == {"juice", "benchmark", "dvwa"}
+    for name, target in deep_study.TARGETS.items():
+        proxy = deep_study.proxy_factory_for(target["port"])(host="localhost", ip="127.0.0.1", scan_id="x", methods=egress_proxy.DEEP_METHODS)
+        assert proxy.port_map == {80: target["port"]}
+        assert [ip for ip in ("127.0.0.1", "127.0.0.2", "10.0.0.5", "169.254.169.254", "93.184.216.34") if proxy.allow_ip(ip)] == ["127.0.0.1"]
+        assert proxy._refusal("example.com", 80, allowed_port=80) == "other_host"
+        assert proxy.methods == egress_proxy.DEEP_METHODS
+
+
+@pytest.mark.parametrize("host,ip", [("example.com", "127.0.0.1"), ("localhost", "10.0.0.5"), ("localhost", "93.184.216.34")])
+def test_proxy_serves_only_the_local_target(host, ip):
+    with pytest.raises(zap_study.Refused):
+        deep_study.proxy_factory_for(3000)(host=host, ip=ip, scan_id="x")
+
+
+def _ready(monkeypatch, *, marker="OWASP Juice Shop", selftest_ok=True):
+    from app.services.detect_versions import PortProbe, WebPage
+
+    async def probe(ip, port, host, timeout=0):
+        item = PortProbe(port=port)
+        item.web = WebPage(port=port, tls=False, status=200, headers={}, cookies=[], body=f"<title>{marker}</title>")
+        return item
+
+    async def ensure(*a):
+        return {"ok": selftest_ok, "failed": [] if selftest_ok else ["firewall"], "at": 0}
+
+    class Slot:
+        async def acquire(self, *a):
+            return True
+
+        def release(self):
+            pass
+
+    monkeypatch.setattr(deep_study, "probe_open_port", probe)
+    monkeypatch.setattr(deep_study.zap_selftest, "ensure", ensure)
+    monkeypatch.setattr(deep_study.zap_lock, "verified_install", lambda: None)
+    monkeypatch.setattr(deep_study, "ZapSlot", Slot)
+
+
+def test_nothing_runs_when_something_else_answers(monkeypatch, tmp_path):
+    _ready(monkeypatch, marker="Another app")
+    with pytest.raises(zap_study.Refused):
+        asyncio.run(deep_study.study("juice", tmp_path))
+
+
+def test_nothing_runs_when_the_self_test_fails(monkeypatch, tmp_path):
+    _ready(monkeypatch, selftest_ok=False)
+    monkeypatch.setattr(zap_study.StudyEngine, "_scan", lambda *a: pytest.fail("ZAP must not start"))
+    with pytest.raises(zap_study.Refused):
+        asyncio.run(deep_study.study("juice", tmp_path))
+
+
+def test_nothing_runs_without_an_audit_entry(monkeypatch, tmp_path):
+    _ready(monkeypatch)
+    monkeypatch.setattr(deep_study, "audit", lambda *a: (_ for _ in ()).throw(OSError("database not writable")))
+    monkeypatch.setattr(zap_study.StudyEngine, "_scan", lambda *a: pytest.fail("ZAP must not start"))
+    with pytest.raises(OSError):
+        asyncio.run(deep_study.study("juice", tmp_path))
+
+
+def test_a_run_is_a_deep_scan_audited_and_reported_with_its_score(monkeypatch, tmp_path):
+    _ready(monkeypatch)
+    seen = {}
+
+    async def scan(self, ctx, targets, guard, check):
+        seen.update(scan_type=ctx.scan_type, domain=ctx.domain, ip=ctx.ip, targets=targets)
+        self.raw = [{"rule": "40018", "name": "SQL Injection", "path": "/rest/products/search", "param": "q"}]
+        return engines.EngineResult("ok", [], {"requests": 9, "requests_by_method": {"GET": 8, "POST": 1}})
+
+    monkeypatch.setattr(zap_study.StudyEngine, "_scan", scan)
+    path = asyncio.run(deep_study.study("juice", tmp_path))
+    assert seen == {"scan_type": "deep", "domain": "localhost", "ip": "127.0.0.1", "targets": ["http://localhost"]}
+    assert path.name.endswith("-deep-juice.json")
+    with deep_study.SessionLocal() as db:
+        events = db.scalars(select(ExecutionEvent).where(ExecutionEvent.action.in_(["deep_study_started", "deep_study_finished"]))).all()
+    assert sorted(e.action for e in events) == ["deep_study_finished", "deep_study_started"]
+    assert all(e.detail["target"] == "127.0.0.1:3000" for e in events)
+
+
+# --- the score ---------------------------------------------------------------------------------------------------------
+
+ALERT = {"rule": "40018", "name": "SQL Injection", "path": "http://localhost/rest/products/search?q=x", "param": "q"}
+
+
+def test_entries_are_true_positives_misses_out_of_reach_or_not_in_the_ground_truth():
+    entries = [{"id": "search", "class": "sql_injection", "path": "/rest/products/search"},
+               {"id": "login", "class": "sql_injection", "path": "/rest/user/login"},
+               {"id": "dom", "class": "xss", "path": "/", "detectable_by_zap": False, "why": "client-side only"}]
+    other = {"rule": "40012", "name": "XSS", "path": "http://localhost/other", "param": "x"}
+    passive = {"rule": "10038", "name": "No CSP", "path": "http://localhost/"}
+    got = deep_scoring.score_entries([ALERT, other, passive], entries)
+    assert got["sql_injection"]["true_positives"] == ["search"] and got["sql_injection"]["misses"] == ["login"]
+    assert got["xss"]["out_of_reach"] == [{"id": "dom", "why": "client-side only"}]
+    assert [a["path"] for a in got["xss"]["not_in_ground_truth"]] == ["/other"]
+    assert "10038" not in str(got)       # a passive rule is never scored as an attack result
+
+
+def test_labelled_tests_give_exact_counts_per_class():
+    tests = {"BenchmarkTest00001": {"class": "sql_injection", "vulnerable": True},
+             "BenchmarkTest00002": {"class": "sql_injection", "vulnerable": True},
+             "BenchmarkTest00003": {"class": "sql_injection", "vulnerable": False},
+             "BenchmarkTest00004": {"class": "sql_injection", "vulnerable": False}}
+    alerts = [{"rule": "40018", "path": "http://localhost/benchmark/sqli-00/BenchmarkTest00001"},
+              {"rule": "40018", "path": "http://localhost/benchmark/sqli-00/BenchmarkTest00003"},
+              {"rule": "40012", "path": "http://localhost/benchmark/sqli-00/BenchmarkTest00002"}]       # wrong class: does not count
+    cell = deep_scoring.score_tests(alerts, tests)["sql_injection"]
+    assert (cell["tp"], cell["fn"], cell["fp"], cell["tn"]) == (1, 1, 1, 1)
+    assert cell["true_positive_rate"] == 0.5 and cell["false_positive_rate"] == 0.5
+    assert cell["missed_cases"] == ["BenchmarkTest00002"] and cell["false_positive_cases"] == ["BenchmarkTest00003"]

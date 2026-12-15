@@ -188,7 +188,7 @@ class RetiredTable(Base):
 
 
 class DeepScanConsent(Base):
-    """The tick-box consent given for ONE Deep scan: who agreed, to which exact text, and when. Never edited or removed."""
+    """The tick-box consent given for ONE Deep scan: who agreed, to which exact text, and when. Never edited; removed only with the scan when the account is deleted (the audit event stays)."""
     __tablename__ = "deep_scan_consents"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)

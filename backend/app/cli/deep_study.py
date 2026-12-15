@@ -1,0 +1,146 @@
+"""Deep web app scan proof on a LOCAL practice target. Development only.
+
+    python -m app.cli.deep_study juice        (OWASP Juice Shop on 127.0.0.1:3000)
+    python -m app.cli.deep_study benchmark    (OWASP Benchmark on 127.0.0.1:8080)
+    python -m app.cli.deep_study dvwa         (DVWA on 127.0.0.1:4280)
+
+* The three targets are fixed in this file, each on 127.0.0.1 and nowhere else. The only argument is one of those three names.
+  No setting or environment variable changes a target. Nothing is ever pointed at snitsolutions.in, sncyberacademy.com or any other
+  real site.
+* It refuses to run in production, refuses when what answers on the port is not the expected practice application, and refuses when it
+  cannot write its audit entry.
+* ZAP runs exactly as in a Deep scan: pinned files, passing self-test (firewall rule included), one ZAP at a time, only through the
+  egress proxy, the same attack-rule allow-list, the same limits. This tool's proxy connects to 127.0.0.1 only.
+* The production code that refuses loopback addresses is not changed: nothing here is reachable from the API or the scan worker.
+* The report (docs/accuracy/<date>-deep-<target>.json) lists every attack-rule alert and the score against the target's ground truth:
+  per class, the true positives, misses and false positives. Alert text is redacted like product evidence.
+"""
+import asyncio
+import json
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from types import SimpleNamespace
+from uuid import uuid4
+
+from app.cli import zap_study
+from app.core import environment
+from app.db.session import SessionLocal
+from app.services import job_engine
+from app.services import deep_scoring, egress_proxy, engine_zap_baseline, zap_deep, zap_lock, zap_selftest
+from app.services.detect_versions import probe_open_port
+from app.services.zap_slot import ZapSlot
+
+HOST, IP = "localhost", "127.0.0.1"
+TARGETS = {
+    "juice": {"port": 3000, "marker": "OWASP Juice Shop", "title": "OWASP Juice Shop (local)"},
+    "benchmark": {"port": 8080, "marker": "OWASP Benchmark", "title": "OWASP Benchmark (local)"},
+    "dvwa": {"port": 4280, "marker": "Damn Vulnerable Web Application", "title": "DVWA (local)"},
+}
+GROUND_TRUTH_DIR = Path(__file__).resolve().parents[3] / "data" / "ground_truth"
+REPORT_DIR = zap_study.REPORT_DIR
+
+
+def proxy_factory_for(port: int):
+    def factory(*, host: str, ip: str, scan_id: str, log_path=None, methods=egress_proxy.PASSIVE_METHODS):
+        if (host, ip) != (HOST, IP):
+            raise zap_study.Refused("the study proxy only serves the local practice target")
+        return egress_proxy.EgressProxy(host=HOST, ip=IP, scan_id=scan_id, log_path=log_path, methods=methods,
+                                        allow_ip=lambda address: address == IP, port_map={80: port})
+    return factory
+
+
+def make_engine(port: int):
+    class DeepStudyEngine(zap_study.StudyEngine):
+        proxy_factory = staticmethod(proxy_factory_for(port))
+    return DeepStudyEngine()
+
+
+async def identify(name: str):
+    target = TARGETS[name]
+    probe = await probe_open_port(IP, target["port"], HOST, timeout=30)
+    if not probe.web or target["marker"] not in probe.web.body:
+        raise zap_study.Refused(f"what answers on {IP}:{target['port']} is not {target['title']} (is it running?)")
+    return probe
+
+
+def load_truth(name: str) -> dict | None:
+    path = GROUND_TRUTH_DIR / f"{name}-active.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def score(alerts: list[dict], truth: dict | None) -> dict:
+    attack_alerts = [a for a in alerts if deep_scoring.alert_class(a)]
+    if not truth:
+        return {"note": "no ground truth file for this target", "attack_alerts": len(attack_alerts)}
+    if "tests" in truth:
+        return {"kind": "every test case labelled", "classes": deep_scoring.score_tests(alerts, truth["tests"])}
+    return {"kind": "hand-made list of known weaknesses", "classes": deep_scoring.score_entries(alerts, truth["entries"])}
+
+
+def audit(name: str, action: str, detail: dict) -> None:
+    """An audit entry that cannot be written stops the run (the caller does not catch this)."""
+    with SessionLocal() as db:
+        job_engine.event(db, action, detail={"target": f"{IP}:{TARGETS[name]['port']}", "target_name": name, **detail})
+        db.commit()
+
+
+async def study(name: str, report_dir: Path = REPORT_DIR) -> Path:
+    target = TARGETS[name]
+    await identify(name)
+    zap_lock.verified_install()
+    slot = ZapSlot()
+    if not await slot.acquire(0, None):
+        raise zap_study.Refused("another ZAP run is going on")
+    try:
+        check = await zap_selftest.ensure()
+        if not check["ok"]:
+            raise zap_study.Refused(f"the ZAP self-test failed: {check['failed']}")
+        scan_id = f"deepstudy-{uuid4().hex[:12]}"
+        audit(name, "deep_study_started", {"study_id": scan_id, "port": target["port"], "attack_rules": zap_deep.rule_ids()})
+        engine = make_engine(target["port"])
+        try:
+            ctx = SimpleNamespace(domain=HOST, ip=IP, scan_id=scan_id, scan_type="deep")
+            result = await engine._scan(ctx, [f"http://{HOST}"], None, check)
+        except BaseException as error:
+            audit(name, "deep_study_finished", {"study_id": scan_id, "result": "error", "error": type(error).__name__})
+            raise
+        audit(name, "deep_study_finished", {"study_id": scan_id, "result": result.state, "reason": result.detail.get("reason"),
+                                            "requests": result.detail.get("requests"), "methods": result.detail.get("requests_by_method")})
+    finally:
+        slot.release()
+    report = {"target": target["title"], "study_id": scan_id, "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
+              "state": result.state, "detail": {k: v for k, v in result.detail.items() if k != "proxy_log"},
+              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, load_truth(name)), "alerts": engine.raw}
+    report_dir.mkdir(parents=True, exist_ok=True)
+    path = report_dir / f"{datetime.now(UTC).date().isoformat()}-deep-{name}.json"
+    path.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
+def _count_rules(alerts: list[dict]) -> dict:
+    counts: dict = {}
+    for a in alerts:
+        key = f"{a.get('rule')} {a.get('name')}"
+        counts[key] = counts.get(key, 0) + 1
+    return dict(sorted(counts.items(), key=lambda kv: -kv[1]))
+
+
+def main(argv=None) -> int:
+    if environment.refuse_in_production("deep_study"):
+        return 3
+    args = sys.argv[1:] if argv is None else list(argv)
+    if len(args) != 1 or args[0] not in TARGETS:
+        print(f"deep_study takes exactly one argument, one of: {', '.join(TARGETS)}. The targets are fixed.")
+        return 2
+    try:
+        path = asyncio.run(study(args[0]))
+    except (zap_study.Refused, zap_lock.LockError) as error:
+        print(f"Not run: {error}")
+        return 1
+    print(f"Report written to {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
