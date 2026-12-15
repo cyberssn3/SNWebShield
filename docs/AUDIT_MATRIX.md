@@ -1166,3 +1166,20 @@ ZAP paused; live HTTPS proof and Z2–Z4 pending. `ZAP_ENABLED` is false by defa
 - Audit: 91 `finding_fixed_withdrawn` entries and 1 `fixed_records_corrected` entry; the earlier `finding_fixed` entries are kept.
 - Backup: `%USERPROFILE%\SNWebShield-Backups\snwebshield-before-fixed-correction-20261207T105139792498Z.db` (not removed by the update script's clean-up).
 - Tests: `test_reopen_unproven.py`.
+
+## Deep web app scan (feat/deep-scan, v1.1; migration 0038 shown to the owner before merging)
+| Requirement | Status | Evidence |
+|---|---|---|
+| Opt-in, Pro and Business only, daily quota, never on a test target, never scheduled | ✅ | `deep_scan.py`, `plans.json`; `test_deep_scan.py` (plan, quota, test target, scheduling) |
+| Per-scan consent: exact versioned text, stored with version, hash, user and time; audit event | ✅ | `deep_scan_consents` (0038); `test_deep_scan.py::test_a_ticked_consent_...`, `test_without_this_scans_consent_...` |
+| Plan, switch and consent re-checked when the scan starts; lost ownership refuses before anything is contacted | ✅ | `scans.execute`; `test_a_downgrade_or_switch_off_...`, `test_lost_ownership_...` |
+| Off by default (`ZAP_ENABLED` and `ZAP_ACTIVE_ENABLED`); no quiet fall-back to the passive scan | ✅ | `engine_zap_baseline.run`; `test_it_is_refused_while_the_server_has_not_switched_it_on` |
+| Egress proxy: POST and OPTIONS only for a Deep scan, only to the verified host and pinned IP; the passive proxy is unchanged | ✅ | `egress_proxy.DEEP_METHODS`; `test_the_passive_proxy_still_refuses_post_...` |
+| Attack rules limited to an allow-list; no outside-callback, crash or cloud-metadata rules; policy read back or the scan stops | ✅ | `active_rules.json`, `zap_deep.configure_active`; `test_the_attack_rule_list_...`, `test_a_policy_that_did_not_apply_...` |
+| A scan cut short or failed is "could not check", never "clean" | ✅ | `attack_time_limit`, `attack_rules_not_applied` reasons; coverage wording |
+| Local proof tool: three fixed loopback targets, refused in production, audited, scored per class | ✅ | `cli/deep_study.py`, `deep_scoring.py`; `test_deep_study.py` |
+| Consent rows removed with a website's queued scan and with a deleted account; exported in "Download my data" | ✅ | `scans.discard_for_removal`, `account_deletion.BY_SCAN`, `data_export`; tests |
+| Deep scan button and consent dialog; deep scans labelled in history; Scan health reasons | ✅ | `DeepScanDialog.jsx`, `lib/deep.js`; `tests/deep.test.js` |
+| OWASP Top 10 coverage page (checked / partly / not checked, per website) | ✅ | `owasp_coverage.py`, `owasp_top10.json`, `OwaspCoverage.jsx`; `test_owasp_coverage.py` |
+| Pinned active-scan add-ons and the proof on Juice Shop, OWASP Benchmark and DVWA | ⏳ | see `docs/accuracy/DEEP_STUDY.md` (written when the proof runs) |
+| TLS checks | ✅ built | weak-cipher test cannot run on this Windows OpenSSL: **verify on the Linux server at deployment** |
