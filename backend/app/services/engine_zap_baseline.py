@@ -191,6 +191,10 @@ class ZapBaselineEngine(engines.Engine):
     title = "Page-by-page web checks (ZAP)"
     proxy_factory = staticmethod(egress_proxy.EgressProxy)      # tests replace this to reach a loopback fixture
 
+    async def narrow(self, api, ctx) -> None:
+        """Lab hook, called right after the scope is set up and before anything is crawled. A product scan never narrows its scope here."""
+        return None
+
     async def seed(self, api, ctx) -> int:
         """Addresses to hand ZAP before the attack rules run. A product scan never seeds anything (it only attacks what its crawl found);
         the dev-only study tool does, for practice targets whose pages the classic crawler cannot see."""
@@ -252,6 +256,7 @@ class ZapBaselineEngine(engines.Engine):
                                          max(30, deadline - time.monotonic() - settings.zap_passive_seconds - attack_seconds)) / len(targets)
                     # ZAP's own limit is in whole minutes: rounded UP, so that our timer is the one that cuts and the cut is never missed
                     await configure(zap.api, ctx.domain, max(1, math.ceil(spider_seconds / 60)), deep=deep)
+                    await self.narrow(zap.api, ctx)
                     crawled = await crawl(zap.api, targets, guard, deadline, spider_seconds)
                     if deep:
                         detail["seeded_requests"] = await self.seed(zap.api, ctx)
@@ -261,10 +266,17 @@ class ZapBaselineEngine(engines.Engine):
                         crawled["cut"] = sorted(set(crawled["cut"]) | set(attacked["cut"]))
                         detail["targets_attacked"] = attacked["targets_attacked"]
                     found = await self.collect(zap.api, ctx.domain, zap_findings.load_rules())
-                    try:
-                        methods = await request_methods(zap.api, guard, pages)
-                    except zap_runner.ZapError as error:      # the findings are kept; the run is just not trusted as complete
-                        methods, uncounted = {}, error.code
+                    if deep:
+                        # A Deep scan sends tens of thousands of requests: reading each one back to count methods is not possible. What it may send is
+                        # enforced by the egress proxy (plain-HTTP methods) and by the attack-rule list; the total is read from ZAP and recorded.
+                        methods = {}
+                        detail["requests_total"] = int((await zap.api.acall("core", "view", "numberOfMessages")).get("numberOfMessages", 0))
+                        pages = set(range(crawled["urls"]))
+                    else:
+                        try:
+                            methods = await request_methods(zap.api, guard, pages)
+                        except zap_runner.ZapError as error:      # the findings are kept; the run is just not trusted as complete
+                            methods, uncounted = {}, error.code
             except zap_runner.ZapError as error:
                 detail.update(reason=error.code, proxy=proxy.summary())
                 return engines.EngineResult("could_not_check", [], detail)

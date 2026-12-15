@@ -35,7 +35,7 @@ from app.services.zap_slot import ZapSlot
 HOST, IP = "localhost", "127.0.0.1"
 TARGETS = {
     "juice": {"truth": "juice-shop", "port": 3000, "marker": "OWASP Juice Shop", "title": "OWASP Juice Shop (local)", "scheme": "http"},
-    "benchmark": {"port": 8443, "marker": "OWASP Benchmark", "title": "OWASP Benchmark (local)", "scheme": "https", "probe_path": "/benchmark/",
+    "benchmark": {"port": 8443, "marker": "OWASP Benchmark", "title": "OWASP Benchmark (local)", "scheme": "https", "base": "/benchmark",
                   "lab": {"requests_per_second": 60, "minutes": 300, "threads": 6, "delay_ms": 0}},
     "dvwa": {"port": 4280, "marker": "Damn Vulnerable Web Application", "title": "DVWA (local)"},
 }
@@ -61,9 +61,22 @@ def raw_request(seed: dict, scheme: str = "http") -> str:
     return "\r\n".join(lines) + "\r\n\r\n" + body
 
 
-def make_engine(port: int, seeds: list | None = None, scheme: str = "http"):
+def outside_sample_regex(names: list[str]) -> str:
+    """Matches every Benchmark test page that is NOT one of the sampled cases (they are neither crawled nor attacked in the lab)."""
+    return rf"^https?://[^/]+/benchmark/.*BenchmarkTest(?!(?:{'|'.join(n[-5:] for n in sorted(names))})(?:\D|$))\d{{5}}.*$"
+
+
+def make_engine(port: int, seeds: list | None = None, scheme: str = "http", only_tests: list[str] | None = None):
     class DeepStudyEngine(zap_study.StudyEngine):
         proxy_factory = staticmethod(proxy_factory_for(port))
+
+        async def narrow(self, api, ctx) -> None:
+            """LAB ONLY: keep the crawl and the attack on the sampled test cases, so the run finishes in hours instead of days."""
+            if only_tests:
+                regex = outside_sample_regex(only_tests)
+                await api.acall("context", "action", "excludeFromContext", contextName="scan", regex=regex)
+                await api.acall("spider", "action", "excludeFromScan", regex=regex)
+                await api.acall("ascan", "action", "excludeFromScan", regex=regex)
 
         async def seed(self, api, ctx) -> int:
             """LAB ONLY: the practice app's known addresses and API paths, because its classic crawl cannot see them. Sent through the same proxy."""
@@ -75,8 +88,25 @@ def make_engine(port: int, seeds: list | None = None, scheme: str = "http"):
     return DeepStudyEngine()
 
 
+def _read_start_page(target: dict) -> str:
+    import ssl
+    import urllib.request
+    context = ssl.create_default_context()
+    context.check_hostname, context.verify_mode = False, ssl.CERT_NONE
+    try:
+        with urllib.request.urlopen(f"{target['scheme']}://{IP}:{target['port']}{target['base']}/Index.html", context=context, timeout=20) as answer:
+            return answer.read(200_000).decode("utf-8", "replace")
+    except OSError:
+        return ""
+
+
 async def identify(name: str):
     target = TARGETS[name]
+    if target.get("base"):      # an application under a path: read its own start page (127.0.0.1 only; its self-made certificate cannot be verified)
+        body = await asyncio.to_thread(_read_start_page, target)
+        if target["marker"] not in body:
+            raise zap_study.Refused(f"what answers on {IP}:{target['port']} is not {target['title']} (is it running?)")
+        return None
     probe = await probe_open_port(IP, target["port"], HOST, timeout=30)      # (TLS is detected from the answer)
     if not probe.web or target["marker"] not in probe.web.body:
         raise zap_study.Refused(f"what answers on {IP}:{target['port']} is not {target['title']} (is it running?)")
@@ -129,7 +159,8 @@ async def _study(name: str, report_dir: Path) -> Path:
         scan_id = f"deepstudy-{uuid4().hex[:12]}"
         audit(name, "deep_study_started", {"study_id": scan_id, "port": target["port"], "attack_rules": zap_deep.rule_ids()})
         truth = load_truth(name)
-        engine = make_engine(target["port"], (truth or {}).get("seed_requests"), target["scheme"])
+        engine = make_engine(target["port"], (truth or {}).get("seed_requests"), target["scheme"],
+                             list(((truth or {}).get("tests") or {}).keys()) if target.get("base") else None)
         lab = target.get("lab")
         if lab:      # a practice target on this computer may be attacked faster than a customer's site ever would be
             settings.zap_deep_requests_per_second = lab["requests_per_second"]
@@ -137,7 +168,7 @@ async def _study(name: str, report_dir: Path) -> Path:
             zap_deep.THREADS_PER_HOST, zap_deep.DELAY_MS = lab["threads"], lab["delay_ms"]
         try:
             ctx = SimpleNamespace(domain=HOST, ip=IP, scan_id=scan_id, scan_type="deep")
-            result = await engine._scan(ctx, [f"{target['scheme']}://{HOST}"], None, check)
+            result = await engine._scan(ctx, [f"{target['scheme']}://{HOST}{target.get('base', '')}"], None, check)
         except BaseException as error:
             audit(name, "deep_study_finished", {"study_id": scan_id, "result": "error", "error": type(error).__name__})
             raise
