@@ -1122,6 +1122,7 @@ ZAP paused; live HTTPS proof and Z2–Z4 pending. `ZAP_ENABLED` is false by defa
 
 ## update-run.ps1 backup cleanup (feat/backup-cleanup, 5 Dec 2026)
 - Refuses to start, before stopping the app, with less than 2 GB free on the system drive.
+- Pre-flight, before the app is stopped or anything is backed up: the scheduled task `SNWebShield-Supervisor` must exist and be enabled, otherwise it stops with "SNWebShield-Supervisor is disabled - enable it first" and nothing is changed (found 16 Dec 2026: a disabled task made an update fail at the start step and roll back). Test: `test_a_disabled_or_missing_task_stops_everything_before_the_app_is_stopped_or_backed_up`.
 - After a successful update only: of `snwebshield-before-update-*.db` and `snwebshield-before-copy-*.db`, keeps the newest 10 and deletes any older than 30 days. Never the backup just made, never other files.
 - Tests: `test_update_run.py`.
 
