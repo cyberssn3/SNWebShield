@@ -34,8 +34,9 @@ from app.services.zap_slot import ZapSlot
 
 HOST, IP = "localhost", "127.0.0.1"
 TARGETS = {
-    "juice": {"truth": "juice-shop", "port": 3000, "marker": "OWASP Juice Shop", "title": "OWASP Juice Shop (local)"},
-    "benchmark": {"port": 8080, "marker": "OWASP Benchmark", "title": "OWASP Benchmark (local)"},
+    "juice": {"truth": "juice-shop", "port": 3000, "marker": "OWASP Juice Shop", "title": "OWASP Juice Shop (local)", "scheme": "http"},
+    "benchmark": {"port": 8443, "marker": "OWASP Benchmark", "title": "OWASP Benchmark (local)", "scheme": "https", "probe_path": "/benchmark/",
+                  "lab": {"requests_per_second": 60, "minutes": 300, "threads": 6, "delay_ms": 0}},
     "dvwa": {"port": 4280, "marker": "Damn Vulnerable Web Application", "title": "DVWA (local)"},
 }
 GROUND_TRUTH_DIR = Path(__file__).resolve().parents[3] / "data" / "ground_truth"
@@ -43,24 +44,24 @@ REPORT_DIR = zap_study.REPORT_DIR
 
 
 def proxy_factory_for(port: int):
-    def factory(*, host: str, ip: str, scan_id: str, log_path=None, methods=egress_proxy.PASSIVE_METHODS):
+    def factory(*, host: str, ip: str, scan_id: str, log_path=None, methods=egress_proxy.PASSIVE_METHODS, max_connections=None):
         if (host, ip) != (HOST, IP):
             raise zap_study.Refused("the study proxy only serves the local practice target")
-        return egress_proxy.EgressProxy(host=HOST, ip=IP, scan_id=scan_id, log_path=log_path, methods=methods,
-                                        allow_ip=lambda address: address == IP, port_map={80: port})
+        return egress_proxy.EgressProxy(host=HOST, ip=IP, scan_id=scan_id, log_path=log_path, methods=methods, max_connections=max_connections,
+                                        allow_ip=lambda address: address == IP, port_map={80: port, 443: port})
     return factory
 
 
-def raw_request(seed: dict) -> str:
+def raw_request(seed: dict, scheme: str = "http") -> str:
     """One seed as a plain HTTP request to the practice target. Seeds are fixed lists in our own ground-truth file, with made-up values only."""
     body = seed.get("body") or ""
-    lines = [f"{seed['method']} http://{HOST}{seed['path']} HTTP/1.1", f"Host: {HOST}"]
+    lines = [f"{seed['method']} {scheme}://{HOST}{seed['path']} HTTP/1.1", f"Host: {HOST}"]
     if body:
         lines += [f"Content-Type: {seed.get('content_type', 'application/json')}", f"Content-Length: {len(body.encode())}"]
     return "\r\n".join(lines) + "\r\n\r\n" + body
 
 
-def make_engine(port: int, seeds: list | None = None):
+def make_engine(port: int, seeds: list | None = None, scheme: str = "http"):
     class DeepStudyEngine(zap_study.StudyEngine):
         proxy_factory = staticmethod(proxy_factory_for(port))
 
@@ -68,7 +69,7 @@ def make_engine(port: int, seeds: list | None = None):
             """LAB ONLY: the practice app's known addresses and API paths, because its classic crawl cannot see them. Sent through the same proxy."""
             done = 0
             for item in seeds or []:
-                await api.acall("core", "action", "sendRequest", request=raw_request(item), followRedirects="false")
+                await api.acall("core", "action", "sendRequest", request=raw_request(item, scheme), followRedirects="false")
                 done += 1
             return done
     return DeepStudyEngine()
@@ -76,7 +77,7 @@ def make_engine(port: int, seeds: list | None = None):
 
 async def identify(name: str):
     target = TARGETS[name]
-    probe = await probe_open_port(IP, target["port"], HOST, timeout=30)
+    probe = await probe_open_port(IP, target["port"], HOST, timeout=30)      # (TLS is detected from the answer)
     if not probe.web or target["marker"] not in probe.web.body:
         raise zap_study.Refused(f"what answers on {IP}:{target['port']} is not {target['title']} (is it running?)")
     return probe
@@ -104,6 +105,16 @@ def audit(name: str, action: str, detail: dict) -> None:
 
 
 async def study(name: str, report_dir: Path = REPORT_DIR) -> Path:
+    """Runs the study with some settings changed for THIS process only, and puts every one of them back afterwards."""
+    saved = (settings.zap_active_enabled, settings.zap_deep_requests_per_second, settings.zap_deep_minutes, zap_deep.THREADS_PER_HOST, zap_deep.DELAY_MS)
+    try:
+        return await _study(name, report_dir)
+    finally:
+        (settings.zap_active_enabled, settings.zap_deep_requests_per_second, settings.zap_deep_minutes,
+         zap_deep.THREADS_PER_HOST, zap_deep.DELAY_MS) = saved
+
+
+async def _study(name: str, report_dir: Path) -> Path:
     target = TARGETS[name]
     await identify(name)
     settings.zap_active_enabled = True      # this process only: the self-test must include its active-scan check (it is never saved anywhere)
@@ -118,10 +129,15 @@ async def study(name: str, report_dir: Path = REPORT_DIR) -> Path:
         scan_id = f"deepstudy-{uuid4().hex[:12]}"
         audit(name, "deep_study_started", {"study_id": scan_id, "port": target["port"], "attack_rules": zap_deep.rule_ids()})
         truth = load_truth(name)
-        engine = make_engine(target["port"], (truth or {}).get("seed_requests"))
+        engine = make_engine(target["port"], (truth or {}).get("seed_requests"), target["scheme"])
+        lab = target.get("lab")
+        if lab:      # a practice target on this computer may be attacked faster than a customer's site ever would be
+            settings.zap_deep_requests_per_second = lab["requests_per_second"]
+            settings.zap_deep_minutes = lab["minutes"]
+            zap_deep.THREADS_PER_HOST, zap_deep.DELAY_MS = lab["threads"], lab["delay_ms"]
         try:
             ctx = SimpleNamespace(domain=HOST, ip=IP, scan_id=scan_id, scan_type="deep")
-            result = await engine._scan(ctx, [f"http://{HOST}"], None, check)
+            result = await engine._scan(ctx, [f"{target['scheme']}://{HOST}"], None, check)
         except BaseException as error:
             audit(name, "deep_study_finished", {"study_id": scan_id, "result": "error", "error": type(error).__name__})
             raise

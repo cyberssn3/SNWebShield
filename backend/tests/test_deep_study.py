@@ -28,7 +28,7 @@ def test_targets_are_fixed_and_loopback_only():
     assert deep_study.IP == "127.0.0.1" and set(deep_study.TARGETS) == {"juice", "benchmark", "dvwa"}
     for name, target in deep_study.TARGETS.items():
         proxy = deep_study.proxy_factory_for(target["port"])(host="localhost", ip="127.0.0.1", scan_id="x", methods=egress_proxy.DEEP_METHODS)
-        assert proxy.port_map == {80: target["port"]}
+        assert proxy.port_map == {80: target["port"], 443: target["port"]}
         assert [ip for ip in ("127.0.0.1", "127.0.0.2", "10.0.0.5", "169.254.169.254", "93.184.216.34") if proxy.allow_ip(ip)] == ["127.0.0.1"]
         assert proxy._refusal("example.com", 80, allowed_port=80) == "other_host"
         assert proxy.methods == egress_proxy.DEEP_METHODS

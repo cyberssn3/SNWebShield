@@ -240,7 +240,7 @@ class ZapBaselineEngine(engines.Engine):
         deadline = started + budget
         log_path = Path(settings.zap_log_dir) / f"{ctx.scan_id}.jsonl"
         proxy = self.proxy_factory(host=ctx.domain, ip=ctx.ip, scan_id=ctx.scan_id, log_path=log_path,
-                                   **({"methods": egress_proxy.DEEP_METHODS} if deep else {}))
+                                   **({"methods": egress_proxy.DEEP_METHODS, "max_connections": egress_proxy.DEEP_MAX_CONNECTIONS} if deep else {}))
         await proxy.start()
         detail: dict = {"mode": "deep" if deep else "baseline", "targets": targets, "proxy_log": str(log_path), "selftest_at": check.get("at")}
         try:

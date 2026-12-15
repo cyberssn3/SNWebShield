@@ -18,6 +18,7 @@ from app.services import zap_runner
 RULES_PATH = Path(__file__).resolve().parent.parent / "data" / "zap" / "active_rules.json"
 MAX_RULE_MINUTES = 5
 DELAY_MS = 150
+THREADS_PER_HOST = 1       # the dev-only study tool may raise these two for a practice target on this computer; a product scan never does
 
 
 def load_active(path: Path = RULES_PATH) -> dict:
@@ -53,7 +54,7 @@ async def configure_active(api: zap_runner.ZapApi, minutes: int) -> dict:
                     attackStrength=policy["attack_strength"])
     await api.acall("ascan", "action", "disableAllScanners", scanPolicyName=name)
     await api.acall("ascan", "action", "enableScanners", ids=",".join(ids), scanPolicyName=name)
-    for option, kind, value in (("setOptionThreadPerHost", "Integer", 1), ("setOptionHostPerScan", "Integer", 1),
+    for option, kind, value in (("setOptionThreadPerHost", "Integer", THREADS_PER_HOST), ("setOptionHostPerScan", "Integer", 1),
                                 ("setOptionDelayInMs", "Integer", DELAY_MS), ("setOptionMaxRuleDurationInMins", "Integer", MAX_RULE_MINUTES),
                                 ("setOptionMaxScanDurationInMins", "Integer", max(1, minutes)),
                                 ("setOptionAllowAttackOnStart", "Boolean", "false")):
