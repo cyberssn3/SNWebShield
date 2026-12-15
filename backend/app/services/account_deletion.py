@@ -21,7 +21,7 @@ from app.models.branding import ReportBranding
 from app.models.intel import FindingReport, KevAlerted
 from app.models.jobs import ExecutionEvent
 from app.models.mfa import AccountMfa, LoginChallenge, MfaBackupCode
-from app.models.scan import FindingRecheck, FindingState, Scan, ScanFinding, ScanObservation, ScanPort, ScanTechnology
+from app.models.scan import DeepScanConsent, FindingRecheck, FindingState, Scan, ScanFinding, ScanObservation, ScanPort, ScanTechnology
 from app.models.security import AuthEvent, RevokedToken
 from app.models.session import AccountSession
 from app.models.watch import Alert, AlertPreference, ScoreHistory, UptimeCheck, UptimeState
@@ -34,7 +34,7 @@ log = logging.getLogger(__name__)
 INVALID = "This link is invalid or has expired. Start again in Settings."
 AUDIT_DAYS = 365      # the same number is fixed inside the auth_events trigger
 
-BY_SCAN = (ScanFinding, ScanObservation, ScanPort, ScanTechnology)
+BY_SCAN = (DeepScanConsent, ScanFinding, ScanObservation, ScanPort, ScanTechnology)
 BY_WEBSITE = (FindingRecheck, FindingState, ScoreHistory, UptimeCheck, UptimeState, KevAlerted)
 BY_ACCOUNT = (AlertPreference, EmailChange, ReportBranding, AccountSession, AccountToken, AccountMfa, MfaBackupCode, LoginChallenge)
 

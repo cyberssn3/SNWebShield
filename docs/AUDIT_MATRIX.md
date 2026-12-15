@@ -105,7 +105,7 @@ Product direction changed to the self-service scanner in [SNWEBSHIELD_SPEC.md](S
 |---|---|---|
 | One finding format and one engine interface (Nuclei plugs in later with no change to runner, DB, API or UI); engines never raise, time out or hang the scan: a crash, timeout or bad result is "could not check" | ✅ | `test_findings_core.py` (12) |
 | De-duplication across engines (same location + CVE or check id), sources unioned, stronger confidence and CVSS severity kept | ✅ | `test_findings_core.py` |
-| Built-in checks: certificate expired / 7 d / 30 d / wrong name / self-signed / untrusted, TLS 1.0 and 1.1, weak ciphers, no HTTPS, no redirect, mixed content, six security headers, cookie flags (names only), CORS, version disclosure, risky ports, exposed files | ✅ (weak-cipher test cannot run on this Windows OpenSSL: reported as "not available", never a pass) | `test_engine_config.py` (37, incl. real local TLS servers) |
+| Built-in checks: certificate expired / 7 d / 30 d / wrong name / self-signed / untrusted, TLS 1.0 and 1.1, weak ciphers, no HTTPS, no redirect, mixed content, six security headers, cookie flags (names only), CORS, version disclosure, risky ports, exposed files | ✅ (TLS: **built**. The weak-cipher test cannot run on this Windows OpenSSL, so here it is reported as "not available", never a pass; **verify it on the Linux server at deployment**) | `test_engine_config.py` (37, incl. real local TLS servers) |
 | Severity table (approved) in one file | ✅ | `app/data/severity_rules.py`; `test_engine_config.py` |
 | NVD (servers, CMS) and OSV (npm libraries), name+version only, fixed hosts, public-address policy + pinned HTTPS, no redirects, 10 s timeout, 2 retries with Retry-After, 8 MB cap, rate limit, circuit breaker, 120 s scan budget; `NVD_API_KEY` optional, header only, never logged | ✅ | `test_vuln_sources.py` (22, fake database on loopback) |
 | 24 h shared cache; stale data only adds findings (flagged with its date), never supports "none"; single flight; prune after 30 days; no scan or user data in it | ✅ | `test_vuln_cache.py` (9) |
@@ -852,7 +852,7 @@ Open: no real benchmark run yet (needs your Nessus/OpenVAS exports); testphp.vul
 
 | Requirement | Where | Test |
 |---|---|---|
-| `ENVIRONMENT` = development (default) or production; anything else stops the start-up | `core/config.py` | `test_environment.py` (default, tidy-up, six bad values) |
+| `ENVIRONMENT` = development or production; MISSING = production; empty or anything else stops the start-up | `core/config.py` | `test_environment.py` (missing = production, tidy-up, six bad values incl. empty and misspelled) |
 | Development-only tools refuse in production and do nothing (no network, no files): benchmark, cve_audit, import_ground_truth (a future dev token tool must do the same) | `core/environment.py`, the three CLIs | `test_development_only_tools_refuse_in_production_and_do_nothing`; tools needed in production are not blocked |
 | Lab mode is refused in production (lab mode itself is not built; it must call `lab_mode_allowed()`) | `core/environment.py` | `test_lab_mode_is_allowed_only_in_development` |
 | Debug output off in production: no API docs pages, `debug=False` always, quieter logs, generic errors | `main.py` (`create_app`) | `test_in_production_there_are_no_api_documentation_pages...`, logs, generic error |
@@ -1166,3 +1166,20 @@ ZAP paused; live HTTPS proof and Z2–Z4 pending. `ZAP_ENABLED` is false by defa
 - Audit: 91 `finding_fixed_withdrawn` entries and 1 `fixed_records_corrected` entry; the earlier `finding_fixed` entries are kept.
 - Backup: `%USERPROFILE%\SNWebShield-Backups\snwebshield-before-fixed-correction-20261207T105139792498Z.db` (not removed by the update script's clean-up).
 - Tests: `test_reopen_unproven.py`.
+
+## Deep web app scan (feat/deep-scan, v1.1; migration 0038 shown to the owner before merging)
+| Requirement | Status | Evidence |
+|---|---|---|
+| Opt-in, Pro and Business only, daily quota, never on a test target, never scheduled | ✅ | `deep_scan.py`, `plans.json`; `test_deep_scan.py` (plan, quota, test target, scheduling) |
+| Per-scan consent: exact versioned text, stored with version, hash, user and time; audit event | ✅ | `deep_scan_consents` (0038); `test_deep_scan.py::test_a_ticked_consent_...`, `test_without_this_scans_consent_...` |
+| Plan, switch and consent re-checked when the scan starts; lost ownership refuses before anything is contacted | ✅ | `scans.execute`; `test_a_downgrade_or_switch_off_...`, `test_lost_ownership_...` |
+| Off by default (`ZAP_ENABLED`, `ZAP_ACTIVE_ENABLED`, and the customer switch `DEEP_SCAN_ENABLED`; admins only in development while it is off); no quiet fall-back to the passive scan | ✅ | `engine_zap_baseline.run`, `deep_scan.available`; `test_it_is_refused_while_the_server_has_not_switched_it_on`, `test_customers_are_blocked_while_deep_scan_enabled_is_off_but_admins_may_use_it_in_development` |
+| Egress proxy: POST and OPTIONS only for a Deep scan, only to the verified host and pinned IP; the passive proxy is unchanged | ✅ | `egress_proxy.DEEP_METHODS`; `test_the_passive_proxy_still_refuses_post_...` |
+| Attack rules limited to an allow-list; no outside-callback, crash or cloud-metadata rules; policy read back or the scan stops | ✅ | `active_rules.json`, `zap_deep.configure_active`; `test_the_attack_rule_list_...`, `test_a_policy_that_did_not_apply_...` |
+| A scan cut short or failed is "could not check", never "clean" | ✅ | `attack_time_limit`, `attack_rules_not_applied` reasons; coverage wording |
+| Local proof tool: three fixed loopback targets, refused in production, audited, scored per class | ✅ | `cli/deep_study.py`, `deep_scoring.py`; `test_deep_study.py` |
+| Consent rows removed with a website's queued scan and with a deleted account; exported in "Download my data" | ✅ | `scans.discard_for_removal`, `account_deletion.BY_SCAN`, `data_export`; tests |
+| Deep scan button and consent dialog; deep scans labelled in history; Scan health reasons | ✅ | `DeepScanDialog.jsx`, `lib/deep.js`; `tests/deep.test.js` |
+| OWASP Top 10 coverage page (checked / partly / not checked, per website) | ✅ | `owasp_coverage.py`, `owasp_top10.json`, `OwaspCoverage.jsx`; `test_owasp_coverage.py` |
+| Pinned active-scan add-ons (owner-approved list of 11) and the proof on Juice Shop and OWASP Benchmark (DVWA skipped by decision) | ✅ | see `docs/accuracy/DEEP_STUDY.md`: Benchmark 120 safe cases, 0 false positives, true-positive rates 0-50% per category (lower bound, form fields only) |
+| TLS checks | ✅ built | weak-cipher test cannot run on this Windows OpenSSL: **verify on the Linux server at deployment** |

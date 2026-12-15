@@ -32,6 +32,9 @@ import AuditHistory from "./AuditHistory.jsx";
 import AlertSettings from "./AlertSettings.jsx";
 import BillingPanel, { BillingBanner, SubscriptionsPanel } from "./BillingPanel.jsx";
 import ScanHealthPanel from "./ScanHealthPanel.jsx";
+import DeepScanDialog from "./DeepScanDialog.jsx";
+import OwaspCoverage from "./OwaspCoverage.jsx";
+import { deepView } from "./lib/deep.js";
 import ReportReview, { DistroDataPanel, ExploitDataPanel } from "./ReportReview.jsx";
 import WorkersPanel, { SitePricesPanel } from "./WorkersPanel.jsx";
 import Logo from "./Logo.jsx";
@@ -328,24 +331,31 @@ function ScanTabs({ site, scan, plan, initialTab, autoPrint }) {
     {tab === "monitor" && <MonitorTab site={site} data={data} refreshKey={`${scan.id}:${data.scan.status}`} />}
     {tab === "detect" && <DetectSections data={data} running={running} />}
     {tab === "vulnerabilities" && <><ChangesPanel site={site} scan={scan} data={data} /><FindingsPanel findings={data.findings || []} resolved={data.resolved_by_distro || []} result={data.scan.result || {}} running={running} site={site} onChanged={refresh} /></>}
+    {tab === "owasp" && <OwaspCoverage site={site} refreshKey={`${scan.id}:${data.scan.status}`} />}
     {tab === "report" && <ReportView site={site} data={data} plan={plan} scan={scan} autoPrint={autoPrint} />}
   </>;
 }
 
-function ScanPanel({ site, scans, onScanNow, busy, limitNote, onUpgrade, plan, initialTab, autoPrint }) {
+function ScanPanel({ site, scans, onScanNow, onDeepScan, busy, limitNote, onUpgrade, plan, initialTab, autoPrint }) {
+  const [deepOpen, setDeepOpen] = useState(false);
   const latest = scans[0];
   const view = scanView(latest);
   const scanNow = site.scan_now;
   const showButton = site.verification_status === "verified" && scanNow;
   const limit = limitNote || (scanNow?.reason === "limit_reached" ? { text: limitText(scanNow.limit_info) || scanNow.message, upgrade: Boolean(scanNow.limit_info?.upgrade) } : null);
   const readOnly = site.read_only || scanNow?.reason === "read_only";
+  const deep = deepView(scanNow);
   return <section className="panel sw-scan" aria-label="Scans">
     <div className="sw-scan-head"><h2>Scans</h2>
       {showButton && <div className="sw-scan-action">
         <span className="sw-remaining" data-testid="scans-left">{scanNowText(scanNow)}</span>
         <button className="primary-button" onClick={onScanNow} disabled={busy || !scanNow.allowed}>
-          {busy ? <LoaderCircle className="spin" size={15} /> : <RefreshCw size={15} />}Scan now</button></div>}
+          {busy ? <LoaderCircle className="spin" size={15} /> : <RefreshCw size={15} />}Scan now</button>
+        {deep.show && !readOnly && <button className="secondary-button" onClick={() => setDeepOpen(true)} disabled={busy || !deep.enabled} data-testid="deep-scan-button" title={deep.text}>
+          <ShieldAlert size={15} />Deep scan</button>}</div>}
     </div>
+    {showButton && deep.show && !readOnly && <p className="sw-note" data-testid="deep-scan-note">{deep.text}{deep.upgrade && <> <button className="text-button" onClick={onUpgrade}>See plans</button></>}</p>}
+    {deepOpen && <DeepScanDialog site={site} consent={scanNow.deep.consent} onClose={() => setDeepOpen(false)} onStart={onDeepScan} />}
     {readOnly && <div className="sw-limit" role="status" data-testid="read-only-message"><ArrowUpRight size={16} /><span>{scanNow?.message || "This website is read-only: it is above the limit of your plan. Its history is kept, but no new scans run."}</span>
       <button className="secondary-button" onClick={onUpgrade}>See plans</button></div>}
     {!readOnly && limit && <div className="sw-limit" role="status" data-testid="scan-limit-message">
@@ -357,7 +367,7 @@ function ScanPanel({ site, scans, onScanNow, busy, limitNote, onUpgrade, plan, i
     {latest && <ScanTabs site={site} scan={latest} plan={plan} initialTab={initialTab} autoPrint={autoPrint} />}
     {scans.length > 1 && <div className="sw-history"><h3>Earlier scans</h3><ul>{scans.slice(1).map(scan => {
       const v = scanView(scan);
-      return <li key={scan.id}><Badge tone={v.tone}>{v.label}</Badge><span>{when(scan.ended_at || scan.requested_at)}</span></li>;
+      return <li key={scan.id}><Badge tone={v.tone}>{v.label}</Badge><span>{when(scan.ended_at || scan.requested_at)}</span>{scan.scan_type === "deep" && <Badge tone="info">Deep scan</Badge>}</li>;
     })}</ul></div>}
   </section>;
 }
@@ -391,6 +401,7 @@ function WebsiteDetail({ id, onBack, onChanged, onRemoved, onUpgrade, plan, init
       else setError(err.message);
     } finally { setScanBusy(false); }
   };
+  const deepScan = async ({ scanType, consentVersion }) => { await api.scanNow(id, scanType, consentVersion); await load(); };   // an error goes back to the dialog
   if (error) return <div className="form-error" role="alert"><ShieldAlert size={15} />{error}</div>;
   if (!site) return <div className="loading-rows"><div /><div /><div /></div>;
   const v = verificationView(site);
@@ -408,7 +419,7 @@ function WebsiteDetail({ id, onBack, onChanged, onRemoved, onUpgrade, plan, init
       <strong><AlertTriangle size={16} />Scans are paused</strong><p>{site.verification_result.message}</p>
       {site.verification_result.hint && <p>{site.verification_result.hint}</p>}</div>}
     {site.verification_status !== "verified" && <VerifyPanel site={site} onVerified={() => { load(); onChanged(); }} />}
-    <ScanPanel site={site} scans={scans} onScanNow={scanNow} busy={scanBusy} limitNote={limitNote} onUpgrade={onUpgrade} plan={plan} initialTab={initialTab} autoPrint={autoPrint} />
+    <ScanPanel site={site} scans={scans} onScanNow={scanNow} onDeepScan={deepScan} busy={scanBusy} limitNote={limitNote} onUpgrade={onUpgrade} plan={plan} initialTab={initialTab} autoPrint={autoPrint} />
     <AuditHistory siteId={site.id} refreshKey={`${site.verification_status}-${site.verified_at}-${scans[0]?.id}`} />
   </>;
 }

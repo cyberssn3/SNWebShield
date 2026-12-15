@@ -1,0 +1,4639 @@
+{
+"target": "OWASP Benchmark v1.2 (local, https://127.0.0.1:8443/benchmark)",
+"source": "BenchmarkJava commit 6fa3c606634d3c3d7127c76782afcb5b01147713",
+"method": "The project's own expectedresults-1.2.csv: every test case is labelled vulnerable or not. Per class: true positive rate (vulnerable cases flagged), false positive rate (safe cases flagged) and their difference (the Benchmark score).",
+"sample": "40 cases per category, half vulnerable and half safe, chosen by a stable hash of the name",
+"tests": {
+"BenchmarkTest00011": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest00012": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest00021": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest00040": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest00044": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest00061": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest00062": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest00064": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest00077": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest00090": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest00092": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest00093": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest00106": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest00107": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest00114": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest00116": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest00117": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest00118": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest00139": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest00150": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest00155": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest00198": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest00207": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest00220": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest00261": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest00264": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest00280": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest00286": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest00301": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest00331": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest00342": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest00344": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest00367": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest00377": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest00384": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest00429": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest00432": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest00442": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest00468": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest00471": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest00474": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest00513": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest00520": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest00525": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest00530": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest00554": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest00567": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest00600": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest00606": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest00607": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest00619": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest00622": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest00623": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest00644": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest00646": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest00658": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest00659": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest00676": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest00683": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest00694": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest00701": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest00712": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest00740": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest00741": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest00762": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest00770": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest00785": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest00786": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest00837": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest00852": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest00861": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest00862": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest00866": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest00881": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest00884": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest00892": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest00941": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest00947": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest00948": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest00978": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest00979": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest00981": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest01000": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest01005": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest01013": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01014": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01024": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest01026": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest01031": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest01032": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest01034": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest01050": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest01084": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest01158": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest01175": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest01182": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest01216": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest01223": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest01224": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest01225": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01234": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest01241": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest01242": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest01263": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest01268": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest01316": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest01326": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest01352": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest01381": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest01397": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01402": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest01403": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest01406": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest01408": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest01418": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest01424": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest01467": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest01471": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest01478": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest01479": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01490": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest01491": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest01492": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest01496": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest01501": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest01516": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest01530": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest01531": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest01561": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest01562": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01568": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest01569": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest01571": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest01590": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest01593": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest01609": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest01632": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01633": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01644": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest01664": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest01666": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest01672": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest01689": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest01690": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest01715": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest01731": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest01734": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest01735": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01736": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest01755": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest01756": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest01779": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest01791": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest01793": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest01794": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest01808": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest01821": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01831": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest01832": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest01837": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest01880": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest01892": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest01893": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest01894": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest01902": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest01903": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest01938": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest01943": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest01974": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest01987": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest02029": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest02031": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest02036": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest02037": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest02055": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest02069": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest02090": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest02092": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest02100": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest02104": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest02111": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest02114": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest02115": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest02129": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest02133": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest02150": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest02155": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest02173": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest02184": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest02189": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": true,
+"cwe": 643
+},
+"BenchmarkTest02196": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest02207": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest02222": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest02234": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest02287": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest02299": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest02300": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest02302": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest02305": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest02313": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest02330": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest02335": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest02336": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest02343": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest02364": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest02370": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest02376": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest02378": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest02411": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest02413": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest02414": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest02431": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest02433": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest02457": {
+"class": "injection_other",
+"category": "xpathi",
+"vulnerable": false,
+"cwe": 643
+},
+"BenchmarkTest02465": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": true,
+"cwe": 22
+},
+"BenchmarkTest02472": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": true,
+"cwe": 90
+},
+"BenchmarkTest02493": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest02496": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest02512": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": true,
+"cwe": 78
+},
+"BenchmarkTest02518": {
+"class": "command_injection",
+"category": "cmdi",
+"vulnerable": false,
+"cwe": 78
+},
+"BenchmarkTest02536": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest02553": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest02557": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest02568": {
+"class": "path_traversal",
+"category": "pathtraver",
+"vulnerable": false,
+"cwe": 22
+},
+"BenchmarkTest02572": {
+"class": "ldap_injection",
+"category": "ldapi",
+"vulnerable": false,
+"cwe": 90
+},
+"BenchmarkTest02608": {
+"class": "xss",
+"category": "xss",
+"vulnerable": true,
+"cwe": 79
+},
+"BenchmarkTest02629": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest02633": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest02636": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest02646": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": true,
+"cwe": 89
+},
+"BenchmarkTest02681": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest02692": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest02712": {
+"class": "xss",
+"category": "xss",
+"vulnerable": false,
+"cwe": 79
+},
+"BenchmarkTest02727": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+},
+"BenchmarkTest02728": {
+"class": "sql_injection",
+"category": "sqli",
+"vulnerable": false,
+"cwe": 89
+}
+},
+"seed_requests": [
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00011",
+"body": "answer=test&BenchmarkTest00011=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00012",
+"body": "answer=test&BenchmarkTest00012=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest00021?username=test&password=test&BenchmarkTest00021=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00040",
+"body": "BenchmarkTest00040=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00044",
+"body": "BenchmarkTest00044=test&BenchmarkTest00044=test&BenchmarkTest00044=test&BenchmarkTest00044=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00061",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00062",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00064",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00077",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00090",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00092",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00093",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-00/BenchmarkTest00106",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-00/BenchmarkTest00107",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-00/BenchmarkTest00114",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00116",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00117",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00118",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00139",
+"body": "answer=test&BenchmarkTest00139=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00150",
+"body": "answer=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00155",
+"body": "answer=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-00/BenchmarkTest00198",
+"body": "answer=test&BenchmarkTest00198=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00207",
+"body": "answer=test&BenchmarkTest00207=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00220",
+"body": "answer=test&BenchmarkTest00220=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00261",
+"body": "answer=test&BenchmarkTest00261=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00264",
+"body": "answer=test&BenchmarkTest00264=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00280",
+"body": "answer=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00286",
+"body": "answer=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00301",
+"body": "answer=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-00/BenchmarkTest00331",
+"body": "answer=test&BenchmarkTest00331=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-00/BenchmarkTest00342",
+"body": "answer=test&BenchmarkTest00342=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-00/BenchmarkTest00344",
+"body": "answer=test&BenchmarkTest00344=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest00367?username=test&password=test&BenchmarkTest00367=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-00/BenchmarkTest00377?username=test&password=test&BenchmarkTest00377=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00384",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest00384=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-00/BenchmarkTest00429",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest00429=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-00/BenchmarkTest00432?username=test&password=test&BenchmarkTest00432=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest00442?username=test&password=test&BenchmarkTest00442=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00468",
+"body": "email=test&password=test&BenchmarkTest00468=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00471",
+"body": "BenchmarkTest00471=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00474",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest00474=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00513",
+"body": "email=test&password=test&BenchmarkTest00513=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00520",
+"body": "BenchmarkTest00520=test&BenchmarkTest00520=test&BenchmarkTest00520=test&BenchmarkTest00520=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00525",
+"body": "answer=test&BenchmarkTest00525=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00530",
+"body": "answer=test&BenchmarkTest00530=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-01/BenchmarkTest00554",
+"body": "answer=test&BenchmarkTest00554=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00567",
+"body": "answer=test&BenchmarkTest00567=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00600",
+"body": "answer=test&BenchmarkTest00600=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00606",
+"body": "answer=test&BenchmarkTest00606=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00607",
+"body": "answer=test&BenchmarkTest00607=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00619?username=test&password=test&BenchmarkTest00619=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00622",
+"body": "BenchmarkTest00622=test&BenchmarkTest00622=test&BenchmarkTest00622=test&BenchmarkTest00622=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00623",
+"body": "BenchmarkTest00623=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-01/BenchmarkTest00644?username=test&password=test&BenchmarkTest00644=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-01/BenchmarkTest00646",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest00646=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00658",
+"body": "BenchmarkTest00658=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-00/BenchmarkTest00659?username=test&password=test&BenchmarkTest00659=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00676",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest00676=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00683",
+"body": "BenchmarkTest00683=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest00694?username=test&password=test&BenchmarkTest00694=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00701",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest00701=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-01/BenchmarkTest00712",
+"body": "BenchmarkTest00712=test&BenchmarkTest00712=test&BenchmarkTest00712=test&BenchmarkTest00712=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00740",
+"body": "email=test&password=test&BenchmarkTest00740=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00741",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest00741=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00762",
+"body": "BenchmarkTest00762=test&BenchmarkTest00762=test&BenchmarkTest00762=test&BenchmarkTest00762=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00770",
+"body": "email=test&password=test&BenchmarkTest00770=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00785?username=test&password=test&BenchmarkTest00785=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00786?username=test&password=test&BenchmarkTest00786=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-01/BenchmarkTest00837?username=test&password=test&BenchmarkTest00837=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest00852?username=test&password=test&BenchmarkTest00852=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00861",
+"body": "BenchmarkTest00861=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00862?username=test&password=test&BenchmarkTest00862=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest00866",
+"body": "BenchmarkTest00866=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-01/BenchmarkTest00881",
+"body": "BenchmarkTest00881=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-01/BenchmarkTest00884",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest00884=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-01/BenchmarkTest00892?username=test&password=test&BenchmarkTest00892=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00941",
+"body": "BenchmarkTest00941=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00947",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00948",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-01/BenchmarkTest00978",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-01/BenchmarkTest00979",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-01/BenchmarkTest00981",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-02/BenchmarkTest01000",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-02/BenchmarkTest01005",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01013",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01014",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01024",
+"body": "answer=test&BenchmarkTest01024=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01026",
+"body": "answer=test&BenchmarkTest01026=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01031",
+"body": "answer=test&BenchmarkTest01031=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01032",
+"body": "answer=test&BenchmarkTest01032=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01034",
+"body": "answer=test&BenchmarkTest01034=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-02/BenchmarkTest01050",
+"body": "answer=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-02/BenchmarkTest01084",
+"body": "answer=test&BenchmarkTest01084=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01158",
+"body": "answer=test&BenchmarkTest01158=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-02/BenchmarkTest01175",
+"body": "answer=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-01/BenchmarkTest01182",
+"body": "answer=test&BenchmarkTest01182=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-02/BenchmarkTest01216",
+"body": "answer=test&BenchmarkTest01216=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01223",
+"body": "answer=test&BenchmarkTest01223=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01224",
+"body": "answer=test&BenchmarkTest01224=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01225",
+"body": "answer=test&BenchmarkTest01225=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01234",
+"body": "email=test&password=test&BenchmarkTest01234=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01241",
+"body": "BenchmarkTest01241=test&BenchmarkTest01241=test&BenchmarkTest01241=test&BenchmarkTest01241=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01242",
+"body": "BenchmarkTest01242=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-02/BenchmarkTest01263?username=test&password=test&BenchmarkTest01263=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-02/BenchmarkTest01268?username=test&password=test&BenchmarkTest01268=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01316",
+"body": "BenchmarkTest01316=test&BenchmarkTest01316=test&BenchmarkTest01316=test&BenchmarkTest01316=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01326",
+"body": "BenchmarkTest01326=test&BenchmarkTest01326=test&BenchmarkTest01326=test&BenchmarkTest01326=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-02/BenchmarkTest01352",
+"body": "BenchmarkTest01352=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-02/BenchmarkTest01381",
+"body": "BenchmarkTest01381=test&BenchmarkTest01381=test&BenchmarkTest01381=test&BenchmarkTest01381=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01397",
+"body": "BenchmarkTest01397=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01402",
+"body": "answer=test&BenchmarkTest01402=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01403",
+"body": "answer=test&BenchmarkTest01403=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01406",
+"body": "answer=test&BenchmarkTest01406=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01408",
+"body": "answer=test&BenchmarkTest01408=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-02/BenchmarkTest01418",
+"body": "answer=test&BenchmarkTest01418=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-02/BenchmarkTest01424",
+"body": "answer=test&BenchmarkTest01424=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-03/BenchmarkTest01467",
+"body": "answer=test&BenchmarkTest01467=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-03/BenchmarkTest01471",
+"body": "answer=test&BenchmarkTest01471=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01478",
+"body": "answer=test&BenchmarkTest01478=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01479",
+"body": "answer=test&BenchmarkTest01479=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01490",
+"body": "BenchmarkTest01490=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01491?username=test&password=test&BenchmarkTest01491=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01492",
+"body": "email=test&password=test&BenchmarkTest01492=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01496?username=test&password=test&BenchmarkTest01496=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01501?username=test&password=test&BenchmarkTest01501=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01516?username=test&password=test&BenchmarkTest01516=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-01/BenchmarkTest01530",
+"body": "BenchmarkTest01530=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01531?username=test&password=test&BenchmarkTest01531=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01561?username=test&password=test&BenchmarkTest01561=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01562",
+"body": "email=test&password=test&BenchmarkTest01562=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01568",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest01568=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01569",
+"body": "BenchmarkTest01569=test&BenchmarkTest01569=test&BenchmarkTest01569=test&BenchmarkTest01569=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01571?username=test&password=test&BenchmarkTest01571=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-03/BenchmarkTest01590",
+"body": "BenchmarkTest01590=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-03/BenchmarkTest01593",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest01593=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-01/BenchmarkTest01609",
+"body": "BenchmarkTest01609=test&BenchmarkTest01609=test&BenchmarkTest01609=test&BenchmarkTest01609=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01632",
+"body": "email=test&password=test&BenchmarkTest01632=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01633",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest01633=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01644?username=test&password=test&BenchmarkTest01644=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-03/BenchmarkTest01664?username=test&password=test&BenchmarkTest01664=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-03/BenchmarkTest01666?username=test&password=test&BenchmarkTest01666=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01672?username=test&password=test&BenchmarkTest01672=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01689?username=test&password=test&BenchmarkTest01689=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01690?username=test&password=test&BenchmarkTest01690=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-03/BenchmarkTest01715?username=test&password=test&BenchmarkTest01715=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-03/BenchmarkTest01731?username=test&password=test&BenchmarkTest01731=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01734?username=test&password=test&BenchmarkTest01734=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01735?username=test&password=test&BenchmarkTest01735=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01736?username=test&password=test&BenchmarkTest01736=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01755",
+"body": "BenchmarkTest01755=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01756?username=test&password=test&BenchmarkTest01756=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest01779",
+"body": "BenchmarkTest01779=test&BenchmarkTest01779=test&BenchmarkTest01779=test&BenchmarkTest01779=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-02/BenchmarkTest01791?username=test&password=test&BenchmarkTest01791=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest01793",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest01793=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest01794",
+"body": "BenchmarkTest01794=test&BenchmarkTest01794=test&BenchmarkTest01794=test&BenchmarkTest01794=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-03/BenchmarkTest01808",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest01808=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01821?username=test&password=test&BenchmarkTest01821=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01831",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01832",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest01837",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-04/BenchmarkTest01880",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01892",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01893",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01894",
+"body": "",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01902",
+"body": "answer=test&BenchmarkTest01902=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01903",
+"body": "answer=test&BenchmarkTest01903=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest01938",
+"body": "answer=test&BenchmarkTest01938=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest01943",
+"body": "answer=test&BenchmarkTest01943=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01974",
+"body": "answer=test&BenchmarkTest01974=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest01987",
+"body": "answer=test&BenchmarkTest01987=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02029",
+"body": "answer=test&BenchmarkTest02029=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02031",
+"body": "answer=test&BenchmarkTest02031=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02036",
+"body": "answer=test&BenchmarkTest02036=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02037",
+"body": "answer=test&BenchmarkTest02037=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-03/BenchmarkTest02055",
+"body": "answer=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02069",
+"body": "answer=test&BenchmarkTest02069=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-04/BenchmarkTest02090",
+"body": "answer=test&BenchmarkTest02090=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-04/BenchmarkTest02092",
+"body": "answer=test&BenchmarkTest02092=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest02100",
+"body": "answer=test&BenchmarkTest02100=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02104",
+"body": "email=test&password=test&BenchmarkTest02104=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02111",
+"body": "BenchmarkTest02111=test&BenchmarkTest02111=test&BenchmarkTest02111=test&BenchmarkTest02111=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02114",
+"body": "email=test&password=test&BenchmarkTest02114=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02115",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest02115=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-04/BenchmarkTest02129",
+"body": "email=test&password=test&BenchmarkTest02129=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-04/BenchmarkTest02133?username=test&password=test&BenchmarkTest02133=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02150",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest02150=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02155",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest02155=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-04/BenchmarkTest02173?username=test&password=test&BenchmarkTest02173=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-04/BenchmarkTest02184",
+"body": "email=test&password=test&BenchmarkTest02184=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest02189",
+"body": "email=test&password=test&BenchmarkTest02189=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02196",
+"body": "BenchmarkTest02196=test&BenchmarkTest02196=test&BenchmarkTest02196=test&BenchmarkTest02196=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02207",
+"body": "BenchmarkTest02207=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-04/BenchmarkTest02222",
+"body": "BenchmarkTest02222=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-04/BenchmarkTest02234",
+"body": "email=test&password=test&BenchmarkTest02234=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-05/BenchmarkTest02287",
+"body": "BenchmarkTest02287=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02299",
+"body": "answer=test&BenchmarkTest02299=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02300",
+"body": "answer=test&BenchmarkTest02300=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02302",
+"body": "answer=test&BenchmarkTest02302=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02305",
+"body": "answer=test&BenchmarkTest02305=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-04/BenchmarkTest02313",
+"body": "answer=test&BenchmarkTest02313=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-04/BenchmarkTest02330",
+"body": "answer=test&BenchmarkTest02330=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02335",
+"body": "answer=test&BenchmarkTest02335=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02336",
+"body": "answer=test&BenchmarkTest02336=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02343",
+"body": "answer=test&BenchmarkTest02343=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-05/BenchmarkTest02364",
+"body": "answer=test&BenchmarkTest02364=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest02370",
+"body": "answer=test&BenchmarkTest02370=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02376",
+"body": "BenchmarkTest02376=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02378",
+"body": "email=test&password=test&BenchmarkTest02378=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02411",
+"body": "BenchmarkTest02411=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02413",
+"body": "email=test&password=test&BenchmarkTest02413=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02414",
+"body": "secure=test&productID=test&foo=test&BenchmarkTest02414=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02431",
+"body": "BenchmarkTest02431=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02433",
+"body": "email=test&password=test&BenchmarkTest02433=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest02457?username=test&password=test&BenchmarkTest02457=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02465",
+"body": "BenchmarkTest02465=test&BenchmarkTest02465=test&BenchmarkTest02465=test&BenchmarkTest02465=test&foo=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest02472?username=test&password=test&BenchmarkTest02472=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-05/BenchmarkTest02493",
+"body": "email=test&password=test&BenchmarkTest02493=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02496",
+"body": "BenchmarkTest02496=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-02/BenchmarkTest02512?username=test&password=test&BenchmarkTest02512=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-03/BenchmarkTest02518",
+"body": "email=test&password=test&BenchmarkTest02518=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-05/BenchmarkTest02536",
+"body": "BenchmarkTest02536=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest02553?username=test&password=test&BenchmarkTest02553=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-03/BenchmarkTest02557?username=test&password=test&BenchmarkTest02557=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-03/BenchmarkTest02568?username=test&password=test&BenchmarkTest02568=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest02572?username=test&password=test&BenchmarkTest02572=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-05/BenchmarkTest02608?username=test&password=test&BenchmarkTest02608=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-05/BenchmarkTest02629?username=test&password=test&BenchmarkTest02629=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-05/BenchmarkTest02633?username=test&password=test&BenchmarkTest02633=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-05/BenchmarkTest02636?username=test&password=test&BenchmarkTest02636=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-05/BenchmarkTest02646?username=test&password=test&BenchmarkTest02646=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-05/BenchmarkTest02681",
+"body": "BenchmarkTest02681=test",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-05/BenchmarkTest02692?username=test&password=test&BenchmarkTest02692=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-05/BenchmarkTest02712?username=test&password=test&BenchmarkTest02712=test"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-06/BenchmarkTest02727?username=test&password=test&BenchmarkTest02727=test"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-06/BenchmarkTest02728",
+"body": "email=test&password=test&BenchmarkTest02728=test",
+"content_type": "application/x-www-form-urlencoded"
+}
+],
+"forms": {
+"BenchmarkTest00011": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00011",
+"fields": [
+"answer",
+"BenchmarkTest00011"
+]
+},
+"BenchmarkTest00012": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest00012",
+"fields": [
+"answer",
+"BenchmarkTest00012"
+]
+},
+"BenchmarkTest00021": {
+"method": "GET",
+"action": "/benchmark/ldapi-00/BenchmarkTest00021",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00021"
+]
+},
+"BenchmarkTest00040": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00040",
+"fields": [
+"BenchmarkTest00040"
+]
+},
+"BenchmarkTest00044": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest00044",
+"fields": [
+"BenchmarkTest00044",
+"BenchmarkTest00044",
+"BenchmarkTest00044",
+"BenchmarkTest00044",
+"foo"
+]
+},
+"BenchmarkTest00061": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00061",
+"fields": []
+},
+"BenchmarkTest00062": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00062",
+"fields": []
+},
+"BenchmarkTest00064": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00064",
+"fields": []
+},
+"BenchmarkTest00077": {
+"method": "POST",
+"action": "/benchmark/cmdi-00/BenchmarkTest00077",
+"fields": []
+},
+"BenchmarkTest00090": {
+"method": "POST",
+"action": "/benchmark/cmdi-00/BenchmarkTest00090",
+"fields": []
+},
+"BenchmarkTest00092": {
+"method": "POST",
+"action": "/benchmark/cmdi-00/BenchmarkTest00092",
+"fields": []
+},
+"BenchmarkTest00093": {
+"method": "POST",
+"action": "/benchmark/cmdi-00/BenchmarkTest00093",
+"fields": []
+},
+"BenchmarkTest00106": {
+"method": "POST",
+"action": "/benchmark/sqli-00/BenchmarkTest00106",
+"fields": []
+},
+"BenchmarkTest00107": {
+"method": "POST",
+"action": "/benchmark/sqli-00/BenchmarkTest00107",
+"fields": []
+},
+"BenchmarkTest00114": {
+"method": "POST",
+"action": "/benchmark/sqli-00/BenchmarkTest00114",
+"fields": []
+},
+"BenchmarkTest00116": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest00116",
+"fields": []
+},
+"BenchmarkTest00117": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest00117",
+"fields": []
+},
+"BenchmarkTest00118": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest00118",
+"fields": []
+},
+"BenchmarkTest00139": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest00139",
+"fields": [
+"answer",
+"BenchmarkTest00139"
+]
+},
+"BenchmarkTest00150": {
+"method": "POST",
+"action": "/benchmark/xss-00/BenchmarkTest00150",
+"fields": [
+"answer"
+]
+},
+"BenchmarkTest00155": {
+"method": "POST",
+"action": "/benchmark/xss-00/BenchmarkTest00155",
+"fields": [
+"answer"
+]
+},
+"BenchmarkTest00198": {
+"method": "POST",
+"action": "/benchmark/sqli-00/BenchmarkTest00198",
+"fields": [
+"answer",
+"BenchmarkTest00198"
+]
+},
+"BenchmarkTest00207": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest00207",
+"fields": [
+"answer",
+"BenchmarkTest00207"
+]
+},
+"BenchmarkTest00220": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00220",
+"fields": [
+"answer",
+"BenchmarkTest00220"
+]
+},
+"BenchmarkTest00261": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00261",
+"fields": [
+"answer",
+"BenchmarkTest00261"
+]
+},
+"BenchmarkTest00264": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00264",
+"fields": [
+"answer",
+"BenchmarkTest00264"
+]
+},
+"BenchmarkTest00280": {
+"method": "POST",
+"action": "/benchmark/xss-00/BenchmarkTest00280",
+"fields": [
+"answer"
+]
+},
+"BenchmarkTest00286": {
+"method": "POST",
+"action": "/benchmark/xss-00/BenchmarkTest00286",
+"fields": [
+"answer"
+]
+},
+"BenchmarkTest00301": {
+"method": "POST",
+"action": "/benchmark/xss-00/BenchmarkTest00301",
+"fields": [
+"answer"
+]
+},
+"BenchmarkTest00331": {
+"method": "POST",
+"action": "/benchmark/sqli-00/BenchmarkTest00331",
+"fields": [
+"answer",
+"BenchmarkTest00331"
+]
+},
+"BenchmarkTest00342": {
+"method": "POST",
+"action": "/benchmark/sqli-00/BenchmarkTest00342",
+"fields": [
+"answer",
+"BenchmarkTest00342"
+]
+},
+"BenchmarkTest00344": {
+"method": "POST",
+"action": "/benchmark/sqli-00/BenchmarkTest00344",
+"fields": [
+"answer",
+"BenchmarkTest00344"
+]
+},
+"BenchmarkTest00367": {
+"method": "GET",
+"action": "/benchmark/ldapi-00/BenchmarkTest00367",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00367"
+]
+},
+"BenchmarkTest00377": {
+"method": "GET",
+"action": "/benchmark/xss-00/BenchmarkTest00377",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00377"
+]
+},
+"BenchmarkTest00384": {
+"method": "POST",
+"action": "/benchmark/xss-00/BenchmarkTest00384",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest00384"
+]
+},
+"BenchmarkTest00429": {
+"method": "POST",
+"action": "/benchmark/sqli-00/BenchmarkTest00429",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest00429"
+]
+},
+"BenchmarkTest00432": {
+"method": "GET",
+"action": "/benchmark/sqli-00/BenchmarkTest00432",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00432"
+]
+},
+"BenchmarkTest00442": {
+"method": "GET",
+"action": "/benchmark/xpathi-00/BenchmarkTest00442",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00442"
+]
+},
+"BenchmarkTest00468": {
+"method": "POST",
+"action": "/benchmark/xss-00/BenchmarkTest00468",
+"fields": [
+"email",
+"password",
+"BenchmarkTest00468"
+]
+},
+"BenchmarkTest00471": {
+"method": "POST",
+"action": "/benchmark/xss-00/BenchmarkTest00471",
+"fields": [
+"BenchmarkTest00471"
+]
+},
+"BenchmarkTest00474": {
+"method": "POST",
+"action": "/benchmark/xss-00/BenchmarkTest00474",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest00474"
+]
+},
+"BenchmarkTest00513": {
+"method": "POST",
+"action": "/benchmark/sqli-01/BenchmarkTest00513",
+"fields": [
+"email",
+"password",
+"BenchmarkTest00513"
+]
+},
+"BenchmarkTest00520": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest00520",
+"fields": [
+"BenchmarkTest00520",
+"BenchmarkTest00520",
+"BenchmarkTest00520",
+"BenchmarkTest00520",
+"foo"
+]
+},
+"BenchmarkTest00525": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00525",
+"fields": [
+"answer",
+"BenchmarkTest00525"
+]
+},
+"BenchmarkTest00530": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest00530",
+"fields": [
+"answer",
+"BenchmarkTest00530"
+]
+},
+"BenchmarkTest00554": {
+"method": "POST",
+"action": "/benchmark/xss-01/BenchmarkTest00554",
+"fields": [
+"answer",
+"BenchmarkTest00554"
+]
+},
+"BenchmarkTest00567": {
+"method": "POST",
+"action": "/benchmark/cmdi-00/BenchmarkTest00567",
+"fields": [
+"answer",
+"BenchmarkTest00567"
+]
+},
+"BenchmarkTest00600": {
+"method": "POST",
+"action": "/benchmark/sqli-01/BenchmarkTest00600",
+"fields": [
+"answer",
+"BenchmarkTest00600"
+]
+},
+"BenchmarkTest00606": {
+"method": "POST",
+"action": "/benchmark/sqli-01/BenchmarkTest00606",
+"fields": [
+"answer",
+"BenchmarkTest00606"
+]
+},
+"BenchmarkTest00607": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest00607",
+"fields": [
+"answer",
+"BenchmarkTest00607"
+]
+},
+"BenchmarkTest00619": {
+"method": "GET",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00619",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00619"
+]
+},
+"BenchmarkTest00622": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00622",
+"fields": [
+"BenchmarkTest00622",
+"BenchmarkTest00622",
+"BenchmarkTest00622",
+"BenchmarkTest00622",
+"foo"
+]
+},
+"BenchmarkTest00623": {
+"method": "POST",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00623",
+"fields": [
+"BenchmarkTest00623"
+]
+},
+"BenchmarkTest00644": {
+"method": "GET",
+"action": "/benchmark/xss-01/BenchmarkTest00644",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00644"
+]
+},
+"BenchmarkTest00646": {
+"method": "POST",
+"action": "/benchmark/xss-01/BenchmarkTest00646",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest00646"
+]
+},
+"BenchmarkTest00658": {
+"method": "POST",
+"action": "/benchmark/cmdi-00/BenchmarkTest00658",
+"fields": [
+"BenchmarkTest00658"
+]
+},
+"BenchmarkTest00659": {
+"method": "GET",
+"action": "/benchmark/cmdi-00/BenchmarkTest00659",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00659"
+]
+},
+"BenchmarkTest00676": {
+"method": "POST",
+"action": "/benchmark/sqli-01/BenchmarkTest00676",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest00676"
+]
+},
+"BenchmarkTest00683": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest00683",
+"fields": [
+"BenchmarkTest00683"
+]
+},
+"BenchmarkTest00694": {
+"method": "GET",
+"action": "/benchmark/ldapi-00/BenchmarkTest00694",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00694"
+]
+},
+"BenchmarkTest00701": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest00701",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest00701"
+]
+},
+"BenchmarkTest00712": {
+"method": "POST",
+"action": "/benchmark/xss-01/BenchmarkTest00712",
+"fields": [
+"BenchmarkTest00712",
+"BenchmarkTest00712",
+"BenchmarkTest00712",
+"BenchmarkTest00712",
+"foo"
+]
+},
+"BenchmarkTest00740": {
+"method": "POST",
+"action": "/benchmark/cmdi-00/BenchmarkTest00740",
+"fields": [
+"email",
+"password",
+"BenchmarkTest00740"
+]
+},
+"BenchmarkTest00741": {
+"method": "POST",
+"action": "/benchmark/cmdi-00/BenchmarkTest00741",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest00741"
+]
+},
+"BenchmarkTest00762": {
+"method": "POST",
+"action": "/benchmark/sqli-01/BenchmarkTest00762",
+"fields": [
+"BenchmarkTest00762",
+"BenchmarkTest00762",
+"BenchmarkTest00762",
+"BenchmarkTest00762",
+"foo"
+]
+},
+"BenchmarkTest00770": {
+"method": "POST",
+"action": "/benchmark/sqli-01/BenchmarkTest00770",
+"fields": [
+"email",
+"password",
+"BenchmarkTest00770"
+]
+},
+"BenchmarkTest00785": {
+"method": "GET",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00785",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00785"
+]
+},
+"BenchmarkTest00786": {
+"method": "GET",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00786",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00786"
+]
+},
+"BenchmarkTest00837": {
+"method": "GET",
+"action": "/benchmark/sqli-01/BenchmarkTest00837",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00837"
+]
+},
+"BenchmarkTest00852": {
+"method": "GET",
+"action": "/benchmark/xpathi-00/BenchmarkTest00852",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00852"
+]
+},
+"BenchmarkTest00861": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest00861",
+"fields": [
+"BenchmarkTest00861"
+]
+},
+"BenchmarkTest00862": {
+"method": "GET",
+"action": "/benchmark/pathtraver-00/BenchmarkTest00862",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00862"
+]
+},
+"BenchmarkTest00866": {
+"method": "POST",
+"action": "/benchmark/pathtraver-01/BenchmarkTest00866",
+"fields": [
+"BenchmarkTest00866"
+]
+},
+"BenchmarkTest00881": {
+"method": "POST",
+"action": "/benchmark/xss-01/BenchmarkTest00881",
+"fields": [
+"BenchmarkTest00881"
+]
+},
+"BenchmarkTest00884": {
+"method": "POST",
+"action": "/benchmark/xss-01/BenchmarkTest00884",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest00884"
+]
+},
+"BenchmarkTest00892": {
+"method": "GET",
+"action": "/benchmark/xss-01/BenchmarkTest00892",
+"fields": [
+"username",
+"password",
+"BenchmarkTest00892"
+]
+},
+"BenchmarkTest00941": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest00941",
+"fields": [
+"BenchmarkTest00941"
+]
+},
+"BenchmarkTest00947": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest00947",
+"fields": []
+},
+"BenchmarkTest00948": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest00948",
+"fields": []
+},
+"BenchmarkTest00978": {
+"method": "POST",
+"action": "/benchmark/cmdi-01/BenchmarkTest00978",
+"fields": []
+},
+"BenchmarkTest00979": {
+"method": "POST",
+"action": "/benchmark/cmdi-01/BenchmarkTest00979",
+"fields": []
+},
+"BenchmarkTest00981": {
+"method": "POST",
+"action": "/benchmark/cmdi-01/BenchmarkTest00981",
+"fields": []
+},
+"BenchmarkTest01000": {
+"method": "POST",
+"action": "/benchmark/sqli-02/BenchmarkTest01000",
+"fields": []
+},
+"BenchmarkTest01005": {
+"method": "POST",
+"action": "/benchmark/sqli-02/BenchmarkTest01005",
+"fields": []
+},
+"BenchmarkTest01013": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01013",
+"fields": []
+},
+"BenchmarkTest01014": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01014",
+"fields": []
+},
+"BenchmarkTest01024": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01024",
+"fields": [
+"answer",
+"BenchmarkTest01024"
+]
+},
+"BenchmarkTest01026": {
+"method": "POST",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01026",
+"fields": [
+"answer",
+"BenchmarkTest01026"
+]
+},
+"BenchmarkTest01031": {
+"method": "POST",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01031",
+"fields": [
+"answer",
+"BenchmarkTest01031"
+]
+},
+"BenchmarkTest01032": {
+"method": "POST",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01032",
+"fields": [
+"answer",
+"BenchmarkTest01032"
+]
+},
+"BenchmarkTest01034": {
+"method": "POST",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01034",
+"fields": [
+"answer",
+"BenchmarkTest01034"
+]
+},
+"BenchmarkTest01050": {
+"method": "POST",
+"action": "/benchmark/xss-02/BenchmarkTest01050",
+"fields": [
+"answer"
+]
+},
+"BenchmarkTest01084": {
+"method": "POST",
+"action": "/benchmark/sqli-02/BenchmarkTest01084",
+"fields": [
+"answer",
+"BenchmarkTest01084"
+]
+},
+"BenchmarkTest01158": {
+"method": "POST",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01158",
+"fields": [
+"answer",
+"BenchmarkTest01158"
+]
+},
+"BenchmarkTest01175": {
+"method": "POST",
+"action": "/benchmark/xss-02/BenchmarkTest01175",
+"fields": [
+"answer"
+]
+},
+"BenchmarkTest01182": {
+"method": "POST",
+"action": "/benchmark/cmdi-01/BenchmarkTest01182",
+"fields": [
+"answer",
+"BenchmarkTest01182"
+]
+},
+"BenchmarkTest01216": {
+"method": "POST",
+"action": "/benchmark/sqli-02/BenchmarkTest01216",
+"fields": [
+"answer",
+"BenchmarkTest01216"
+]
+},
+"BenchmarkTest01223": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01223",
+"fields": [
+"answer",
+"BenchmarkTest01223"
+]
+},
+"BenchmarkTest01224": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01224",
+"fields": [
+"answer",
+"BenchmarkTest01224"
+]
+},
+"BenchmarkTest01225": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01225",
+"fields": [
+"answer",
+"BenchmarkTest01225"
+]
+},
+"BenchmarkTest01234": {
+"method": "POST",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01234",
+"fields": [
+"email",
+"password",
+"BenchmarkTest01234"
+]
+},
+"BenchmarkTest01241": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01241",
+"fields": [
+"BenchmarkTest01241",
+"BenchmarkTest01241",
+"BenchmarkTest01241",
+"BenchmarkTest01241",
+"foo"
+]
+},
+"BenchmarkTest01242": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01242",
+"fields": [
+"BenchmarkTest01242"
+]
+},
+"BenchmarkTest01263": {
+"method": "GET",
+"action": "/benchmark/xss-02/BenchmarkTest01263",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01263"
+]
+},
+"BenchmarkTest01268": {
+"method": "GET",
+"action": "/benchmark/xss-02/BenchmarkTest01268",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01268"
+]
+},
+"BenchmarkTest01316": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01316",
+"fields": [
+"BenchmarkTest01316",
+"BenchmarkTest01316",
+"BenchmarkTest01316",
+"BenchmarkTest01316",
+"foo"
+]
+},
+"BenchmarkTest01326": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01326",
+"fields": [
+"BenchmarkTest01326",
+"BenchmarkTest01326",
+"BenchmarkTest01326",
+"BenchmarkTest01326",
+"foo"
+]
+},
+"BenchmarkTest01352": {
+"method": "POST",
+"action": "/benchmark/xss-02/BenchmarkTest01352",
+"fields": [
+"BenchmarkTest01352"
+]
+},
+"BenchmarkTest01381": {
+"method": "POST",
+"action": "/benchmark/sqli-02/BenchmarkTest01381",
+"fields": [
+"BenchmarkTest01381",
+"BenchmarkTest01381",
+"BenchmarkTest01381",
+"BenchmarkTest01381",
+"foo"
+]
+},
+"BenchmarkTest01397": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01397",
+"fields": [
+"BenchmarkTest01397"
+]
+},
+"BenchmarkTest01402": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01402",
+"fields": [
+"answer",
+"BenchmarkTest01402"
+]
+},
+"BenchmarkTest01403": {
+"method": "POST",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01403",
+"fields": [
+"answer",
+"BenchmarkTest01403"
+]
+},
+"BenchmarkTest01406": {
+"method": "POST",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01406",
+"fields": [
+"answer",
+"BenchmarkTest01406"
+]
+},
+"BenchmarkTest01408": {
+"method": "POST",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01408",
+"fields": [
+"answer",
+"BenchmarkTest01408"
+]
+},
+"BenchmarkTest01418": {
+"method": "POST",
+"action": "/benchmark/xss-02/BenchmarkTest01418",
+"fields": [
+"answer",
+"BenchmarkTest01418"
+]
+},
+"BenchmarkTest01424": {
+"method": "POST",
+"action": "/benchmark/xss-02/BenchmarkTest01424",
+"fields": [
+"answer",
+"BenchmarkTest01424"
+]
+},
+"BenchmarkTest01467": {
+"method": "POST",
+"action": "/benchmark/sqli-03/BenchmarkTest01467",
+"fields": [
+"answer",
+"BenchmarkTest01467"
+]
+},
+"BenchmarkTest01471": {
+"method": "POST",
+"action": "/benchmark/sqli-03/BenchmarkTest01471",
+"fields": [
+"answer",
+"BenchmarkTest01471"
+]
+},
+"BenchmarkTest01478": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01478",
+"fields": [
+"answer",
+"BenchmarkTest01478"
+]
+},
+"BenchmarkTest01479": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01479",
+"fields": [
+"answer",
+"BenchmarkTest01479"
+]
+},
+"BenchmarkTest01490": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01490",
+"fields": [
+"BenchmarkTest01490"
+]
+},
+"BenchmarkTest01491": {
+"method": "GET",
+"action": "/benchmark/ldapi-00/BenchmarkTest01491",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01491"
+]
+},
+"BenchmarkTest01492": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01492",
+"fields": [
+"email",
+"password",
+"BenchmarkTest01492"
+]
+},
+"BenchmarkTest01496": {
+"method": "GET",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01496",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01496"
+]
+},
+"BenchmarkTest01501": {
+"method": "GET",
+"action": "/benchmark/ldapi-00/BenchmarkTest01501",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01501"
+]
+},
+"BenchmarkTest01516": {
+"method": "GET",
+"action": "/benchmark/cmdi-01/BenchmarkTest01516",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01516"
+]
+},
+"BenchmarkTest01530": {
+"method": "POST",
+"action": "/benchmark/cmdi-01/BenchmarkTest01530",
+"fields": [
+"BenchmarkTest01530"
+]
+},
+"BenchmarkTest01531": {
+"method": "GET",
+"action": "/benchmark/cmdi-01/BenchmarkTest01531",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01531"
+]
+},
+"BenchmarkTest01561": {
+"method": "GET",
+"action": "/benchmark/xpathi-00/BenchmarkTest01561",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01561"
+]
+},
+"BenchmarkTest01562": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01562",
+"fields": [
+"email",
+"password",
+"BenchmarkTest01562"
+]
+},
+"BenchmarkTest01568": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01568",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest01568"
+]
+},
+"BenchmarkTest01569": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01569",
+"fields": [
+"BenchmarkTest01569",
+"BenchmarkTest01569",
+"BenchmarkTest01569",
+"BenchmarkTest01569",
+"foo"
+]
+},
+"BenchmarkTest01571": {
+"method": "GET",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01571",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01571"
+]
+},
+"BenchmarkTest01590": {
+"method": "POST",
+"action": "/benchmark/xss-03/BenchmarkTest01590",
+"fields": [
+"BenchmarkTest01590"
+]
+},
+"BenchmarkTest01593": {
+"method": "POST",
+"action": "/benchmark/xss-03/BenchmarkTest01593",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest01593"
+]
+},
+"BenchmarkTest01609": {
+"method": "POST",
+"action": "/benchmark/cmdi-01/BenchmarkTest01609",
+"fields": [
+"BenchmarkTest01609",
+"BenchmarkTest01609",
+"BenchmarkTest01609",
+"BenchmarkTest01609",
+"foo"
+]
+},
+"BenchmarkTest01632": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01632",
+"fields": [
+"email",
+"password",
+"BenchmarkTest01632"
+]
+},
+"BenchmarkTest01633": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01633",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest01633"
+]
+},
+"BenchmarkTest01644": {
+"method": "GET",
+"action": "/benchmark/pathtraver-01/BenchmarkTest01644",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01644"
+]
+},
+"BenchmarkTest01664": {
+"method": "GET",
+"action": "/benchmark/xss-03/BenchmarkTest01664",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01664"
+]
+},
+"BenchmarkTest01666": {
+"method": "GET",
+"action": "/benchmark/xss-03/BenchmarkTest01666",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01666"
+]
+},
+"BenchmarkTest01672": {
+"method": "GET",
+"action": "/benchmark/cmdi-01/BenchmarkTest01672",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01672"
+]
+},
+"BenchmarkTest01689": {
+"method": "GET",
+"action": "/benchmark/cmdi-01/BenchmarkTest01689",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01689"
+]
+},
+"BenchmarkTest01690": {
+"method": "GET",
+"action": "/benchmark/cmdi-01/BenchmarkTest01690",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01690"
+]
+},
+"BenchmarkTest01715": {
+"method": "GET",
+"action": "/benchmark/sqli-03/BenchmarkTest01715",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01715"
+]
+},
+"BenchmarkTest01731": {
+"method": "GET",
+"action": "/benchmark/sqli-03/BenchmarkTest01731",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01731"
+]
+},
+"BenchmarkTest01734": {
+"method": "GET",
+"action": "/benchmark/xpathi-00/BenchmarkTest01734",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01734"
+]
+},
+"BenchmarkTest01735": {
+"method": "GET",
+"action": "/benchmark/xpathi-00/BenchmarkTest01735",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01735"
+]
+},
+"BenchmarkTest01736": {
+"method": "GET",
+"action": "/benchmark/xpathi-00/BenchmarkTest01736",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01736"
+]
+},
+"BenchmarkTest01755": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01755",
+"fields": [
+"BenchmarkTest01755"
+]
+},
+"BenchmarkTest01756": {
+"method": "GET",
+"action": "/benchmark/ldapi-00/BenchmarkTest01756",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01756"
+]
+},
+"BenchmarkTest01779": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest01779",
+"fields": [
+"BenchmarkTest01779",
+"BenchmarkTest01779",
+"BenchmarkTest01779",
+"BenchmarkTest01779",
+"foo"
+]
+},
+"BenchmarkTest01791": {
+"method": "GET",
+"action": "/benchmark/cmdi-02/BenchmarkTest01791",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01791"
+]
+},
+"BenchmarkTest01793": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest01793",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest01793"
+]
+},
+"BenchmarkTest01794": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest01794",
+"fields": [
+"BenchmarkTest01794",
+"BenchmarkTest01794",
+"BenchmarkTest01794",
+"BenchmarkTest01794",
+"foo"
+]
+},
+"BenchmarkTest01808": {
+"method": "POST",
+"action": "/benchmark/sqli-03/BenchmarkTest01808",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest01808"
+]
+},
+"BenchmarkTest01821": {
+"method": "GET",
+"action": "/benchmark/xpathi-00/BenchmarkTest01821",
+"fields": [
+"username",
+"password",
+"BenchmarkTest01821"
+]
+},
+"BenchmarkTest01831": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01831",
+"fields": []
+},
+"BenchmarkTest01832": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01832",
+"fields": []
+},
+"BenchmarkTest01837": {
+"method": "POST",
+"action": "/benchmark/pathtraver-02/BenchmarkTest01837",
+"fields": []
+},
+"BenchmarkTest01880": {
+"method": "POST",
+"action": "/benchmark/sqli-04/BenchmarkTest01880",
+"fields": []
+},
+"BenchmarkTest01892": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01892",
+"fields": []
+},
+"BenchmarkTest01893": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01893",
+"fields": []
+},
+"BenchmarkTest01894": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01894",
+"fields": []
+},
+"BenchmarkTest01902": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01902",
+"fields": [
+"answer",
+"BenchmarkTest01902"
+]
+},
+"BenchmarkTest01903": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest01903",
+"fields": [
+"answer",
+"BenchmarkTest01903"
+]
+},
+"BenchmarkTest01938": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest01938",
+"fields": [
+"answer",
+"BenchmarkTest01938"
+]
+},
+"BenchmarkTest01943": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest01943",
+"fields": [
+"answer",
+"BenchmarkTest01943"
+]
+},
+"BenchmarkTest01974": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest01974",
+"fields": [
+"answer",
+"BenchmarkTest01974"
+]
+},
+"BenchmarkTest01987": {
+"method": "POST",
+"action": "/benchmark/pathtraver-02/BenchmarkTest01987",
+"fields": [
+"answer",
+"BenchmarkTest01987"
+]
+},
+"BenchmarkTest02029": {
+"method": "POST",
+"action": "/benchmark/pathtraver-02/BenchmarkTest02029",
+"fields": [
+"answer",
+"BenchmarkTest02029"
+]
+},
+"BenchmarkTest02031": {
+"method": "POST",
+"action": "/benchmark/pathtraver-02/BenchmarkTest02031",
+"fields": [
+"answer",
+"BenchmarkTest02031"
+]
+},
+"BenchmarkTest02036": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest02036",
+"fields": [
+"answer",
+"BenchmarkTest02036"
+]
+},
+"BenchmarkTest02037": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest02037",
+"fields": [
+"answer",
+"BenchmarkTest02037"
+]
+},
+"BenchmarkTest02055": {
+"method": "POST",
+"action": "/benchmark/xss-03/BenchmarkTest02055",
+"fields": [
+"answer"
+]
+},
+"BenchmarkTest02069": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02069",
+"fields": [
+"answer",
+"BenchmarkTest02069"
+]
+},
+"BenchmarkTest02090": {
+"method": "POST",
+"action": "/benchmark/sqli-04/BenchmarkTest02090",
+"fields": [
+"answer",
+"BenchmarkTest02090"
+]
+},
+"BenchmarkTest02092": {
+"method": "POST",
+"action": "/benchmark/sqli-04/BenchmarkTest02092",
+"fields": [
+"answer",
+"BenchmarkTest02092"
+]
+},
+"BenchmarkTest02100": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest02100",
+"fields": [
+"answer",
+"BenchmarkTest02100"
+]
+},
+"BenchmarkTest02104": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest02104",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02104"
+]
+},
+"BenchmarkTest02111": {
+"method": "POST",
+"action": "/benchmark/pathtraver-02/BenchmarkTest02111",
+"fields": [
+"BenchmarkTest02111",
+"BenchmarkTest02111",
+"BenchmarkTest02111",
+"BenchmarkTest02111",
+"foo"
+]
+},
+"BenchmarkTest02114": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest02114",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02114"
+]
+},
+"BenchmarkTest02115": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest02115",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest02115"
+]
+},
+"BenchmarkTest02129": {
+"method": "POST",
+"action": "/benchmark/xss-04/BenchmarkTest02129",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02129"
+]
+},
+"BenchmarkTest02133": {
+"method": "GET",
+"action": "/benchmark/xss-04/BenchmarkTest02133",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02133"
+]
+},
+"BenchmarkTest02150": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02150",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest02150"
+]
+},
+"BenchmarkTest02155": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02155",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest02155"
+]
+},
+"BenchmarkTest02173": {
+"method": "GET",
+"action": "/benchmark/sqli-04/BenchmarkTest02173",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02173"
+]
+},
+"BenchmarkTest02184": {
+"method": "POST",
+"action": "/benchmark/sqli-04/BenchmarkTest02184",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02184"
+]
+},
+"BenchmarkTest02189": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest02189",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02189"
+]
+},
+"BenchmarkTest02196": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest02196",
+"fields": [
+"BenchmarkTest02196",
+"BenchmarkTest02196",
+"BenchmarkTest02196",
+"BenchmarkTest02196",
+"foo"
+]
+},
+"BenchmarkTest02207": {
+"method": "POST",
+"action": "/benchmark/pathtraver-02/BenchmarkTest02207",
+"fields": [
+"BenchmarkTest02207"
+]
+},
+"BenchmarkTest02222": {
+"method": "POST",
+"action": "/benchmark/xss-04/BenchmarkTest02222",
+"fields": [
+"BenchmarkTest02222"
+]
+},
+"BenchmarkTest02234": {
+"method": "POST",
+"action": "/benchmark/xss-04/BenchmarkTest02234",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02234"
+]
+},
+"BenchmarkTest02287": {
+"method": "POST",
+"action": "/benchmark/sqli-05/BenchmarkTest02287",
+"fields": [
+"BenchmarkTest02287"
+]
+},
+"BenchmarkTest02299": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest02299",
+"fields": [
+"answer",
+"BenchmarkTest02299"
+]
+},
+"BenchmarkTest02300": {
+"method": "POST",
+"action": "/benchmark/pathtraver-02/BenchmarkTest02300",
+"fields": [
+"answer",
+"BenchmarkTest02300"
+]
+},
+"BenchmarkTest02302": {
+"method": "POST",
+"action": "/benchmark/pathtraver-02/BenchmarkTest02302",
+"fields": [
+"answer",
+"BenchmarkTest02302"
+]
+},
+"BenchmarkTest02305": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest02305",
+"fields": [
+"answer",
+"BenchmarkTest02305"
+]
+},
+"BenchmarkTest02313": {
+"method": "POST",
+"action": "/benchmark/xss-04/BenchmarkTest02313",
+"fields": [
+"answer",
+"BenchmarkTest02313"
+]
+},
+"BenchmarkTest02330": {
+"method": "POST",
+"action": "/benchmark/xss-04/BenchmarkTest02330",
+"fields": [
+"answer",
+"BenchmarkTest02330"
+]
+},
+"BenchmarkTest02335": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02335",
+"fields": [
+"answer",
+"BenchmarkTest02335"
+]
+},
+"BenchmarkTest02336": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02336",
+"fields": [
+"answer",
+"BenchmarkTest02336"
+]
+},
+"BenchmarkTest02343": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02343",
+"fields": [
+"answer",
+"BenchmarkTest02343"
+]
+},
+"BenchmarkTest02364": {
+"method": "POST",
+"action": "/benchmark/sqli-05/BenchmarkTest02364",
+"fields": [
+"answer",
+"BenchmarkTest02364"
+]
+},
+"BenchmarkTest02370": {
+"method": "POST",
+"action": "/benchmark/xpathi-00/BenchmarkTest02370",
+"fields": [
+"answer",
+"BenchmarkTest02370"
+]
+},
+"BenchmarkTest02376": {
+"method": "POST",
+"action": "/benchmark/ldapi-00/BenchmarkTest02376",
+"fields": [
+"BenchmarkTest02376"
+]
+},
+"BenchmarkTest02378": {
+"method": "POST",
+"action": "/benchmark/pathtraver-02/BenchmarkTest02378",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02378"
+]
+},
+"BenchmarkTest02411": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02411",
+"fields": [
+"BenchmarkTest02411"
+]
+},
+"BenchmarkTest02413": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02413",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02413"
+]
+},
+"BenchmarkTest02414": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02414",
+"fields": [
+"secure",
+"productID",
+"foo",
+"BenchmarkTest02414"
+]
+},
+"BenchmarkTest02431": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02431",
+"fields": [
+"BenchmarkTest02431"
+]
+},
+"BenchmarkTest02433": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02433",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02433"
+]
+},
+"BenchmarkTest02457": {
+"method": "GET",
+"action": "/benchmark/xpathi-00/BenchmarkTest02457",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02457"
+]
+},
+"BenchmarkTest02465": {
+"method": "POST",
+"action": "/benchmark/pathtraver-02/BenchmarkTest02465",
+"fields": [
+"BenchmarkTest02465",
+"BenchmarkTest02465",
+"BenchmarkTest02465",
+"BenchmarkTest02465",
+"foo"
+]
+},
+"BenchmarkTest02472": {
+"method": "GET",
+"action": "/benchmark/ldapi-00/BenchmarkTest02472",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02472"
+]
+},
+"BenchmarkTest02493": {
+"method": "POST",
+"action": "/benchmark/xss-05/BenchmarkTest02493",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02493"
+]
+},
+"BenchmarkTest02496": {
+"method": "POST",
+"action": "/benchmark/cmdi-02/BenchmarkTest02496",
+"fields": [
+"BenchmarkTest02496"
+]
+},
+"BenchmarkTest02512": {
+"method": "GET",
+"action": "/benchmark/cmdi-02/BenchmarkTest02512",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02512"
+]
+},
+"BenchmarkTest02518": {
+"method": "POST",
+"action": "/benchmark/cmdi-03/BenchmarkTest02518",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02518"
+]
+},
+"BenchmarkTest02536": {
+"method": "POST",
+"action": "/benchmark/sqli-05/BenchmarkTest02536",
+"fields": [
+"BenchmarkTest02536"
+]
+},
+"BenchmarkTest02553": {
+"method": "GET",
+"action": "/benchmark/ldapi-00/BenchmarkTest02553",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02553"
+]
+},
+"BenchmarkTest02557": {
+"method": "GET",
+"action": "/benchmark/pathtraver-03/BenchmarkTest02557",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02557"
+]
+},
+"BenchmarkTest02568": {
+"method": "GET",
+"action": "/benchmark/pathtraver-03/BenchmarkTest02568",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02568"
+]
+},
+"BenchmarkTest02572": {
+"method": "GET",
+"action": "/benchmark/ldapi-00/BenchmarkTest02572",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02572"
+]
+},
+"BenchmarkTest02608": {
+"method": "GET",
+"action": "/benchmark/xss-05/BenchmarkTest02608",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02608"
+]
+},
+"BenchmarkTest02629": {
+"method": "GET",
+"action": "/benchmark/sqli-05/BenchmarkTest02629",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02629"
+]
+},
+"BenchmarkTest02633": {
+"method": "GET",
+"action": "/benchmark/sqli-05/BenchmarkTest02633",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02633"
+]
+},
+"BenchmarkTest02636": {
+"method": "GET",
+"action": "/benchmark/sqli-05/BenchmarkTest02636",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02636"
+]
+},
+"BenchmarkTest02646": {
+"method": "GET",
+"action": "/benchmark/sqli-05/BenchmarkTest02646",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02646"
+]
+},
+"BenchmarkTest02681": {
+"method": "POST",
+"action": "/benchmark/xss-05/BenchmarkTest02681",
+"fields": [
+"BenchmarkTest02681"
+]
+},
+"BenchmarkTest02692": {
+"method": "GET",
+"action": "/benchmark/xss-05/BenchmarkTest02692",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02692"
+]
+},
+"BenchmarkTest02712": {
+"method": "GET",
+"action": "/benchmark/xss-05/BenchmarkTest02712",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02712"
+]
+},
+"BenchmarkTest02727": {
+"method": "GET",
+"action": "/benchmark/sqli-06/BenchmarkTest02727",
+"fields": [
+"username",
+"password",
+"BenchmarkTest02727"
+]
+},
+"BenchmarkTest02728": {
+"method": "POST",
+"action": "/benchmark/sqli-06/BenchmarkTest02728",
+"fields": [
+"email",
+"password",
+"BenchmarkTest02728"
+]
+}
+}
+}

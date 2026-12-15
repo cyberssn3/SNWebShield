@@ -30,9 +30,9 @@ from app.core.config import settings
 from app.core.time import as_utc, utc_now
 from app.models.admin import Admin
 from app.models.jobs import ExecutionEvent
-from app.models.scan import ACTIVE_SCAN_STATES, Scan
+from app.models.scan import ACTIVE_SCAN_STATES, DeepScanConsent, Scan
 from app.models.website import Website
-from app.services import ip_policy, ownership, plans, scanner_identity
+from app.services import deep_scan, ip_policy, ownership, plans, scanner_identity
 from app.services import job_engine as engine
 from app.services.scan_guard import ScanGuard, ScanStopped, stop_latency_seconds
 
@@ -104,6 +104,8 @@ def time_limit_for(scan_type: str) -> int:
     """Total time a scan may run before it ends incomplete: standard 15 minutes, full (all 65,535 ports) 60 minutes."""
     if scan_type == "recheck":
         return settings.recheck_time_limit_seconds
+    if scan_type == "deep":
+        return settings.scan_deep_time_limit_seconds
     return settings.scan_full_time_limit_seconds if scan_type == "full" else settings.scan_time_limit_seconds
 
 
@@ -229,6 +231,7 @@ def scan_now_status(db, website: Website, account: Admin) -> dict:
     status = {"limit": limit, "scope": scope, "remaining": remaining, "plan_label": plan["label"],
               "resets_at": _next_reset(now), "test_target_remaining": test_remaining, "unlimited": unlimited,
               "allowed": True, "reason": None, "message": None, "limit_info": None}
+    status["deep"] = deep_scan.status_for(db, plan, account, website, since)
     if website.read_only:
         status.update(allowed=False, reason="read_only", message=MESSAGES["read_only"])
     elif website.verification_status != "verified":
@@ -252,9 +255,14 @@ def manual_limit_info(plan: dict, scope: str, now) -> dict:
                        upgrade=limits.upgrade_helps(plan, "manual_scans_per_day"))
 
 
-def request_manual_scan(db, website: Website, account: Admin, scan_type: str = "standard") -> tuple[Scan, dict, bool]:
-    """The Scan now button. Returns (scan, status_after, already_running). Limits come from plans.json."""
+def request_manual_scan(db, website: Website, account: Admin, scan_type: str = "standard", consent_version: str | None = None) -> tuple[Scan, dict, bool]:
+    """The Scan now button. Returns (scan, status_after, already_running). Limits come from plans.json.
+
+    A "deep" scan (attack requests) also needs this scan's own consent and a free Deep scan for today."""
     plan = plans.get(account.plan)
+    if scan_type == "deep":
+        deep_used = _count_events(db, "deep_scan_requested", since=_day_start(utc_now()), actor_id=account.id)
+        deep_scan.check_request(plan, website, consent_version, deep_used, account)
     if scan_type == "full":
         if is_test_target(website):
             raise HTTPException(422, "Test targets only allow standard scans.")
@@ -273,6 +281,11 @@ def request_manual_scan(db, website: Website, account: Admin, scan_type: str = "
     scan = request_scan(db, website, "manual", scan_type)
     engine.event(db, "manual_scan_requested", resource_id=website.id, actor_id=account.id,
                  detail={"scan_id": scan.id, "scan_type": scan_type, "domain": website.domain})
+    if scan_type == "deep" and scan.scan_type == "deep":      # (an already running scan is returned unchanged and uses nothing up)
+        deep_scan.record_consent(db, scan, account)
+        engine.event(db, "deep_scan_requested", resource_id=website.id, actor_id=account.id,
+                     detail={"scan_id": scan.id, "domain": website.domain, "consent_version": deep_scan.CONSENT_VERSION,
+                             "consent_text_sha256": deep_scan.CONSENT_SHA256})
     if status["unlimited"]:
         _audit_bypass(db, website, account, scan.id, "manual_scan")
     db.flush()  # sessions do not auto-flush: make the new event count in the "scans left" shown next to the button
@@ -287,6 +300,8 @@ def discard_for_removal(db, website: Website) -> dict:
     audit entry. The worker notices within about a second (scan_guard), stops, and saves what it had found so far.
     """
     now = utc_now()
+    queued = select(Scan.id).where(Scan.website_id == website.id, Scan.status == "queued")
+    db.execute(delete(DeepScanConsent).where(DeepScanConsent.scan_id.in_(queued)).execution_options(synchronize_session=False))   # its scan never ran
     deleted = db.execute(delete(Scan).where(Scan.website_id == website.id, Scan.status == "queued")
                          .execution_options(synchronize_session=False)).rowcount
     stopped = 0
@@ -692,6 +707,10 @@ def execute(scan_id: str, token: str, *, resolve=ip_policy.resolve_public, verif
                 if not full_ok:
                     _finish(db, scan_id, token, "refused", "plan_feature")
                     return "refused"
+            if scan.scan_type == "deep" and (why := deep_scan.still_allowed(db, scan, owner) if not is_test_target(website) else "test_target"):
+                engine.event(db, "deep_scan_refused", resource_id=website.id, actor_id=website.owner_id, detail={"scan_id": scan_id, "reason": why})
+                _finish(db, scan_id, token, "refused", "plan_feature")
+                return "refused"
             if time.monotonic() > deadline:
                 _finish(db, scan_id, token, "incomplete", "time_limit")
                 return "incomplete"

@@ -28,5 +28,5 @@ Mandatory design rules. The engineering version is in `CLAUDE.md`.
 - Reports list what automated checks found. They never say a website is "secure" or "clean", and a good score is not a proof.
 
 ## Environment (development / production)
-`ENVIRONMENT` is `development` (default) or `production`; any other value stops the start-up. In production, development-only tools refuse to run, lab mode is refused, debug output is off (no API documentation pages) and cookies are secure-only. See `backend/app/core/environment.py`.
+`ENVIRONMENT` is `development` or `production`; if it is missing it is `production`; an empty or any other value stops the start-up. In production, development-only tools refuse to run, lab mode is refused, debug output is off (no API documentation pages) and cookies are secure-only. See `backend/app/core/environment.py`.
 

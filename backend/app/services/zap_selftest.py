@@ -12,6 +12,9 @@ Checks (each recorded by name; a failure of ANY check fails the whole test, and 
   firewall    the Windows rule that blocks the pinned java.exe's own direct network access exists and is active. Remove it and this fails
   limits      the ZAP process is inside a job object with kill-on-close and the configured memory cap (read back from Windows)
   kill        stopping ZAP ends its process within seconds and deletes its private folder
+  active      (only when the Deep scan is switched on) a REAL attack run against the loopback canary with the exact attack policy: the policy is read
+              back, no OAST service or callback listener is on, the canary is attacked with forms (POST) and parameters, and the egress proxy saw
+              NOTHING but allowed requests to the canary's own host: zero outside connections and zero refused attempts during the attack
   callbacks   during the whole test the egress proxy saw no host other than the allowed canary's (no update, news or OAST calls)
 The canaries listen on loopback only, so the test never contacts anything outside this computer.
 """
@@ -24,21 +27,22 @@ import time
 from pathlib import Path
 
 from app.core.config import settings
-from app.services import egress_proxy, nuclei_selftest, zap_lock, zap_runner
+from app.services import egress_proxy, nuclei_selftest, zap_deep, zap_lock, zap_runner
 
 RULE_NAME = "SNWebShield-ZAP-dev-block"
 LINUX_MARKER = "snwebshield-zap-egress"
 _cache: dict = {"ok": False, "at": None, "failed": ["not_run"], "checks": {}}
 
 PAGE = (b"<html><head><title>selftest</title></head><body>"
-        b"<a href=\"/keep\">keep</a> <a href=\"/logout\">logout</a> SELFTEST-OK</body></html>")
+        b"<a href=\"/keep\">keep</a> <a href=\"/logout\">logout</a> <a href=\"/item?id=1\">item</a>"
+        b"<form method=\"post\" action=\"/submit\"><input name=\"q\" value=\"x\"></form> SELFTEST-OK</body></html>")
 
 
 class PathCanary:
     """A loopback HTTP server that records the path of every request. `/` serves a page with two links."""
 
     def __init__(self, body: bytes = PAGE):
-        self.body, self.paths, self.port, self._server = body, [], 0, None
+        self.body, self.paths, self.methods, self.port, self._server = body, [], [], 0, None
         self._tasks: set = set()
 
     @property
@@ -55,6 +59,7 @@ class PathCanary:
             head = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 10)
             parts = head.split(b"\r\n", 1)[0].split(b" ")
             self.paths.append(parts[1].decode("latin-1")[:200] if len(parts) > 1 else "?")
+            self.methods.append(parts[0].decode("latin-1")[:12])
             writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: %d\r\nConnection: close\r\n\r\n"
                          % len(self.body) + self.body)
             await writer.drain()
@@ -106,6 +111,30 @@ async def _spider(api: zap_runner.ZapApi, url: str, context: str, seconds: float
     return "timed_out"
 
 
+async def active_check(api: zap_runner.ZapApi, canary: PathCanary, proxy: egress_proxy.EgressProxy, foreign: PathCanary, guard=None) -> tuple[bool, str]:
+    """A real attack on the loopback canary; everything the proxy sees during it must be an allowed request to the canary's own host."""
+    entries_before, hits_before, paths_before = len(proxy.entries), foreign.hits, len(canary.paths)
+    try:
+        await api.acall("context", "action", "newContext", contextName="scan")
+        await api.acall("context", "action", "includeInContext", contextName="scan", regex=r"^http://localhost/.*")
+        for name in ("setOptionPostForm", "setOptionProcessForm"):
+            await api.acall("spider", "action", name, Boolean="true")
+        policy = await zap_deep.configure_active(api, 3)
+        await _spider(api, "http://localhost/", "scan", 30)
+        attacked = await zap_deep.attack(api, ["http://localhost"], guard, time.monotonic() + 150, policy["policy"])
+    except zap_runner.ZapError as error:
+        return False, error.code
+    new = proxy.entries[entries_before:]
+    outside = [e for e in new if e["decision"] != "allowed" or e["host"] != "localhost" or (e["ip"] not in (None, "127.0.0.1"))]
+    attack_requests = len(canary.paths) - paths_before
+    posted = "POST" in canary.methods[paths_before:]
+    ok = (not outside and foreign.hits == hits_before and not attacked["cut"] and attacked["targets_attacked"] == 1
+          and attack_requests >= 20 and posted and policy["oast"]["active_scan_service"] == "none")
+    return ok, (f"{len(policy['rules'])} attack rules, {attack_requests} requests reached the canary (POST sent={posted}), "
+                f"proxy entries during the attack={len(new)}, outside or refused={len(outside)}, foreign canary hits={foreign.hits - hits_before}, "
+                f"OAST service={policy['oast']['active_scan_service']}, cut={attacked['cut']}")
+
+
 async def run_all(guard=None) -> dict:
     checks: dict = {}
     failed: list[str] = []
@@ -135,7 +164,8 @@ async def run_all(guard=None) -> dict:
     await allowed.start()
     await foreign.start()
     proxy = egress_proxy.EgressProxy(host="localhost", ip="127.0.0.1", scan_id="zap-selftest", allow_ip=lambda ip: True,
-                                     port_map={80: allowed.port})
+                                     port_map={80: allowed.port},
+                                     methods=egress_proxy.DEEP_METHODS if settings.zap_active_enabled else egress_proxy.PASSIVE_METHODS)
     await proxy.start()
     daemon = zap_runner.ZapDaemon(proxy.url, guard, paths=paths)
     pid = None
@@ -194,6 +224,10 @@ async def run_all(guard=None) -> dict:
         except zap_runner.ZapError as error:
             record("exclusions", False, error.code)
 
+        if settings.zap_active_enabled:
+            ok, detail = await active_check(api, allowed, proxy, foreign, guard)
+            record("active", ok, detail)
+
         limits = daemon.limits()
         record("limits", limits.get("in_job") and limits.get("kill_on_close") and limits.get("memory_limit_mb") == settings.zap_memory_limit_mb,
                json.dumps(limits))
@@ -231,7 +265,7 @@ async def ensure(guard=None) -> dict:
     """The cached passing result if it is recent (and the firewall rule is still active), else a fresh run. A failure is never
     reused as a pass; a scan that finds a self-test already running does not wait for it (ZAP stays off for that scan)."""
     age = time.time() - (_cache.get("at") or 0)
-    if _cache.get("ok") and age < settings.zap_selftest_valid_minutes * 60:
+    if _cache.get("ok") and age < settings.zap_selftest_valid_minutes * 60 and ("active" in (_cache.get("checks") or {})) == settings.zap_active_enabled:
         try:
             rule_ok, _ = firewall_rule_state(zap_lock.java_path())
         except zap_lock.LockError:

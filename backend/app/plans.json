@@ -9,6 +9,8 @@
       "manual_scans_per": "website",
       "ports": "top_1000",
       "full_port_scan": false,
+      "deep_scan": false,
+      "deep_scans_per_day": 0,
       "report": [
         "online"
       ],
@@ -32,6 +34,8 @@
       "manual_scans_per": "account",
       "ports": "top_1000",
       "full_port_scan": true,
+      "deep_scan": true,
+      "deep_scans_per_day": 1,
       "report": [
         "online",
         "pdf"
@@ -56,6 +60,8 @@
       "manual_scans_per": "account",
       "ports": "top_1000",
       "full_port_scan": true,
+      "deep_scan": true,
+      "deep_scans_per_day": 3,
       "report": [
         "online",
         "pdf",

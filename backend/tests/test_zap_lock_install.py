@@ -40,8 +40,8 @@ def test_exactly_the_allowed_addons_pass():
 
 
 def test_an_addon_outside_the_allow_list_is_refused():
-    files = {**ZAP_FILES, "plugin/oast-beta-0.26.0.zap": b"x"}
-    assert zap_lock.addon_problems(files, ALLOWED) == ["addon_not_allowed:oast"]
+    files = {**ZAP_FILES, "plugin/hud-beta-0.19.0.zap": b"x"}
+    assert zap_lock.addon_problems(files, ALLOWED) == ["addon_not_allowed:hud"]
 
 
 def test_a_missing_duplicate_or_odd_plugin_file_is_refused():
@@ -125,7 +125,7 @@ def test_a_verified_install_returns_the_pinned_java_and_zap(fake_install):
 
 def test_an_extra_addon_dropped_into_the_install_is_refused(fake_install):
     tmp_path, _, _ = fake_install
-    (tmp_path / "engines" / "zap-2.17.1" / "plugin" / "oast-beta-0.26.0.zap").write_bytes(b"callbacks")
+    (tmp_path / "engines" / "zap-2.17.1" / "plugin" / "hud-beta-0.19.0.zap").write_bytes(b"callbacks")
     with pytest.raises(zap_lock.LockError) as error:
         zap_lock.verified_install()
     assert error.value.code == "zap_file_set_changed"
@@ -150,7 +150,7 @@ def test_editing_the_manifest_without_the_lock_pin_is_refused(fake_install):
 def test_a_manifest_listing_a_forbidden_addon_is_refused_even_if_pinned(fake_install, monkeypatch):
     tmp_path, lock, manifest_path = fake_install
     manifest = json.loads(manifest_path.read_bytes())
-    manifest["zap"]["plugin/oast-beta-0.26.0.zap"] = sha(b"x")
+    manifest["zap"]["plugin/hud-beta-0.19.0.zap"] = sha(b"x")
     raw = json.dumps(manifest).encode()
     manifest_path.write_bytes(raw)
     lock["zap"]["manifest_sha256"] = sha(raw)
@@ -172,7 +172,7 @@ def test_the_real_lock_pins_the_official_downloads_and_the_allow_list():
     assert lock["zap"]["version"] == "2.17.1"
     assert lock["zap"]["url"].startswith("https://github.com/zaproxy/zaproxy/releases/download/v2.17.1/")
     assert len(lock["zap"]["zip_sha256"]) == 64
-    assert sorted(lock["zap"]["addons"]) == sorted(ALLOWED)
+    assert sorted(lock["zap"]["addons"]) == sorted(ALLOWED + ["ascanrules", "oast"])      # oast only because ascanrules needs it: no callback server (see zap_selftest "active")
     java = lock["java_for_zap"]["platforms"]["windows_amd64"]
     assert java["url"].startswith("https://github.com/adoptium/temurin21-binaries/releases/download/")
     assert len(java["zip_sha256"]) == 64
@@ -203,7 +203,7 @@ def test_only_zap_files_and_allowed_addons_are_wanted():
     assert tool.zap_wanted("zap-2.17.1.jar", lock_zap)
     assert tool.zap_wanted("lib/x.jar", lock_zap)
     assert tool.zap_wanted("plugin/spider-release-0.20.0.zap", lock_zap)
-    for name in ("plugin/oast-beta-0.26.0.zap", "plugin/hud-beta-0.19.0.zap", "zap.sh", "zap.bat", "scripts/x.js", "README"):
+    for name in ("plugin/hud-beta-0.19.0.zap", "plugin/hud-beta-0.19.0.zap", "zap.sh", "zap.bat", "scripts/x.js", "README"):
         assert not tool.zap_wanted(name, lock_zap)
 
 
@@ -213,7 +213,7 @@ def installer(tmp_path, monkeypatch):
     key = platform_key()
     zap_zip, java_zip = tmp_path / "zap.zip", tmp_path / "java.zip"
     with zipfile.ZipFile(zap_zip, "w") as bundle:
-        for name, data in {**ZAP_FILES, "plugin/oast-beta-0.26.0.zap": b"callbacks", "zap.sh": b"#!", "README": b"r"}.items():
+        for name, data in {**ZAP_FILES, "plugin/hud-beta-0.19.0.zap": b"callbacks", "zap.sh": b"#!", "README": b"r"}.items():
             bundle.writestr("ZAP_2.17.1/" + name, data)
     with zipfile.ZipFile(java_zip, "w") as bundle:
         for name, data in JAVA_FILES.items():
@@ -241,7 +241,7 @@ def test_record_then_install_leaves_out_forbidden_addons_and_scripts(installer):
     tool, tmp_path, zap_zip, java_zip, lock_path = installer
     assert tool.main(["--zap-zip", str(zap_zip), "--java-zip", str(java_zip), "--record"]) == 0
     zap_dir = tmp_path / "engines" / "zap-2.17.1"
-    assert not (zap_dir / "plugin" / "oast-beta-0.26.0.zap").exists()
+    assert not (zap_dir / "plugin" / "hud-beta-0.19.0.zap").exists()
     assert not (zap_dir / "zap.sh").exists()
     assert (tmp_path / "engines" / "temurin-21.0.13.1_2-jre" / "bin" / "java.exe").read_bytes() == b"java"
     pinned = json.loads(lock_path.read_text(encoding="utf-8"))["zap"]["manifest_sha256"]

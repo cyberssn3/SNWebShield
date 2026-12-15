@@ -185,3 +185,16 @@ class RetiredTable(Base):
     name: Mapped[str] = mapped_column(String(80), primary_key=True)
     retired_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     reason: Mapped[str] = mapped_column(Text)
+
+
+class DeepScanConsent(Base):
+    """The tick-box consent given for ONE Deep scan: who agreed, to which exact text, and when. Never edited; removed only with the scan when the account is deleted (the audit event stays)."""
+    __tablename__ = "deep_scan_consents"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    scan_id: Mapped[str] = mapped_column(ForeignKey("scans.id", ondelete="RESTRICT"), unique=True)
+    website_id: Mapped[int] = mapped_column(ForeignKey("websites.id", ondelete="RESTRICT"), index=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("admins.id", ondelete="RESTRICT"), index=True)
+    consent_version: Mapped[str] = mapped_column(String(20))
+    consent_text_sha256: Mapped[str] = mapped_column(String(64))
+    accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

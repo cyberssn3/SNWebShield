@@ -78,3 +78,17 @@
 @media print { .sw-coverage { border-color: #000; color: #000; } .sw-cov-group h4 { color: #000; } .sw-cov-group.not_checked { border-left-color: #000; } }
 
 .sw-manual-expiry { color: var(--bad-text); font-size: var(--fs-small); border: 1px solid var(--bad-border); border-radius: var(--radius-sm); padding: 2px 8px; }
+
+/* OWASP Top 10 and the Deep scan */
+.sw-owasp-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.sw-owasp-row { border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font-size: var(--fs-small); background: var(--surface); }
+.sw-owasp-row.partly { border-left-color: var(--warn-border); }
+.sw-owasp-row.not_checked { border-left-color: var(--bad-border); }
+.sw-owasp-row.checked { border-left-color: var(--good-border); }
+.sw-owasp-row p { margin: 4px 0 0; }
+.sw-owasp-head { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.sw-owasp-status { font-weight: 700; }
+.sw-owasp-status.tone-good { color: var(--good-text); }
+.sw-owasp-status.tone-warn { color: var(--warn-text); }
+.sw-owasp-status.tone-bad { color: var(--bad-text); }
+@media print { .sw-owasp-row { border-color: #000; } .sw-owasp-status { color: #000 !important; } }

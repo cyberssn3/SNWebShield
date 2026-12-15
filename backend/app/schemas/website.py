@@ -23,7 +23,9 @@ class AcceptRiskRequest(BaseModel):
 class ScanRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     # "full" (all 65,535 ports) is gated to Pro and above in plans.json; there is no UI for it yet.
-    scan_type: Literal["standard", "full"] = "standard"
+    scan_type: Literal["standard", "full", "deep"] = "standard"
+    # "deep" (attack requests) needs the version of the consent text that was ticked for THIS scan (services/deep_scan.py)
+    consent_version: str | None = Field(default=None, max_length=20)
 
 
 class ManualVerifyRequest(BaseModel):

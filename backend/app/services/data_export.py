@@ -18,7 +18,7 @@ from app.models.branding import ReportBranding
 from app.models.intel import FindingReport, KevAlerted
 from app.models.jobs import ExecutionEvent
 from app.models.mfa import AccountMfa
-from app.models.scan import FindingRecheck, FindingState, Scan, ScanFinding, ScanObservation, ScanPort, ScanTechnology
+from app.models.scan import DeepScanConsent, FindingRecheck, FindingState, Scan, ScanFinding, ScanObservation, ScanPort, ScanTechnology
 from app.models.security import AuthEvent
 from app.models.session import AccountSession
 from app.models.watch import Alert, AlertPreference, ScoreHistory, UptimeCheck, UptimeState
@@ -40,6 +40,7 @@ EXPORTED = {
     "finding_states": (FindingState, "website_id fingerprint check_id title location severity status first_seen_at last_seen_at fixed_at fixed_how "
                                      "reopened_at reopened_count accepted_reason accepted_at accepted_days accepted_until"),
     "finding_rechecks": (FindingRecheck, "scan_id website_id fingerprint check_id requested_at outcome detail"),
+    "deep_scan_consents": (DeepScanConsent, "scan_id website_id consent_version accepted_at"),
     "finding_reports": (FindingReport, "website_id scan_id fingerprint check_id cve_id title severity confidence reason comment status created_at reviewed_at"),
     "score_history": (ScoreHistory, "website_id scan_id scored_at score grade counts incomplete"),
     "uptime_checks": (UptimeCheck, "website_id checked_at ok status_code response_ms scheme error"),
@@ -113,7 +114,7 @@ def build(db, account: Admin):
         if logo:
             archive.writestr("report_logo." + ("png" if logo[1] == "image/png" else "jpg"), logo[0])
         put("websites.json", _rows(db, "websites", Website.owner_id == me))
-        for table, model in (("finding_states", FindingState), ("finding_rechecks", FindingRecheck), ("score_history", ScoreHistory),
+        for table, model in (("finding_states", FindingState), ("finding_rechecks", FindingRecheck), ("deep_scan_consents", DeepScanConsent), ("score_history", ScoreHistory),
                              ("uptime_checks", UptimeCheck), ("uptime_states", UptimeState), ("kev_alerted", KevAlerted)):
             put(f"{table}.json", _rows(db, table, model.website_id.in_(sites)))
         for scan in _rows(db, "scans", Scan.owner_id == me):      # one file per scan, so the whole history is never held in memory at once

@@ -1,0 +1,78 @@
+{
+ "target": "OWASP Juice Shop 20.5.0 (local, http://127.0.0.1:3000, Node 26)",
+ "written": "2026-12-15, before the first Deep scan run",
+ "method": "Its published challenge list filtered to the attack classes of the Deep scan's allow-list, then each item tried once by hand with single requests on the local copy. 'confirmed_by_hand' says what that single request showed. 'detectable_by_zap' is false when the address is not linked from any page the classic spider can read (Juice Shop is a single-page application: its pages are built in the browser and its API addresses live in JavaScript), so a miss there is a limit of the crawl, not of the attack rules.",
+ "entries": [
+  {
+   "id": "sqli-search",
+   "class": "sql_injection",
+   "path": "/rest/products/search",
+   "param": "q",
+   "detectable_by_zap": true,
+   "why": null,
+   "confirmed_by_hand": "q=')) union select 1-- answers with 'SQLITE_ERROR: SELECTs to the left and right of UNION do not have the same number of result columns'",
+   "seeded_in_lab": "the classic crawler cannot see this address, so the lab hands it to ZAP (seed_requests); a real customer scan would not have that help"
+  },
+  {
+   "id": "sqli-login",
+   "class": "sql_injection",
+   "path": "/rest/user/login",
+   "param": "email",
+   "detectable_by_zap": true,
+   "why": null,
+   "confirmed_by_hand": "an email of a single quote answers with a server error page",
+   "seeded_in_lab": "the classic crawler cannot see this address, so the lab hands it to ZAP (seed_requests); a real customer scan would not have that help"
+  },
+  {
+   "id": "open-redirect",
+   "class": "open_redirect",
+   "path": "/redirect",
+   "param": "to",
+   "detectable_by_zap": true,
+   "why": null,
+   "confirmed_by_hand": "to=https://github.com/juice-shop/juice-shop answers 302 to that address; another host is refused (allow-list), the published challenge bypasses it",
+   "seeded_in_lab": "the classic crawler cannot see this address, so the lab hands it to ZAP (seed_requests); a real customer scan would not have that help"
+  },
+  {
+   "id": "ftp-path",
+   "class": "path_traversal",
+   "path": "/ftp/.*",
+   "param": null,
+   "detectable_by_zap": true,
+   "confirmed_by_hand": "/ftp/ lists files; /ftp/eastere.gg%2500.md (poison null byte) answers 200 although only .md and .pdf are allowed"
+  },
+  {
+   "id": "xss-dom-search",
+   "class": "xss",
+   "path": "/",
+   "param": "q",
+   "detectable_by_zap": false,
+   "why": "client-side only (DOM): needs a browser to run the page's script",
+   "confirmed_by_hand": null
+  }
+ ],
+ "seed_requests": [
+  {
+   "method": "GET",
+   "path": "/rest/products/search?q=apple"
+  },
+  {
+   "method": "POST",
+   "path": "/rest/user/login",
+   "body": "{\"email\":\"test@example.com\",\"password\":\"not-a-real-password\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/redirect?to=https://github.com/juice-shop/juice-shop"
+  },
+  {
+   "method": "GET",
+   "path": "/api/Products"
+  },
+  {
+   "method": "GET",
+   "path": "/ftp/"
+  }
+ ],
+ "seed_note": "LAB ONLY (deep_study, 127.0.0.1): known addresses and API paths of the practice app, with made-up values. Never used by a product scan."
+}

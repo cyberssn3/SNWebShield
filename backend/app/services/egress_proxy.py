@@ -2,7 +2,8 @@
 
 One proxy per scan, bound to 127.0.0.1 on a random port, created with the scan's verified host name and its ONE pinned IP.
 Rules (owner-approved):
-* HTTPS: `CONNECT <verified host>:443` only. HTTP: an absolute-form `GET|HEAD http://<verified host>[:80]/...` only.
+* HTTPS: `CONNECT <verified host>:443` only. HTTP: an absolute-form `GET|HEAD http://<verified host>[:80]/...` only
+  (a Deep scan also allows POST and OPTIONS, to the same host and pinned IP only; HTTPS is a tunnel, so its methods are counted by ZAP's own history).
 * Any other host, any other port, any IP-literal host, any other method: refused with 403 and logged. The proxy never
   resolves a name: it connects to the pinned IP it was given (checked once more against the public-address policy), so DNS
   rebinding, redirects to another host and templates that name other hosts cannot widen what is contacted.
@@ -24,6 +25,9 @@ MAX_BYTES_PER_CONNECTION = 25 * 1024 * 1024
 MAX_CONNECTIONS = 3000
 IDLE_SECONDS = 30
 MAX_LOG_ENTRIES = 5000
+DEEP_MAX_CONNECTIONS = 60_000        # a Deep scan sends hundreds of requests per page
+PASSIVE_METHODS = ("GET", "HEAD")
+DEEP_METHODS = ("GET", "HEAD", "POST", "OPTIONS")     # the Deep scan sends attack requests; nothing else (no PUT/DELETE/PATCH, no CONNECT to other hosts)
 REFUSED = b"HTTP/1.1 403 Forbidden\r\nContent-Length: 37\r\nConnection: close\r\n\r\nRefused by the scanner egress policy."
 
 
@@ -40,14 +44,18 @@ def _is_ip_literal(host: str) -> bool:
 
 
 class EgressProxy:
-    def __init__(self, *, host: str, ip: str, scan_id: str, log_path: Path | None = None, allow_ip=None, port_map: dict | None = None):
+    def __init__(self, *, host: str, ip: str, scan_id: str, log_path: Path | None = None, allow_ip=None, port_map: dict | None = None,
+                 methods: tuple = PASSIVE_METHODS, max_connections: int | None = None):
         self.host = _normalise_host(host)
         self.ip = ip
         self.scan_id = scan_id
         self.log_path = Path(log_path) if log_path else None
         self.allow_ip = allow_ip or self._public_only
+        self.methods = tuple(m.upper() for m in methods)   # plain-HTTP methods passed on; only the Deep scan widens this
         self.port_map = port_map or {}   # self-test and dev study tool only: policy port -> local port
         self.entries: list[dict] = []
+        self.max_connections = max_connections
+        self.totals = {"allowed": 0, "refused": 0}      # true counts: `entries` stops growing at MAX_LOG_ENTRIES
         self.connections = 0
         self.bytes_total = 0
         self.port = 0
@@ -94,6 +102,7 @@ class EgressProxy:
     def _log(self, method, host, port, decision, reason=None, ip=None) -> None:
         entry = {"time": datetime.now(timezone.utc).isoformat(timespec="milliseconds"), "scan": self.scan_id,
                  "method": method[:12], "host": host[:120], "port": port, "decision": decision, "reason": reason, "ip": ip}
+        self.totals[decision] = self.totals.get(decision, 0) + 1
         if len(self.entries) < MAX_LOG_ENTRIES:
             self.entries.append(entry)
         if self._log_file is not None:
@@ -106,7 +115,7 @@ class EgressProxy:
         reasons: dict = {}
         for e in refused:
             reasons[e["reason"]] = reasons.get(e["reason"], 0) + 1
-        return {"allowed": len(allowed), "refused": len(refused), "refused_reasons": reasons,
+        return {"allowed": self.totals["allowed"], "refused": self.totals["refused"], "refused_reasons": reasons,
                 "ips_contacted": sorted({e["ip"] for e in allowed if e["ip"]}), "hosts_allowed": sorted({e["host"] for e in allowed}),
                 "bytes": self.bytes_total}
 
@@ -141,7 +150,7 @@ class EgressProxy:
             return
         method, target, version = parts[0].upper(), parts[1], parts[2]
         self.connections += 1
-        if self.connections > MAX_CONNECTIONS:
+        if self.connections > (self.max_connections or MAX_CONNECTIONS):
             self._log(method, "?", 0, "refused", "too_many_connections")
             writer.write(REFUSED)
             return
@@ -161,7 +170,7 @@ class EgressProxy:
             await writer.drain()
             await self._relay(reader, writer, *upstream)
             return
-        if method in ("GET", "HEAD") and target.lower().startswith("http://"):
+        if method in self.methods and target.lower().startswith("http://"):
             rest = target[7:]
             authority, slash, path = rest.partition("/")
             host, _, port_text = authority.rpartition(":") if ":" in authority and not authority.endswith("]") else (authority, "", "")

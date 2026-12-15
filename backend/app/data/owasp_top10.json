@@ -1,0 +1,157 @@
+{
+ "_help": "OWASP Top 10, 2025 edition. For each category: what Cyberssn checks WITHOUT a Deep scan ('always'), what only a Deep scan adds ('deep'), and what is never checked from the outside ('never'). 'base' is the honest level of the always-on checks: 'partly' or 'not'. A category is never 'checked' for everything: no outside scan can see all of it. The page works out the real status per website from its latest finished scans (services/owasp_coverage.py). 'zap' lists what only the page-by-page checks (ZAP, when switched on) add.",
+ "edition": "OWASP Top 10:2025",
+ "categories": [
+  {
+   "id": "A01",
+   "name": "Broken Access Control",
+   "base": "partly",
+   "always": [
+    "Exposed admin pages and well-known files",
+    "Cross-origin (CORS) settings"
+   ],
+   "deep": [
+    "Path traversal",
+    "Open redirects"
+   ],
+   "never": [
+    "Whether one user can reach another user's data (IDOR) needs a login: planned for a later version",
+    "Server-side request forgery (SSRF): it needs an outside callback server, which we never use"
+   ],
+   "zap": []
+  },
+  {
+   "id": "A02",
+   "name": "Security Misconfiguration",
+   "base": "partly",
+   "always": [
+    "Security headers",
+    "Cookie flags",
+    "Risky open ports",
+    "Exposed files",
+    "Version disclosure",
+    "Email and DNS records"
+   ],
+   "deep": [],
+   "never": [
+    "Settings that cannot be seen from outside (cloud accounts, server files)"
+   ],
+   "zap": []
+  },
+  {
+   "id": "A03",
+   "name": "Software Supply Chain Failures",
+   "base": "partly",
+   "always": [
+    "Known vulnerabilities in the software versions the site shows",
+    "End-of-life software",
+    "WordPress plugins and themes"
+   ],
+   "deep": [],
+   "never": [
+    "Build pipelines and code you ship that is not visible from outside"
+   ],
+   "zap": [
+    "Scripts and styles loaded from other sites without an integrity check"
+   ]
+  },
+  {
+   "id": "A04",
+   "name": "Cryptographic Failures",
+   "base": "partly",
+   "always": [
+    "Certificate validity, name and trust",
+    "Old TLS versions and weak ciphers",
+    "Missing HTTPS and redirect",
+    "Mixed content",
+    "Cookie Secure flag"
+   ],
+   "deep": [],
+   "never": [
+    "How data is stored or encrypted behind the site"
+   ],
+   "zap": []
+  },
+  {
+   "id": "A05",
+   "name": "Injection",
+   "base": "not",
+   "always": [],
+   "deep": [
+    "SQL injection",
+    "Cross-site scripting (reflected and stored)",
+    "Command injection",
+    "Server-side code and template injection",
+    "XML external entities (XXE)",
+    "XPath, LDAP and header injection"
+   ],
+   "never": [
+    "Anything behind a login",
+    "Client-side-only (DOM) cross-site scripting",
+    "Blind attacks that need an outside callback server",
+    "Log4Shell, Spring4Shell and Text4Shell tests: they need an outside callback server, which we never use"
+   ],
+   "zap": []
+  },
+  {
+   "id": "A06",
+   "name": "Insecure Design",
+   "base": "not",
+   "always": [],
+   "deep": [],
+   "never": [
+    "Design flaws need a person to review how the application is meant to work"
+   ],
+   "zap": []
+  },
+  {
+   "id": "A07",
+   "name": "Authentication Failures",
+   "base": "partly",
+   "always": [
+    "Cookie flags on session cookies",
+    "Sign-in pages and admin pages that are exposed"
+   ],
+   "deep": [],
+   "never": [
+    "Password rules, lock-out and session handling: we never log in or try passwords (planned for a later version, only with a test account you provide)"
+   ],
+   "zap": []
+  },
+  {
+   "id": "A08",
+   "name": "Software or Data Integrity Failures",
+   "base": "not",
+   "always": [],
+   "deep": [],
+   "never": [
+    "Update mechanisms and deserialisation inside your application"
+   ],
+   "zap": [
+    "Scripts and styles loaded from other sites without an integrity check"
+   ]
+  },
+  {
+   "id": "A09",
+   "name": "Security Logging and Alerting Failures",
+   "base": "not",
+   "always": [],
+   "deep": [],
+   "never": [
+    "Logging and alerting happen inside your systems and cannot be seen from outside"
+   ],
+   "zap": []
+  },
+  {
+   "id": "A10",
+   "name": "Mishandling of Exceptional Conditions",
+   "base": "not",
+   "always": [],
+   "deep": [],
+   "never": [
+    "Error handling needs a person to try unusual conditions; the scan does not test it"
+   ],
+   "zap": []
+  }
+ ]
+}

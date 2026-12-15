@@ -37,10 +37,12 @@
       "alertFilters",
       "formhandler",
       "callhome",
-      "database"
+      "database",
+      "ascanrules",
+      "oast"
     ],
-    "manifest_sha256": "c09df4a8c9201016a7207dad851413228014f79315ecbd5a391c266245fa0b81",
-    "addons_note": "callhome is NOT wanted but ZAP 2.17.1 refuses to start without it (mandatory add-ons callhome and network are hard-coded in org.zaproxy.zap.control.ControlOverrides); it is neutralised: -silent, callhome.tel.enabled=false, OS firewall, egress proxy, and the self-test 'callbacks' check. database (local storage, no network) is required by spider. ascanrules is left out until Z2 because it requires the oast (out-of-band callback) add-on: owner decision pending."
+    "manifest_sha256": "c4e8d158f5c08331948a2d74faf9655a04cd00d23bf75c8af996824954aedbfe",
+    "addons_note": "callhome is NOT wanted but ZAP 2.17.1 refuses to start without it (mandatory add-ons callhome and network are hard-coded in org.zaproxy.zap.control.ControlOverrides); it is neutralised: -silent, callhome.tel.enabled=false, OS firewall, egress proxy, and the self-test 'callbacks' check. database (local storage, no network) is required by spider and oast. ascanrules (the attack rules of the Deep scan) declares oast as a dependency, so oast is installed too (owner decision 15 Dec 2026) but with NO callback server configured: every out-of-band rule is left out of the attack policy (active_rules.json), the proxy and the OS firewall allow only the verified host, and the self-test proves zero outside connections during a real active scan. custompayloads is not installed (optional)."
   },
   "java_for_zap": {
     "vendor": "Eclipse Temurin (Adoptium)",

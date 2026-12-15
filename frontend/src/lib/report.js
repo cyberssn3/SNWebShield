@@ -113,5 +113,6 @@ export const TABS = [
   { id: "monitor", label: "Monitor" },
   { id: "detect", label: "Detect" },
   { id: "vulnerabilities", label: "Vulnerabilities" },
+  { id: "owasp", label: "OWASP Top 10" },
   { id: "report", label: "Report" },
 ];

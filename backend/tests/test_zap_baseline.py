@@ -461,7 +461,7 @@ def test_zaps_own_crawl_limit_is_never_shorter_than_ours(ready):
     """ZAP reports 100% when its own limit stops it, so a shorter limit there would pass off a cut crawl as complete."""
     given = {}
 
-    async def configure(api, domain, minutes):
+    async def configure(api, domain, minutes, deep=False):
         given["minutes"] = minutes
 
     async def crawl(api, targets, guard, deadline, spider_seconds):
@@ -480,3 +480,50 @@ def test_zaps_own_crawl_limit_is_never_shorter_than_ours(ready):
 def test_zap_is_off_unless_it_is_switched_on():
     """Paused until the live HTTPS proof is done."""
     assert type(settings).model_fields["zap_enabled"].default is False
+
+
+def test_a_deep_scan_counts_requests_from_zap_not_from_the_history(ready):
+    class Api:
+        async def acall(self, component, kind, name, **params):
+            assert (component, kind, name) == ("core", "view", "numberOfMessages")
+            return {"numberOfMessages": "12345"}
+
+    class DeepDaemon(FakeDaemon):
+        def __init__(self, *a, **k):
+            self.api, self.version = Api(), "2.17.1"
+
+    async def nothing(*a, **k):
+        pass
+
+    async def crawl(*a, **k):
+        return {"urls": 3, "cut": []}
+
+    async def collect(*a, **k):
+        return {"findings": [], "alerts": 0, "dropped": 0, "unmapped_rules": []}
+
+    async def seeded(self, api, ctx):
+        return 0
+
+    async def configured(api, minutes):
+        return {"policy": "cyberssn-deep"}
+
+    async def attacked(api, targets, guard, deadline, policy):
+        return {"cut": [], "targets_attacked": 1}
+
+    async def never_read(*a, **k):
+        raise AssertionError("the request history must not be read in deep mode")
+
+    ready.setattr(zap_runner, "ZapDaemon", DeepDaemon)
+    ready.setattr(eng.ZapBaselineEngine, "proxy_factory", staticmethod(FakeProxy))
+    FakeProxy.summary_value = {"allowed": 9, "refused": 0, "refused_reasons": {}}
+    for name, fn in (("configure", nothing), ("crawl", crawl), ("collect", collect), ("request_methods", never_read)):
+        ready.setattr(eng, name, fn)
+    ready.setattr(eng.settings, "zap_active_enabled", True)
+    ready.setattr(eng.ZapBaselineEngine, "narrow", nothing)
+    ready.setattr(eng.ZapBaselineEngine, "seed", seeded)
+    ready.setattr(eng.zap_deep, "configure_active", configured)
+    ready.setattr(eng.zap_deep, "attack", attacked)
+    ctx = SimpleNamespace(domain="shop.example", ip="93.184.216.34", scan_id="t", scan_type="deep")
+    result = asyncio.run(eng.ZapBaselineEngine().run(ctx, SimpleNamespace(probes=[PROBE]), None))
+    assert result.state == "ok", result.detail
+    assert result.detail["requests_total"] == 12345 and result.detail["pages"] == 3
