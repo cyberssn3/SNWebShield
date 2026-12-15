@@ -7,7 +7,7 @@ each wording below is a proposal that only takes effect after the owner agrees t
 
 | Phase | What | Needs a rule change? |
 |---|---|---|
-| v1.1 | **Deep web app scan** (ZAP attack rules: SQL injection, XSS, command injection, XXE, path traversal, redirects). Opt-in, Pro and Business, consent for every scan. Built on `feat/deep-scan`; proven only on local test targets (Juice Shop, OWASP Benchmark, DVWA on 127.0.0.1). Switched off by default (`ZAP_ACTIVE_ENABLED`). | No: it stays inside "two engines, only the verified host". |
+| v1.1 | **Deep web app scan** (ZAP attack rules: SQL injection, XSS, command injection, XXE, path traversal, redirects). Opt-in, Pro and Business, consent for every scan. Built on `feat/deep-scan`; proven only on local test targets (Juice Shop, OWASP Benchmark, DVWA on 127.0.0.1). Switched off by default (`ZAP_ACTIVE_ENABLED`, and `DEEP_SCAN_ENABLED` for customers until Hostinger written permission and the legal review). | No: it stays inside "two engines, only the verified host". |
 | v1.1 | **OWASP Top 10 coverage page**: for each category, "checked", "partly checked" or "not checked", and why. | No. |
 | v1.2 | **Logged-in scanning** with a test account the customer provides for their own verified site. Enables session, authentication and IDOR (access-control) tests. | Yes: section 2.1. |
 | v1.3 | **Pentest workspace**: SNIT staff import result files exported from Burp Suite or ZAP and turn them into findings in a report. | Yes: section 2.2. |

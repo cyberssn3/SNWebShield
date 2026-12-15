@@ -262,7 +262,7 @@ def request_manual_scan(db, website: Website, account: Admin, scan_type: str = "
     plan = plans.get(account.plan)
     if scan_type == "deep":
         deep_used = _count_events(db, "deep_scan_requested", since=_day_start(utc_now()), actor_id=account.id)
-        deep_scan.check_request(plan, website, consent_version, deep_used)
+        deep_scan.check_request(plan, website, consent_version, deep_used, account)
     if scan_type == "full":
         if is_test_target(website):
             raise HTTPException(422, "Test targets only allow standard scans.")

@@ -28,12 +28,13 @@ def client():
 def switched_on(monkeypatch):
     monkeypatch.setattr(settings, "zap_enabled", True)
     monkeypatch.setattr(settings, "zap_active_enabled", True)
+    monkeypatch.setattr(settings, "deep_scan_enabled", True)
 
 
 def test_plan_numbers_and_defaults():
     assert [(p, plans.get(p)["deep_scan"], plans.get(p)["deep_scans_per_day"]) for p in ("free", "pro", "business")] == [
         ("free", False, 0), ("pro", True, 1), ("business", True, 3)]
-    assert settings.zap_enabled is False and settings.zap_active_enabled is False      # off unless the owner switches it on
+    assert settings.zap_enabled is False and settings.zap_active_enabled is False and settings.deep_scan_enabled is False      # off unless the owner switches it on
     assert scans.time_limit_for("deep") == settings.scan_deep_time_limit_seconds > scans.time_limit_for("full")
 
 
@@ -248,3 +249,29 @@ def test_removing_a_website_with_a_queued_deep_scan_deletes_the_scan_and_its_con
         assert db.scalars(select(Scan).where(Scan.website_id == site)).all() == []
         assert db.scalars(select(DeepScanConsent)).all() == []
         assert db.scalars(select(ExecutionEvent).where(ExecutionEvent.action == "deep_scan_requested")).all()     # the audit event stays
+
+
+def test_customers_are_blocked_while_deep_scan_enabled_is_off_but_admins_may_use_it_in_development(monkeypatch):
+    from types import SimpleNamespace
+    admin, customer = SimpleNamespace(role="admin"), SimpleNamespace(role="user")
+    monkeypatch.setattr(settings, "zap_enabled", True)
+    monkeypatch.setattr(settings, "zap_active_enabled", True)
+    monkeypatch.setattr(settings, "deep_scan_enabled", False)
+    monkeypatch.setattr(settings, "environment", "development")
+    assert deep_scan.available(customer) is False and deep_scan.available() is False
+    assert deep_scan.available(admin) is True
+    monkeypatch.setattr(settings, "environment", "production")
+    assert deep_scan.available(admin) is False and deep_scan.available(customer) is False       # in production only the switch opens it
+    monkeypatch.setattr(settings, "deep_scan_enabled", True)
+    assert deep_scan.available(customer) is True
+    monkeypatch.setattr(settings, "zap_active_enabled", False)
+    assert deep_scan.available(customer) is False and deep_scan.available(admin) is False      # the engine switch is still needed
+
+
+def test_a_paying_customer_is_refused_while_the_customer_switch_is_off(client, monkeypatch):
+    monkeypatch.setattr(settings, "zap_enabled", True)
+    monkeypatch.setattr(settings, "zap_active_enabled", True)
+    _, _, headers = account_headers(client, plan="pro")
+    site = add_verified(client, headers)
+    refused = press(client, headers, site, scan_type="deep", consent_version=CONSENT)
+    assert refused.status_code == 503 and refused.json()["detail"]["code"] == "deep_scan_unavailable"

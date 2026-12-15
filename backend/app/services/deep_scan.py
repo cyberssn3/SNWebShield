@@ -11,6 +11,7 @@ import hashlib
 
 from fastapi import HTTPException
 
+from app.core import environment
 from app.core.config import settings
 from app.core.time import utc_now
 from app.models.scan import DeepScanConsent
@@ -22,8 +23,14 @@ CONSENT_TEXT = ("This sends attack requests to your website and may create or ch
 CONSENT_SHA256 = hashlib.sha256(CONSENT_TEXT.encode("utf-8")).hexdigest()
 
 
-def available() -> bool:
-    return bool(settings.zap_enabled and settings.zap_active_enabled)
+def available(account=None) -> bool:
+    """The engine is on (ZAP + its attack switch) AND either the customer switch DEEP_SCAN_ENABLED is on, or this is an administrator in development.
+    In production only DEEP_SCAN_ENABLED opens it, for everyone."""
+    if not (settings.zap_enabled and settings.zap_active_enabled):
+        return False
+    if settings.deep_scan_enabled:
+        return True
+    return bool(account is not None and getattr(account, "role", "") == "admin" and not environment.is_production())
 
 
 def consent_info() -> dict:
@@ -40,21 +47,21 @@ def status_for(db, plan: dict, account, website, since) -> dict:
     from app.services import scans
     limit = int(plan.get("deep_scans_per_day", 0)) if plan.get("deep_scan") else 0
     used = used_today(db, account, since) if limit else 0
-    return {"plan_allows": bool(plan.get("deep_scan")) and not scans.is_test_target(website), "server_on": available(), "limit": limit,
+    return {"plan_allows": bool(plan.get("deep_scan")) and not scans.is_test_target(website), "server_on": available(account), "limit": limit,
             "remaining": max(0, limit - used), "consent": consent_info(),
             "upgrade": limits.upgrade_helps(plan, "deep_scan") if not plan.get("deep_scan") else False}
 
 
-def check_request(plan: dict, website, consent_version, used_so_far: int) -> None:
+def check_request(plan: dict, website, consent_version, used_so_far: int, account=None) -> None:
     """Refuse (HTTPException) unless a Deep scan may be queued now. Called for a manual request only."""
     from app.services import scans      # circular at import time: scans imports this module for the run-time re-check
     if scans.is_test_target(website):
         raise HTTPException(422, "Test targets only allow standard scans.")
+    if not available(account):
+        raise HTTPException(503, {"code": "deep_scan_unavailable", "message": "The Deep web app scan is not switched on for this server yet."})
     if not plan.get("deep_scan"):
         details = limits.info("deep_scan", f"The Deep web app scan is not part of the {plan['label']} plan.", upgrade=limits.upgrade_helps(plan, "deep_scan"))
         raise limits.refused(402, "plan_feature", details, plan=plan["name"], plan_label=plan["label"])
-    if not available():
-        raise HTTPException(503, {"code": "deep_scan_unavailable", "message": "The Deep web app scan is not switched on for this server yet."})
     if consent_version != CONSENT_VERSION:       # missing, ticked for an older text, or invented: never queued
         raise HTTPException(422, {"code": "consent_required", "message": "Tick the consent box for this scan first.", "consent": consent_info()})
     limit = int(plan.get("deep_scans_per_day", 0))
@@ -76,7 +83,7 @@ def still_allowed(db, scan, owner) -> str | None:
     """Re-checked when the scan starts (the plan or the switch may have changed since it was requested): a reason, or None."""
     if not plans.get(owner.plan).get("deep_scan"):
         return "plan_changed"
-    if not available():
+    if not available(owner):
         return "not_switched_on"
     consent = db.query(DeepScanConsent).filter_by(scan_id=scan.id).first()
     if consent is None or consent.consent_version != CONSENT_VERSION:

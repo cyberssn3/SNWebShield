@@ -212,6 +212,7 @@ class Settings(BaseSettings):
     zap_spider_minutes: int = Field(default=5, ge=1, le=10)                     # baseline crawl cap; a cut-off crawl is "could not check"
     zap_passive_seconds: int = Field(default=60, ge=10, le=300)                 # time for the passive rules to finish after the crawl
     zap_slot_wait_seconds: int = Field(default=120, ge=0, le=600)               # how long a scan waits for the one ZAP slot
+    deep_scan_enabled: bool = False     # DEEP_SCAN_ENABLED: the Deep scan for customers. Stays off until written permission for active testing and the legal review are on record. Admins may use it only with ENVIRONMENT=development
     zap_active_enabled: bool = False    # the Deep web app scan (attack requests); off until its local proof is accepted. Needs zap_enabled too
     zap_deep_minutes: int = Field(default=45, ge=5, le=120)            # ZAP's own time for crawl + attack rules in one Deep scan
     zap_deep_requests_per_second: int = Field(default=5, ge=1, le=10)  # slower than the passive crawl on purpose
