@@ -461,7 +461,7 @@ def test_zaps_own_crawl_limit_is_never_shorter_than_ours(ready):
     """ZAP reports 100% when its own limit stops it, so a shorter limit there would pass off a cut crawl as complete."""
     given = {}
 
-    async def configure(api, domain, minutes):
+    async def configure(api, domain, minutes, deep=False):
         given["minutes"] = minutes
 
     async def crawl(api, targets, guard, deadline, spider_seconds):

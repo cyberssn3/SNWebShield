@@ -1,0 +1,31 @@
+{
+ "_help": "The ONLY attack rules a Deep web app scan may run (ZAP active-scan rule ids). Everything else in ZAP's active-scan add-on stays off. 'class' groups results by kind of weakness (used by the OWASP Top 10 coverage page and the accuracy study). A rule that needs an outside callback server (out-of-band / OAST) is NOT here, because that would make ZAP contact a host other than the verified one. Rules that can crash or hang a site (buffer overflow, format string, integer overflow) are not here either.",
+ "policy": {"name": "cyberssn-deep", "alert_threshold": "MEDIUM", "attack_strength": "LOW"},
+ "rules": {
+  "40018": {"name": "SQL Injection", "class": "sql_injection"},
+  "40019": {"name": "SQL Injection - MySQL (time based)", "class": "sql_injection"},
+  "40020": {"name": "SQL Injection - Hypersonic SQL (time based)", "class": "sql_injection"},
+  "40021": {"name": "SQL Injection - Oracle (time based)", "class": "sql_injection"},
+  "40022": {"name": "SQL Injection - PostgreSQL (time based)", "class": "sql_injection"},
+  "40024": {"name": "SQL Injection - SQLite (time based)", "class": "sql_injection"},
+  "40027": {"name": "SQL Injection - MsSQL (time based)", "class": "sql_injection"},
+  "40012": {"name": "Cross Site Scripting (Reflected)", "class": "xss"},
+  "40014": {"name": "Cross Site Scripting (Persistent)", "class": "xss"},
+  "40016": {"name": "Cross Site Scripting (Persistent) - Prime", "class": "xss"},
+  "40017": {"name": "Cross Site Scripting (Persistent) - Spider", "class": "xss"},
+  "6": {"name": "Path Traversal", "class": "path_traversal"},
+  "7": {"name": "Remote File Inclusion", "class": "file_inclusion"},
+  "90020": {"name": "Remote OS Command Injection", "class": "command_injection"},
+  "90019": {"name": "Server Side Code Injection", "class": "code_injection"},
+  "90035": {"name": "Server Side Template Injection", "class": "code_injection"},
+  "90036": {"name": "Server Side Template Injection (Blind)", "class": "code_injection"},
+  "90023": {"name": "XML External Entity Attack", "class": "xxe"},
+  "90021": {"name": "XPath Injection", "class": "injection_other"},
+  "40015": {"name": "LDAP Injection", "class": "injection_other"},
+  "40009": {"name": "Server Side Include", "class": "injection_other"},
+  "40003": {"name": "CRLF Injection", "class": "injection_other"},
+  "90025": {"name": "Expression Language Injection", "class": "code_injection"},
+  "20019": {"name": "External Redirect", "class": "open_redirect"},
+  "40008": {"name": "Parameter Tampering", "class": "tampering"}
+ }
+}

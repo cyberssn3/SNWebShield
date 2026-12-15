@@ -26,6 +26,8 @@ export function auditLine(event) {
     case "website_removed": return { title: "Website removed", lines: [] };
     case "scan_requested": return { title: `Scan requested (${d.trigger || "scan"})`, lines: [] };
     case "manual_scan_requested": return { title: "Scan now pressed", lines: [] };
+    case "deep_scan_requested": return { title: "Deep scan requested", lines: ["You agreed that it sends attack requests to your site.", d.consent_version ? `Consent text version: ${d.consent_version}` : ""].filter(Boolean) };
+    case "deep_scan_refused": return { title: "Deep scan not started", lines: [d.reason ? `Reason: ${d.reason}` : ""].filter(Boolean), tone: "warn" };
     case "recheck_requested": return { title: "Re-scan to confirm fix", lines: [] };
     case "risk_accepted": return { title: `Risk accepted for ${d.days || "?"} days`, lines: d.reason ? [`Reason: ${d.reason}`] : [] };
     case "risk_unaccepted": return { title: "Accepted risk stopped", lines: [] };

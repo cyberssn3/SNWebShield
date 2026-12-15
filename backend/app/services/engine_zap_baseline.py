@@ -1,4 +1,5 @@
 """The ZAP baseline engine: spider plus PASSIVE rules only. No attack requests, no form submission.
+(A scan of type "deep" - the opt-in Deep web app scan - runs the same engine with the attack rules added: see zap_deep.py.)
 
 It refuses to run unless the pinned ZAP and Java verify and the self-test passed (zap_selftest.py), runs one ZAP at a time,
 reaches only the scan's verified host at its pinned IP through a per-scan egress proxy (GET/HEAD for plain HTTP), and is
@@ -14,7 +15,7 @@ import time
 from pathlib import Path
 
 from app.core.config import settings
-from app.services import egress_proxy, engine_nuclei, engines, netio, zap_findings, zap_lock, zap_runner, zap_selftest
+from app.services import egress_proxy, engine_nuclei, engines, netio, zap_deep, zap_findings, zap_lock, zap_runner, zap_selftest
 from app.services.zap_slot import ZapSlot
 
 NEVER_SCAN = ("scanme.nmap.org",)          # its owners permit port scanning only
@@ -34,6 +35,10 @@ def host_regex(domain: str) -> str:
     return rf"^https?://{re.escape(domain)}(:\d+)?(/.*)?$"
 
 
+# A Deep scan also keeps away from anything that looks like an administrator action, a purge or a closing of the account.
+DEEP_EXCLUDED = DEFAULT_EXCLUDED + ("admin", "purge", "wipe", "uninstall", "terminate", "cancel-account", "close-account", "drop")
+
+
 def excluded_regex(domain: str, words=DEFAULT_EXCLUDED) -> str:
     return rf"(?i)^https?://{re.escape(domain)}(:\d+)?/.*({'|'.join(re.escape(w) for w in words)}).*$"
 
@@ -46,25 +51,29 @@ def budget_seconds(guard, wanted: float) -> float:
     return min(wanted, deadline - clock() - SAFETY_MARGIN_SECONDS)
 
 
-async def configure(api: zap_runner.ZapApi, domain: str, spider_minutes: int) -> None:
-    """Scope, exclusions, passive-only spider settings and the request rate. Form settings are read back before crawling."""
+async def configure(api: zap_runner.ZapApi, domain: str, spider_minutes: int, deep: bool = False) -> None:
+    """Scope, exclusions, spider settings and the request rate. Form settings are read back before crawling:
+    OFF for the passive baseline; ON only for a Deep scan (the attack rules need the forms the spider finds)."""
+    words = DEEP_EXCLUDED if deep else DEFAULT_EXCLUDED
     await api.acall("context", "action", "newContext", contextName="scan")
     await api.acall("context", "action", "includeInContext", contextName="scan", regex=host_regex(domain))
-    await api.acall("context", "action", "excludeFromContext", contextName="scan", regex=excluded_regex(domain))
-    await api.acall("spider", "action", "excludeFromScan", regex=excluded_regex(domain))
+    await api.acall("context", "action", "excludeFromContext", contextName="scan", regex=excluded_regex(domain, words))
+    await api.acall("spider", "action", "excludeFromScan", regex=excluded_regex(domain, words))
     await api.acall("pscan", "action", "setScanOnlyInScope", onlyInScope="true")
     await api.acall("pscan", "action", "setMaxAlertsPerRule", maxAlerts=settings.zap_max_alerts_per_rule)
-    for name, value in (("setOptionPostForm", ("Boolean", "false")), ("setOptionProcessForm", ("Boolean", "false")),
+    forms = "true" if deep else "false"
+    for name, value in (("setOptionPostForm", ("Boolean", forms)), ("setOptionProcessForm", ("Boolean", forms)),
                         ("setOptionThreadCount", ("Integer", 2)), ("setOptionMaxDepth", ("Integer", 5)),
                         ("setOptionMaxChildren", ("Integer", settings.zap_spider_max_children)),
                         ("setOptionMaxDuration", ("Integer", spider_minutes))):
         await api.acall("spider", "action", name, **{value[0]: value[1]})
     await api.acall("network", "action", "addRateLimitRule", description="snwebshield", enabled="true", matchRegex="true",
-                    matchString=".*", requestsPerSecond=settings.zap_requests_per_second, groupBy="rule")
+                    matchString=".*",
+                    requestsPerSecond=settings.zap_deep_requests_per_second if deep else settings.zap_requests_per_second, groupBy="rule")
     for view in ("optionPostForm", "optionProcessForm"):
         answer = await api.acall("spider", "view", view)
-        if [str(v).lower() for v in answer.values()] != ["false"]:
-            raise zap_runner.ZapError("form_submission_not_off")
+        if [str(v).lower() for v in answer.values()] != [forms]:
+            raise zap_runner.ZapError("form_setting_not_applied" if deep else "form_submission_not_off")
 
 
 async def crawl(api: zap_runner.ZapApi, targets: list[str], guard, deadline: float, spider_seconds: float) -> dict:
@@ -191,6 +200,8 @@ class ZapBaselineEngine(engines.Engine):
         domain = ctx.domain
         if domain in NEVER_SCAN or domain in settings.approved_test_targets or settings.test_target_disabled(domain):
             return engines.EngineResult("skipped", [], {"reason": "test_target"})
+        if getattr(ctx, "scan_type", "") == "deep" and not settings.zap_active_enabled:
+            return engines.EngineResult("skipped", [], {"reason": "deep_not_switched_on"})      # never a quiet fall-back to the passive scan
         targets = engine_nuclei.web_targets(domain, state.probes)
         if not targets:
             return engines.EngineResult("not_applicable", [], {"reason": "no_web_server_on_80_or_443"})
@@ -215,25 +226,34 @@ class ZapBaselineEngine(engines.Engine):
             slot.release()
 
     async def _scan(self, ctx, targets: list[str], guard, check: dict) -> engines.EngineResult:
-        budget = budget_seconds(guard, settings.zap_spider_minutes * 60 + settings.zap_passive_seconds + settings.zap_start_seconds)
+        deep = getattr(ctx, "scan_type", "") == "deep"
+        attack_seconds = settings.zap_deep_minutes * 60 if deep else 0
+        budget = budget_seconds(guard, settings.zap_spider_minutes * 60 + attack_seconds + settings.zap_passive_seconds + settings.zap_start_seconds)
         if budget < MIN_BUDGET_SECONDS:
             return engines.EngineResult("could_not_check", [], {"reason": "budget"})
         started = time.monotonic()
         deadline = started + budget
         log_path = Path(settings.zap_log_dir) / f"{ctx.scan_id}.jsonl"
-        proxy = self.proxy_factory(host=ctx.domain, ip=ctx.ip, scan_id=ctx.scan_id, log_path=log_path)
+        proxy = self.proxy_factory(host=ctx.domain, ip=ctx.ip, scan_id=ctx.scan_id, log_path=log_path,
+                                   **({"methods": egress_proxy.DEEP_METHODS} if deep else {}))
         await proxy.start()
-        detail: dict = {"mode": "baseline", "targets": targets, "proxy_log": str(log_path), "selftest_at": check.get("at")}
+        detail: dict = {"mode": "deep" if deep else "baseline", "targets": targets, "proxy_log": str(log_path), "selftest_at": check.get("at")}
         try:
             uncounted, pages = None, set()
             try:
                 async with zap_runner.ZapDaemon(proxy.url, guard) as zap:
                     detail["zap_version"] = zap.version
                     spider_seconds = min(settings.zap_spider_minutes * 60,
-                                         max(30, deadline - time.monotonic() - settings.zap_passive_seconds)) / len(targets)
+                                         max(30, deadline - time.monotonic() - settings.zap_passive_seconds - attack_seconds)) / len(targets)
                     # ZAP's own limit is in whole minutes: rounded UP, so that our timer is the one that cuts and the cut is never missed
-                    await configure(zap.api, ctx.domain, max(1, math.ceil(spider_seconds / 60)))
+                    await configure(zap.api, ctx.domain, max(1, math.ceil(spider_seconds / 60)), deep=deep)
                     crawled = await crawl(zap.api, targets, guard, deadline, spider_seconds)
+                    if deep:
+                        policy = await zap_deep.configure_active(zap.api, math.ceil((deadline - time.monotonic()) / 60) + 1)
+                        detail["attack_policy"] = policy
+                        attacked = await zap_deep.attack(zap.api, targets, guard, deadline - settings.zap_passive_seconds, policy["policy"])
+                        crawled["cut"] = sorted(set(crawled["cut"]) | set(attacked["cut"]))
+                        detail["targets_attacked"] = attacked["targets_attacked"]
                     found = await self.collect(zap.api, ctx.domain, zap_findings.load_rules())
                     try:
                         methods = await request_methods(zap.api, guard, pages)
@@ -255,7 +275,7 @@ class ZapBaselineEngine(engines.Engine):
         if uncounted:
             reason = "requests_not_counted"
             detail["count_error"] = uncounted
-        elif set(methods) - {"GET", "HEAD"}:
+        elif set(methods) - ({"GET", "HEAD", "POST", "OPTIONS", "PUT", "DELETE", "PATCH", "TRACE"} if deep else {"GET", "HEAD"}):
             reason = "unexpected_request_method"          # the passive baseline must never send anything else
         elif not summary["allowed"] or not crawled["urls"]:
             reason = "no_answer"
@@ -263,6 +283,8 @@ class ZapBaselineEngine(engines.Engine):
             reason = "crawl_connection_limit"
         elif refused.get("upstream_unreachable"):
             reason = "site_stopped_answering"
+        elif deep and "attack_time_limit" in crawled["cut"]:
+            reason = "attack_time_limit"                  # some pages were never attacked: the result is incomplete, never "clean"
         elif crawled["cut"] == ["crawl_time_limit"] and pages:
             detail["partial"] = "crawl_time_limit"        # what was read was fully examined; the rest was never visited
         elif crawled["cut"]:

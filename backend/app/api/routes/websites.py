@@ -358,7 +358,7 @@ def scan_now(website_id: int, payload: ScanRequest, account: Admin = Depends(get
     """The Scan now button. Owner only. Limits (per website or per account, per day) come from plans.json; a test
     target also has its own stricter limit. Asking while a scan is running returns that scan and uses nothing up."""
     website = _owned(db, account, website_id)
-    scan, status, already_running = scans.request_manual_scan(db, website, account, payload.scan_type)
+    scan, status, already_running = scans.request_manual_scan(db, website, account, payload.scan_type, payload.consent_version)
     db.commit()
     return {"scan": scans.serial(scan), "scan_now": status, "already_running": already_running}
 
@@ -422,10 +422,10 @@ def website_scans(website_id: int, limit: int = Query(default=20, ge=1, le=100),
 
 
 AUDIT_ACTIONS = ("website_added", "ownership_check", "ownership_verified", "manual_verification", "verification_reset", "website_removed",
-                 "scan_requested", "manual_scan_requested", "recheck_requested", "risk_accepted", "risk_unaccepted", "risk_acceptance_expired",
+                 "scan_requested", "manual_scan_requested", "deep_scan_requested", "deep_scan_refused", "recheck_requested", "risk_accepted", "risk_unaccepted", "risk_acceptance_expired",
                  "finding_fixed", "finding_reopened", "finding_fixed_withdrawn", "alert_sent")
 AUDIT_KEYS = {"domain", "method", "state", "reason", "owner_name", "consent_method", "granted_at", "expires_at", "scan_id", "trigger", "scan_type",
-              "check_id", "days", "until", "how", "why", "alert_type", "previous", "test_target", "reset_by"}
+              "check_id", "days", "until", "how", "why", "alert_type", "previous", "test_target", "reset_by", "consent_version"}
 
 
 @router.get("/{website_id}/audit")

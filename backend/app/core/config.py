@@ -93,6 +93,7 @@ class Settings(BaseSettings):
     dev_unlimited_scans: bool = False                   # DEV_UNLIMITED_SCANS: development only; skips the daily scan and re-check limits
     scan_max_per_website: Literal[1] = 1  # enforced by a unique index on active scans
     scan_time_limit_seconds: int = Field(default=900, ge=30, le=7200)            # standard scan: 15 minutes
+    scan_deep_time_limit_seconds: int = Field(default=5400, ge=300, le=14400)      # Deep web app scan: 90 minutes
     scan_full_time_limit_seconds: int = Field(default=3600, ge=60, le=14400)     # full 1-65535 scan: 60 minutes
     # --- Detection limits (Phase 2) ---
     scan_connect_concurrency: int = Field(default=100, ge=1, le=500)
@@ -211,6 +212,9 @@ class Settings(BaseSettings):
     zap_spider_minutes: int = Field(default=5, ge=1, le=10)                     # baseline crawl cap; a cut-off crawl is "could not check"
     zap_passive_seconds: int = Field(default=60, ge=10, le=300)                 # time for the passive rules to finish after the crawl
     zap_slot_wait_seconds: int = Field(default=120, ge=0, le=600)               # how long a scan waits for the one ZAP slot
+    zap_active_enabled: bool = False    # the Deep web app scan (attack requests); off until its local proof is accepted. Needs zap_enabled too
+    zap_deep_minutes: int = Field(default=45, ge=5, le=120)            # ZAP's own time for crawl + attack rules in one Deep scan
+    zap_deep_requests_per_second: int = Field(default=5, ge=1, le=10)  # slower than the passive crawl on purpose
     zap_requests_per_second: int = Field(default=10, ge=1, le=25)
     zap_spider_max_children: int = Field(default=100, ge=5, le=1000)            # pages followed under one folder
     zap_max_alerts_per_rule: int = Field(default=10, ge=1, le=50)
