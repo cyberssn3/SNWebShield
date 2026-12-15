@@ -216,10 +216,14 @@ def test_the_attack_rule_list_has_no_outside_callback_and_no_crash_rules():
 
 def test_a_policy_that_did_not_apply_stops_the_scan():
     class Api:
-        def __init__(self, enabled):
-            self.enabled = enabled
+        def __init__(self, enabled, service=""):
+            self.enabled, self.service = enabled, service
 
         async def acall(self, component, kind, name, **params):
+            if name == "getActiveScanService":
+                return {"getActiveScanService": self.service}
+            if name == "getCallbackOptions":
+                return {"port": "0"}
             if name == "scanners":
                 return {"scanners": [{"id": i, "enabled": "true"} for i in self.enabled]}
             return {}
@@ -229,6 +233,9 @@ def test_a_policy_that_did_not_apply_stops_the_scan():
     with pytest.raises(Exception) as caught:
         asyncio.run(zap_deep.configure_active(Api(zap_deep.rule_ids() + ["40043"]), 30))
     assert "attack_rules_not_applied" in str(caught.value) or getattr(caught.value, "code", "") == "attack_rules_not_applied"
+    with pytest.raises(Exception) as callback:       # an OAST service switched on for active scans: nothing is sent
+        asyncio.run(zap_deep.configure_active(Api(zap_deep.rule_ids(), service="Interactsh"), 30))
+    assert "oast_callback_configured" in str(callback.value)
 
 
 def test_removing_a_website_with_a_queued_deep_scan_deletes_the_scan_and_its_consent_row(client, switched_on):

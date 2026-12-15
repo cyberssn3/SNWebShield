@@ -33,6 +33,16 @@ def rule_class(plugin_id: str) -> str | None:
     return rule["class"] if rule else None
 
 
+async def verify_no_callback_server(api: zap_runner.ZapApi) -> dict:
+    """The oast add-on is installed only because the attack-rule add-on needs it. It must have NO service switched on for active scans and its
+    local callback listener must be off, so an attack rule can never send a payload that tells a server outside to call back."""
+    service = (await api.acall("oast", "view", "getActiveScanService")).get("getActiveScanService")
+    callback = (await api.acall("oast", "view", "getCallbackOptions")).get("port")
+    if str(service or "") != "" or str(callback) != "0":
+        raise zap_runner.ZapError("oast_callback_configured")
+    return {"active_scan_service": "none", "callback_port": 0}
+
+
 async def configure_active(api: zap_runner.ZapApi, minutes: int) -> dict:
     """Create the policy, switch on exactly the allowed rules, set the limits, and read the policy back."""
     active = load_active()
@@ -48,11 +58,12 @@ async def configure_active(api: zap_runner.ZapApi, minutes: int) -> dict:
                                 ("setOptionMaxScanDurationInMins", "Integer", max(1, minutes)),
                                 ("setOptionAllowAttackOnStart", "Boolean", "false")):
         await api.acall("ascan", "action", option, **{kind: value})
+    oast = await verify_no_callback_server(api)
     scanners = (await api.acall("ascan", "view", "scanners", scanPolicyName=name)).get("scanners")
     on = sorted((str(s.get("id")) for s in (scanners if isinstance(scanners, list) else []) if str(s.get("enabled")).lower() == "true"), key=int)
     if on != ids:
         raise zap_runner.ZapError("attack_rules_not_applied")
-    return {"policy": name, "rules": ids, "strength": policy["attack_strength"], "threshold": policy["alert_threshold"]}
+    return {"policy": name, "rules": ids, "strength": policy["attack_strength"], "threshold": policy["alert_threshold"], "oast": oast}
 
 
 async def attack(api: zap_runner.ZapApi, targets: list[str], guard, deadline: float, policy: str) -> dict:

@@ -15,7 +15,8 @@
     "Open redirects"
    ],
    "never": [
-    "Whether one user can reach another user's data (IDOR) needs a login: planned for a later version"
+    "Whether one user can reach another user's data (IDOR) needs a login: planned for a later version",
+    "Server-side request forgery (SSRF): it needs an outside callback server, which we never use"
    ],
    "zap": []
   },
@@ -87,7 +88,8 @@
    "never": [
     "Anything behind a login",
     "Client-side-only (DOM) cross-site scripting",
-    "Blind attacks that need an outside callback server"
+    "Blind attacks that need an outside callback server",
+    "Log4Shell, Spring4Shell and Text4Shell tests: they need an outside callback server, which we never use"
    ],
    "zap": []
   },
