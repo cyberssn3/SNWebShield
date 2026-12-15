@@ -25,6 +25,9 @@ const REASONS = {
   budget: "not enough of the scan's time was left", zap_busy: "another page-by-page check was running", crawl_time_limit: "your site has more pages than we could visit in time",
   passive_rules_time_limit: "not every page was examined in time", crawl_connection_limit: "your site needed more connections than we allow",
   site_stopped_answering: "your site stopped answering",
+  attack_time_limit: "some pages were not attacked in the time allowed", attack_rules_not_applied: "the attack rules could not be set up as approved, so nothing was sent",
+  attack_not_started: "the attack rules did not start", form_setting_not_applied: "the form setting could not be confirmed, so nothing was sent",
+  deep_not_switched_on: "the Deep scan is not switched on on this server",
   eol_data_unavailable: "our end-of-life data could not be read", timed_out: "the check took too long", unexpected_error: "the check failed unexpectedly",
 };
 

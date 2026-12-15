@@ -38,6 +38,12 @@ REASONS = {
     "crawl_connection_limit": "your site needed more connections than we allow in one scan",
     "site_stopped_answering": "your site stopped answering while its pages were being read",
     "bad_engine_result": "the check failed unexpectedly",
+    "attack_time_limit": "some pages were not attacked in the time allowed, so the Deep scan is incomplete",
+    "attack_rules_not_applied": "the attack rules could not be set up exactly as approved, so nothing was sent",
+    "attack_not_started": "the attack rules did not start",
+    "form_setting_not_applied": "the form setting could not be confirmed, so nothing was sent",
+    "context_missing": "the scan's page list could not be set up",
+    "deep_not_switched_on": "the Deep web app scan is not switched on on this server",
 }
 # step -> what the owner reads
 LABELS = {"ports": "Open ports", "versions": "Software and versions", "page": "Your website's page", "technologies": "Technologies the site uses",
@@ -47,6 +53,8 @@ LABELS = {"ports": "Open ports", "versions": "Software and versions", "page": "Y
 ORDER = tuple(LABELS)
 NEEDS_PAGE = ("exposed", "configuration", "technologies", "wordpress")
 NEVER = "We never log in, send forms or try passwords, so anything behind a login is not checked."
+NEVER_DEEP = ("A Deep scan sends attack requests and may submit forms with test values. We still never log in or try passwords, so anything behind a login "
+              "is not checked.")
 
 
 def reason_words(code) -> str:
@@ -79,7 +87,7 @@ def build(result: dict | None, *, status: str = "completed", scan_type: str = "s
 
     if not steps:      # refused or stopped before any check
         add(NOT_CHECKED, "ports", "the scan ended before any check ran", "The whole website")
-        return {**out, "older_scan": False, "note": NEVER}
+        return {**out, "older_scan": False, "note": NEVER_DEEP if scan_type == "deep" else NEVER}
 
     page = steps.get("page") or {}
     page_unseen = page.get("state") == "could_not_check"
@@ -171,6 +179,10 @@ def build(result: dict | None, *, status: str = "completed", scan_type: str = "s
         elif key == "wordpress":
             wp = step.get("wordpress") or {}
             add(CHECKED, key, f"{_plural(wp.get('plugins', 0), 'plugin')} and {_plural(wp.get('themes', 0), 'theme')} seen on the home page; others are not visible from outside")
+        elif key == "zap" and step.get("mode") == "deep" and isinstance(step.get("pages"), int):
+            rules = len((step.get("attack_policy") or {}).get("rules") or [])
+            add(CHECKED, key, f"Deep scan: read {_plural(step['pages'], 'page')} and tried {_plural(rules, 'attack rule')} on their forms and parameters "
+                              "(SQL injection, cross-site scripting, command injection, XML entities, path traversal, redirects)")
         elif key == "zap" and isinstance(step.get("pages"), int):
             partial = " (partial \u2013 crawl time limit reached)" if step.get("partial") else ""
             add(CHECKED, key, f"Checked {_plural(step['pages'], 'page')}{partial}")
@@ -179,4 +191,4 @@ def build(result: dict | None, *, status: str = "completed", scan_type: str = "s
     if older:      # scans from before the "page" step never recorded whether the page was really seen, or which addresses were refused: say so
         add(NOT_CHECKED, "page", "this older scan did not record whether your real page was seen (a maintenance or block page would look the same); scan again to find out",
             "Whether your page was really seen")
-    return {**out, "older_scan": older, "note": NEVER}
+    return {**out, "older_scan": older, "note": NEVER_DEEP if scan_type == "deep" else NEVER}

@@ -30,7 +30,22 @@ def consent_info() -> dict:
     return {"version": CONSENT_VERSION, "text": CONSENT_TEXT, "sha256": CONSENT_SHA256}
 
 
-def check_request(plan: dict, website, consent_version, used_today: int) -> None:
+def used_today(db, account, since) -> int:
+    from app.services import scans
+    return scans._count_events(db, "deep_scan_requested", since=since, actor_id=account.id)
+
+
+def status_for(db, plan: dict, account, website, since) -> dict:
+    """What the page needs to draw the Deep scan button: whether the plan has it, whether this server has it on, how many are left today."""
+    from app.services import scans
+    limit = int(plan.get("deep_scans_per_day", 0)) if plan.get("deep_scan") else 0
+    used = used_today(db, account, since) if limit else 0
+    return {"plan_allows": bool(plan.get("deep_scan")) and not scans.is_test_target(website), "server_on": available(), "limit": limit,
+            "remaining": max(0, limit - used), "consent": consent_info(),
+            "upgrade": limits.upgrade_helps(plan, "deep_scan") if not plan.get("deep_scan") else False}
+
+
+def check_request(plan: dict, website, consent_version, used_so_far: int) -> None:
     """Refuse (HTTPException) unless a Deep scan may be queued now. Called for a manual request only."""
     from app.services import scans      # circular at import time: scans imports this module for the run-time re-check
     if scans.is_test_target(website):
@@ -43,7 +58,7 @@ def check_request(plan: dict, website, consent_version, used_today: int) -> None
     if consent_version != CONSENT_VERSION:       # missing, ticked for an older text, or invented: never queued
         raise HTTPException(422, {"code": "consent_required", "message": "Tick the consent box for this scan first.", "consent": consent_info()})
     limit = int(plan.get("deep_scans_per_day", 0))
-    if used_today >= limit:
+    if used_so_far >= limit:
         now = utc_now()
         details = limits.info("deep_scans", f"You've used today's {limit} Deep scan{'s' if limit != 1 else ''}.", next="Next Deep scan",
                               available_at=limits.next_utc_day(now), upgrade=limits.upgrade_helps(plan, "deep_scans_per_day"))

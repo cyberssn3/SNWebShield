@@ -413,6 +413,14 @@ def scan_detail(website_id: int, scan_id: str, account: Admin = Depends(get_curr
     }
 
 
+@router.get("/{website_id}/owasp")
+def website_owasp(website_id: int, account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
+    """The OWASP Top 10 coverage page for one website: checked, partly checked or not checked, from what its scans really did."""
+    from app.services import owasp_coverage
+    website = _visible(db, account, website_id)
+    return owasp_coverage.build(db, website.id)
+
+
 @router.get("/{website_id}/scans")
 def website_scans(website_id: int, limit: int = Query(default=20, ge=1, le=100),
                   account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):

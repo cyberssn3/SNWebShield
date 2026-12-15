@@ -41,7 +41,7 @@ export function trendSummary(points) {
 
 // Links in alert emails and on dashboard cards: #/websites/12, #/websites/12/findings/<fingerprint>, #/websites/12/tab/<tab>[/print],
 // #/settings, #/settings/alerts/<type>. Anything else is ignored.
-export const SITE_TABS = ["monitor", "detect", "vulnerabilities", "report"];
+export const SITE_TABS = ["monitor", "detect", "vulnerabilities", "owasp", "report"];
 
 export function parseHash(hash) {
   const parts = String(hash || "").replace(/^#\/?/, "").split("/").filter(Boolean);

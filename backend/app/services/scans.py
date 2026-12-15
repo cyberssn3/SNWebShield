@@ -231,6 +231,7 @@ def scan_now_status(db, website: Website, account: Admin) -> dict:
     status = {"limit": limit, "scope": scope, "remaining": remaining, "plan_label": plan["label"],
               "resets_at": _next_reset(now), "test_target_remaining": test_remaining, "unlimited": unlimited,
               "allowed": True, "reason": None, "message": None, "limit_info": None}
+    status["deep"] = deep_scan.status_for(db, plan, account, website, since)
     if website.read_only:
         status.update(allowed=False, reason="read_only", message=MESSAGES["read_only"])
     elif website.verification_status != "verified":
