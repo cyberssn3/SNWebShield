@@ -17,6 +17,7 @@
 """
 import asyncio
 import json
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -152,7 +153,7 @@ def parse_options(args: list[str]) -> dict | None:
         value = args[i + 1]
         if key in allowed and value in allowed[key]:
             options[key[2:]] = value
-        elif key == "--tag" and value.isalnum() and len(value) <= 24:
+        elif key == "--tag" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,39}", value):
             options["tag"] = value
         else:
             return None
