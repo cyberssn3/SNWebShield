@@ -75,6 +75,14 @@ if (-not (Get-Command Test-AppHealthy -ErrorAction SilentlyContinue)) {
   }
 }
 
+if (-not (Get-Command Get-TaskState -ErrorAction SilentlyContinue)) {
+  function Get-TaskState { $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue; if ($task) { [string]$task.State } else { "Missing" } }
+}
+# Checked BEFORE the app is stopped or anything is backed up: Start-App needs this task, and a disabled one cannot start the app again.
+$taskState = Get-TaskState
+if ($taskState -eq "Missing") { throw "NOTHING was changed. The scheduled task $TaskName does not exist - run scripts\setup-run-folder.ps1 (or create the task) first." }
+if ($taskState -eq "Disabled") { throw "NOTHING was changed. $TaskName is disabled - enable it first (Task Scheduler, or in an administrator window: Enable-ScheduledTask -TaskName $TaskName), then run this again." }
+
 function Stop-App {
   try { Stop-ScheduledTask -TaskName $TaskName -ErrorAction Stop } catch { throw "Could not stop the task (run this as administrator). ($($_.Exception.Message))" }
   if (-not (Test-AppStopped)) { throw "The app still answers after stopping the task (was it also started by hand?). Stop it first." }

@@ -58,6 +58,7 @@ $log = "@LOG@"
 function Note($text) { Add-Content -Path $log -Value $text }
 function Stop-ScheduledTask { param($TaskName, $ErrorAction) Note "stop"; if ("@MODE@" -eq "cannot-stop") { Write-Error "Access is denied." -ErrorAction Stop } }
 function Start-ScheduledTask { param($TaskName, $ErrorAction) Note "start" }
+function Get-TaskState { if ("@MODE@" -eq "task-disabled") { "Disabled" } elseif ("@MODE@" -eq "task-missing") { "Missing" } else { "Ready" } }
 function Test-AppStopped { $true }
 $global:health = 0
 function Test-AppHealthy { $global:health++; Note "health"; -not ("@MODE@" -eq "unhealthy" -and $global:health -eq 1) }
@@ -179,6 +180,16 @@ def test_nothing_is_removed_unless_the_update_succeeded(tmp_path, mode):
     before = left(tmp_path / "backups")
     done, _, _ = run(tmp_path, mode)
     assert done.returncode != 0 and left(tmp_path / "backups") == before
+
+
+@windows
+@pytest.mark.parametrize("mode, words", [("task-disabled", "SNWebShield-Supervisor is disabled - enable it first"), ("task-missing", "does not exist")])
+def test_a_disabled_or_missing_task_stops_everything_before_the_app_is_stopped_or_backed_up(tmp_path, mode, words):
+    old_backups(tmp_path / "backups")
+    before = left(tmp_path / "backups")
+    done, calls, said = run(tmp_path, mode)
+    assert done.returncode != 0 and calls == [] and "NOTHING was changed" in said and words in said, said
+    assert left(tmp_path / "backups") == before
 
 
 @windows
