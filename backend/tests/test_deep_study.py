@@ -134,3 +134,23 @@ def test_labelled_tests_give_exact_counts_per_class():
     assert (cell["tp"], cell["fn"], cell["fp"], cell["tn"]) == (1, 1, 1, 1)
     assert cell["true_positive_rate"] == 0.5 and cell["false_positive_rate"] == 0.5
     assert cell["missed_cases"] == ["BenchmarkTest00002"] and cell["false_positive_cases"] == ["BenchmarkTest00003"]
+
+
+def test_seeding_exists_only_in_the_study_tool_and_sends_through_the_same_proxy():
+    from app.services import engine_zap_baseline
+
+    assert asyncio.run(engine_zap_baseline.ZapBaselineEngine().seed(None, None)) == 0          # a product scan seeds nothing
+    sent = []
+
+    class Api:
+        async def acall(self, component, kind, name, **params):
+            sent.append((component, kind, name, params["request"]))
+            return {}
+
+    engine = deep_study.make_engine(3000, [{"method": "GET", "path": "/a?b=1"}, {"method": "POST", "path": "/c", "body": "{}"}])
+    assert asyncio.run(engine.seed(Api(), None)) == 2
+    assert sent[0][3].startswith("GET http://localhost/a?b=1 HTTP/1.1\r\nHost: localhost\r\n")
+    assert sent[1][3].endswith("Content-Length: 2\r\n\r\n{}")
+    assert deep_study.make_engine(3000) is not None and asyncio.run(deep_study.make_engine(3000).seed(Api(), None)) == 0
+    truth = deep_study.load_truth("juice")
+    assert truth["seed_requests"] and all(s["path"].startswith("/") and "://" not in s["path"].split("?")[0] for s in truth["seed_requests"])     # addresses on the target only

@@ -191,6 +191,11 @@ class ZapBaselineEngine(engines.Engine):
     title = "Page-by-page web checks (ZAP)"
     proxy_factory = staticmethod(egress_proxy.EgressProxy)      # tests replace this to reach a loopback fixture
 
+    async def seed(self, api, ctx) -> int:
+        """Addresses to hand ZAP before the attack rules run. A product scan never seeds anything (it only attacks what its crawl found);
+        the dev-only study tool does, for practice targets whose pages the classic crawler cannot see."""
+        return 0
+
     async def collect(self, api, domain: str, rules: dict) -> dict:
         return await collect(api, domain, rules)                # the dev-only study tool also keeps the raw alerts
 
@@ -249,6 +254,7 @@ class ZapBaselineEngine(engines.Engine):
                     await configure(zap.api, ctx.domain, max(1, math.ceil(spider_seconds / 60)), deep=deep)
                     crawled = await crawl(zap.api, targets, guard, deadline, spider_seconds)
                     if deep:
+                        detail["seeded_requests"] = await self.seed(zap.api, ctx)
                         policy = await zap_deep.configure_active(zap.api, math.ceil((deadline - time.monotonic()) / 60) + 1)
                         detail["attack_policy"] = policy
                         attacked = await zap_deep.attack(zap.api, targets, guard, deadline - settings.zap_passive_seconds, policy["policy"])

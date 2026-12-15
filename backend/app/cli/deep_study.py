@@ -33,7 +33,7 @@ from app.services.zap_slot import ZapSlot
 
 HOST, IP = "localhost", "127.0.0.1"
 TARGETS = {
-    "juice": {"port": 3000, "marker": "OWASP Juice Shop", "title": "OWASP Juice Shop (local)"},
+    "juice": {"truth": "juice-shop", "port": 3000, "marker": "OWASP Juice Shop", "title": "OWASP Juice Shop (local)"},
     "benchmark": {"port": 8080, "marker": "OWASP Benchmark", "title": "OWASP Benchmark (local)"},
     "dvwa": {"port": 4280, "marker": "Damn Vulnerable Web Application", "title": "DVWA (local)"},
 }
@@ -50,9 +50,26 @@ def proxy_factory_for(port: int):
     return factory
 
 
-def make_engine(port: int):
+def raw_request(seed: dict) -> str:
+    """One seed as a plain HTTP request to the practice target. Seeds are fixed lists in our own ground-truth file, with made-up values only."""
+    body = seed.get("body") or ""
+    lines = [f"{seed['method']} http://{HOST}{seed['path']} HTTP/1.1", f"Host: {HOST}"]
+    if body:
+        lines += [f"Content-Type: {seed.get('content_type', 'application/json')}", f"Content-Length: {len(body.encode())}"]
+    return "\r\n".join(lines) + "\r\n\r\n" + body
+
+
+def make_engine(port: int, seeds: list | None = None):
     class DeepStudyEngine(zap_study.StudyEngine):
         proxy_factory = staticmethod(proxy_factory_for(port))
+
+        async def seed(self, api, ctx) -> int:
+            """LAB ONLY: the practice app's known addresses and API paths, because its classic crawl cannot see them. Sent through the same proxy."""
+            done = 0
+            for item in seeds or []:
+                await api.acall("core", "action", "sendRequest", request=raw_request(item), followRedirects="false")
+                done += 1
+            return done
     return DeepStudyEngine()
 
 
@@ -65,7 +82,7 @@ async def identify(name: str):
 
 
 def load_truth(name: str) -> dict | None:
-    path = GROUND_TRUTH_DIR / f"{name}-active.json"
+    path = GROUND_TRUTH_DIR / f"{TARGETS[name].get('truth', name)}-active.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
@@ -98,7 +115,8 @@ async def study(name: str, report_dir: Path = REPORT_DIR) -> Path:
             raise zap_study.Refused(f"the ZAP self-test failed: {check['failed']}")
         scan_id = f"deepstudy-{uuid4().hex[:12]}"
         audit(name, "deep_study_started", {"study_id": scan_id, "port": target["port"], "attack_rules": zap_deep.rule_ids()})
-        engine = make_engine(target["port"])
+        truth = load_truth(name)
+        engine = make_engine(target["port"], (truth or {}).get("seed_requests"))
         try:
             ctx = SimpleNamespace(domain=HOST, ip=IP, scan_id=scan_id, scan_type="deep")
             result = await engine._scan(ctx, [f"http://{HOST}"], None, check)
@@ -111,7 +129,7 @@ async def study(name: str, report_dir: Path = REPORT_DIR) -> Path:
         slot.release()
     report = {"target": target["title"], "study_id": scan_id, "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
               "state": result.state, "detail": {k: v for k, v in result.detail.items() if k != "proxy_log"},
-              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, load_truth(name)), "alerts": engine.raw}
+              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, truth), "lab_seeding": bool((truth or {}).get("seed_requests")), "alerts": engine.raw}
     report_dir.mkdir(parents=True, exist_ok=True)
     path = report_dir / f"{datetime.now(UTC).date().isoformat()}-deep-{name}.json"
     path.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
