@@ -154,3 +154,32 @@ def test_seeding_exists_only_in_the_study_tool_and_sends_through_the_same_proxy(
     assert deep_study.make_engine(3000) is not None and asyncio.run(deep_study.make_engine(3000).seed(Api(), None)) == 0
     truth = deep_study.load_truth("juice")
     assert truth["seed_requests"] and all(s["path"].startswith("/") and "://" not in s["path"].split("?")[0] for s in truth["seed_requests"])     # addresses on the target only
+
+
+def test_study_options_are_a_fixed_short_list_and_nothing_else_is_accepted(monkeypatch):
+    monkeypatch.setattr(deep_study, "study", lambda *a: pytest.fail("it must not run"))
+    assert deep_study.parse_options(["--vectors", "all", "--strength", "HIGH", "--threshold", "LOW", "--reach", "all", "--tag", "runB"]) == {
+        "vectors": "all", "strength": "HIGH", "threshold": "LOW", "reach": "all", "tag": "runB"}
+    assert deep_study.parse_options([]) == deep_study.DEFAULT_OPTIONS
+    for bad in (["--host", "example.com"], ["--vectors"], ["--strength", "EXTREME"], ["--tag", "../x"], ["--tag", "a b"], ["--reach", "everything"]):
+        assert deep_study.parse_options(bad) is None
+    assert deep_study.main(["benchmark", "--strength", "EXTREME"]) == 2
+
+
+def test_the_lab_overrides_are_empty_in_the_product_and_put_back_after_a_study(monkeypatch):
+    from app.services import zap_deep
+    assert zap_deep.POLICY_OVERRIDE == {} and zap_deep.INJECTABLE == {}
+
+    async def fake(name, report_dir, options):
+        assert zap_deep.POLICY_OVERRIDE == {"attack_strength": "HIGH"} and zap_deep.INJECTABLE == deep_study.ALL_REACH
+        raise RuntimeError("stop")
+    monkeypatch.setattr(deep_study, "_study", fake)
+    import asyncio
+    with pytest.raises(RuntimeError):
+        asyncio.run(deep_study.study("benchmark", options={"strength": "HIGH", "reach": "all"}))
+    assert zap_deep.POLICY_OVERRIDE == {} and zap_deep.INJECTABLE == {}
+
+
+def test_a_seed_can_carry_cookies_and_headers():
+    text = deep_study.raw_request({"method": "GET", "path": "/benchmark/x", "cookies": [["a", "1"], ["b", "2"]], "headers": [["Referer", "SafeText"]]}, "https")
+    assert "Referer: SafeText\r\n" in text and "Cookie: a=1; b=2\r\n" in text and text.endswith("\r\n\r\n")

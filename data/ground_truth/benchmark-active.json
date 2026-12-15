@@ -4635,5 +4635,2310 @@
 "BenchmarkTest02728"
 ]
 }
+},
+"vectors": {
+"BenchmarkTest00011": [
+"header"
+],
+"BenchmarkTest00012": [
+"header"
+],
+"BenchmarkTest00021": [
+"url"
+],
+"BenchmarkTest00040": [
+"form"
+],
+"BenchmarkTest00044": [
+"form"
+],
+"BenchmarkTest00061": [
+"cookie"
+],
+"BenchmarkTest00062": [
+"cookie"
+],
+"BenchmarkTest00064": [
+"cookie"
+],
+"BenchmarkTest00077": [
+"cookie"
+],
+"BenchmarkTest00090": [
+"cookie"
+],
+"BenchmarkTest00092": [
+"cookie"
+],
+"BenchmarkTest00093": [
+"cookie"
+],
+"BenchmarkTest00106": [
+"cookie"
+],
+"BenchmarkTest00107": [
+"cookie"
+],
+"BenchmarkTest00114": [
+"cookie"
+],
+"BenchmarkTest00116": [
+"cookie"
+],
+"BenchmarkTest00117": [
+"cookie"
+],
+"BenchmarkTest00118": [
+"cookie"
+],
+"BenchmarkTest00139": [
+"header"
+],
+"BenchmarkTest00150": [
+"header"
+],
+"BenchmarkTest00155": [
+"header"
+],
+"BenchmarkTest00198": [
+"header"
+],
+"BenchmarkTest00207": [
+"header"
+],
+"BenchmarkTest00220": [
+"header"
+],
+"BenchmarkTest00261": [
+"header"
+],
+"BenchmarkTest00264": [
+"header"
+],
+"BenchmarkTest00280": [
+"header"
+],
+"BenchmarkTest00286": [
+"header"
+],
+"BenchmarkTest00301": [
+"header"
+],
+"BenchmarkTest00331": [
+"header"
+],
+"BenchmarkTest00342": [
+"header"
+],
+"BenchmarkTest00344": [
+"header"
+],
+"BenchmarkTest00367": [
+"url"
+],
+"BenchmarkTest00377": [
+"url"
+],
+"BenchmarkTest00384": [
+"form"
+],
+"BenchmarkTest00429": [
+"form"
+],
+"BenchmarkTest00432": [
+"url"
+],
+"BenchmarkTest00442": [
+"url"
+],
+"BenchmarkTest00468": [
+"form"
+],
+"BenchmarkTest00471": [
+"form"
+],
+"BenchmarkTest00474": [
+"form"
+],
+"BenchmarkTest00513": [
+"form"
+],
+"BenchmarkTest00520": [
+"form"
+],
+"BenchmarkTest00525": [
+"form"
+],
+"BenchmarkTest00530": [
+"form"
+],
+"BenchmarkTest00554": [
+"form"
+],
+"BenchmarkTest00567": [
+"form"
+],
+"BenchmarkTest00600": [
+"form"
+],
+"BenchmarkTest00606": [
+"form"
+],
+"BenchmarkTest00607": [
+"form"
+],
+"BenchmarkTest00619": [
+"url"
+],
+"BenchmarkTest00622": [
+"form"
+],
+"BenchmarkTest00623": [
+"form"
+],
+"BenchmarkTest00644": [
+"url"
+],
+"BenchmarkTest00646": [
+"form"
+],
+"BenchmarkTest00658": [
+"form"
+],
+"BenchmarkTest00659": [
+"url"
+],
+"BenchmarkTest00676": [
+"form"
+],
+"BenchmarkTest00683": [
+"form"
+],
+"BenchmarkTest00694": [
+"url"
+],
+"BenchmarkTest00701": [
+"form"
+],
+"BenchmarkTest00712": [
+"form"
+],
+"BenchmarkTest00740": [
+"form"
+],
+"BenchmarkTest00741": [
+"form"
+],
+"BenchmarkTest00762": [
+"form"
+],
+"BenchmarkTest00770": [
+"form"
+],
+"BenchmarkTest00785": [
+"url"
+],
+"BenchmarkTest00786": [
+"url"
+],
+"BenchmarkTest00837": [
+"url"
+],
+"BenchmarkTest00852": [
+"url"
+],
+"BenchmarkTest00861": [
+"form"
+],
+"BenchmarkTest00862": [
+"url"
+],
+"BenchmarkTest00866": [
+"form"
+],
+"BenchmarkTest00881": [
+"form"
+],
+"BenchmarkTest00884": [
+"form"
+],
+"BenchmarkTest00892": [
+"url"
+],
+"BenchmarkTest00941": [
+"form"
+],
+"BenchmarkTest00947": [
+"cookie"
+],
+"BenchmarkTest00948": [
+"cookie"
+],
+"BenchmarkTest00978": [
+"cookie"
+],
+"BenchmarkTest00979": [
+"cookie"
+],
+"BenchmarkTest00981": [
+"cookie"
+],
+"BenchmarkTest01000": [
+"cookie"
+],
+"BenchmarkTest01005": [
+"cookie"
+],
+"BenchmarkTest01013": [
+"cookie"
+],
+"BenchmarkTest01014": [
+"cookie"
+],
+"BenchmarkTest01024": [
+"header"
+],
+"BenchmarkTest01026": [
+"header"
+],
+"BenchmarkTest01031": [
+"header"
+],
+"BenchmarkTest01032": [
+"header"
+],
+"BenchmarkTest01034": [
+"header"
+],
+"BenchmarkTest01050": [
+"header"
+],
+"BenchmarkTest01084": [
+"header"
+],
+"BenchmarkTest01158": [
+"header"
+],
+"BenchmarkTest01175": [
+"header"
+],
+"BenchmarkTest01182": [
+"header"
+],
+"BenchmarkTest01216": [
+"header"
+],
+"BenchmarkTest01223": [
+"header"
+],
+"BenchmarkTest01224": [
+"header"
+],
+"BenchmarkTest01225": [
+"header"
+],
+"BenchmarkTest01234": [
+"form"
+],
+"BenchmarkTest01241": [
+"form"
+],
+"BenchmarkTest01242": [
+"form"
+],
+"BenchmarkTest01263": [
+"url"
+],
+"BenchmarkTest01268": [
+"url"
+],
+"BenchmarkTest01316": [
+"form"
+],
+"BenchmarkTest01326": [
+"form"
+],
+"BenchmarkTest01352": [
+"form"
+],
+"BenchmarkTest01381": [
+"form"
+],
+"BenchmarkTest01397": [
+"form"
+],
+"BenchmarkTest01402": [
+"form"
+],
+"BenchmarkTest01403": [
+"form"
+],
+"BenchmarkTest01406": [
+"form"
+],
+"BenchmarkTest01408": [
+"form"
+],
+"BenchmarkTest01418": [
+"form"
+],
+"BenchmarkTest01424": [
+"form"
+],
+"BenchmarkTest01467": [
+"form"
+],
+"BenchmarkTest01471": [
+"form"
+],
+"BenchmarkTest01478": [
+"form"
+],
+"BenchmarkTest01479": [
+"form"
+],
+"BenchmarkTest01490": [
+"form"
+],
+"BenchmarkTest01491": [
+"url"
+],
+"BenchmarkTest01492": [
+"form"
+],
+"BenchmarkTest01496": [
+"url"
+],
+"BenchmarkTest01501": [
+"url"
+],
+"BenchmarkTest01516": [
+"url"
+],
+"BenchmarkTest01530": [
+"form"
+],
+"BenchmarkTest01531": [
+"url"
+],
+"BenchmarkTest01561": [
+"url"
+],
+"BenchmarkTest01562": [
+"form"
+],
+"BenchmarkTest01568": [
+"form"
+],
+"BenchmarkTest01569": [
+"form"
+],
+"BenchmarkTest01571": [
+"url"
+],
+"BenchmarkTest01590": [
+"form"
+],
+"BenchmarkTest01593": [
+"form"
+],
+"BenchmarkTest01609": [
+"form"
+],
+"BenchmarkTest01632": [
+"form"
+],
+"BenchmarkTest01633": [
+"form"
+],
+"BenchmarkTest01644": [
+"url"
+],
+"BenchmarkTest01664": [
+"url"
+],
+"BenchmarkTest01666": [
+"url"
+],
+"BenchmarkTest01672": [
+"url"
+],
+"BenchmarkTest01689": [
+"url"
+],
+"BenchmarkTest01690": [
+"url"
+],
+"BenchmarkTest01715": [
+"url"
+],
+"BenchmarkTest01731": [
+"url"
+],
+"BenchmarkTest01734": [
+"url"
+],
+"BenchmarkTest01735": [
+"url"
+],
+"BenchmarkTest01736": [
+"url"
+],
+"BenchmarkTest01755": [
+"form"
+],
+"BenchmarkTest01756": [
+"url"
+],
+"BenchmarkTest01779": [
+"form"
+],
+"BenchmarkTest01791": [
+"url"
+],
+"BenchmarkTest01793": [
+"form"
+],
+"BenchmarkTest01794": [
+"form"
+],
+"BenchmarkTest01808": [
+"form"
+],
+"BenchmarkTest01821": [
+"url"
+],
+"BenchmarkTest01831": [
+"cookie"
+],
+"BenchmarkTest01832": [
+"cookie"
+],
+"BenchmarkTest01837": [
+"cookie"
+],
+"BenchmarkTest01880": [
+"cookie"
+],
+"BenchmarkTest01892": [
+"cookie"
+],
+"BenchmarkTest01893": [
+"cookie"
+],
+"BenchmarkTest01894": [
+"cookie"
+],
+"BenchmarkTest01902": [
+"header"
+],
+"BenchmarkTest01903": [
+"header"
+],
+"BenchmarkTest01938": [
+"header"
+],
+"BenchmarkTest01943": [
+"header"
+],
+"BenchmarkTest01974": [
+"header"
+],
+"BenchmarkTest01987": [
+"header"
+],
+"BenchmarkTest02029": [
+"header"
+],
+"BenchmarkTest02031": [
+"header"
+],
+"BenchmarkTest02036": [
+"header"
+],
+"BenchmarkTest02037": [
+"header"
+],
+"BenchmarkTest02055": [
+"header"
+],
+"BenchmarkTest02069": [
+"header"
+],
+"BenchmarkTest02090": [
+"header"
+],
+"BenchmarkTest02092": [
+"header"
+],
+"BenchmarkTest02100": [
+"header"
+],
+"BenchmarkTest02104": [
+"form"
+],
+"BenchmarkTest02111": [
+"form"
+],
+"BenchmarkTest02114": [
+"form"
+],
+"BenchmarkTest02115": [
+"form"
+],
+"BenchmarkTest02129": [
+"form"
+],
+"BenchmarkTest02133": [
+"url"
+],
+"BenchmarkTest02150": [
+"form"
+],
+"BenchmarkTest02155": [
+"form"
+],
+"BenchmarkTest02173": [
+"url"
+],
+"BenchmarkTest02184": [
+"form"
+],
+"BenchmarkTest02189": [
+"form"
+],
+"BenchmarkTest02196": [
+"form"
+],
+"BenchmarkTest02207": [
+"form"
+],
+"BenchmarkTest02222": [
+"form"
+],
+"BenchmarkTest02234": [
+"form"
+],
+"BenchmarkTest02287": [
+"form"
+],
+"BenchmarkTest02299": [
+"form"
+],
+"BenchmarkTest02300": [
+"form"
+],
+"BenchmarkTest02302": [
+"form"
+],
+"BenchmarkTest02305": [
+"form"
+],
+"BenchmarkTest02313": [
+"form"
+],
+"BenchmarkTest02330": [
+"form"
+],
+"BenchmarkTest02335": [
+"form"
+],
+"BenchmarkTest02336": [
+"form"
+],
+"BenchmarkTest02343": [
+"form"
+],
+"BenchmarkTest02364": [
+"form"
+],
+"BenchmarkTest02370": [
+"form"
+],
+"BenchmarkTest02376": [
+"form"
+],
+"BenchmarkTest02378": [
+"form"
+],
+"BenchmarkTest02411": [
+"form"
+],
+"BenchmarkTest02413": [
+"form"
+],
+"BenchmarkTest02414": [
+"form"
+],
+"BenchmarkTest02431": [
+"form"
+],
+"BenchmarkTest02433": [
+"form"
+],
+"BenchmarkTest02457": [
+"url"
+],
+"BenchmarkTest02465": [
+"form"
+],
+"BenchmarkTest02472": [
+"url"
+],
+"BenchmarkTest02493": [
+"form"
+],
+"BenchmarkTest02496": [
+"form"
+],
+"BenchmarkTest02512": [
+"url"
+],
+"BenchmarkTest02518": [
+"form"
+],
+"BenchmarkTest02536": [
+"form"
+],
+"BenchmarkTest02553": [
+"url"
+],
+"BenchmarkTest02557": [
+"url"
+],
+"BenchmarkTest02568": [
+"url"
+],
+"BenchmarkTest02572": [
+"url"
+],
+"BenchmarkTest02608": [
+"url"
+],
+"BenchmarkTest02629": [
+"url"
+],
+"BenchmarkTest02633": [
+"url"
+],
+"BenchmarkTest02636": [
+"url"
+],
+"BenchmarkTest02646": [
+"url"
+],
+"BenchmarkTest02681": [
+"form"
+],
+"BenchmarkTest02692": [
+"url"
+],
+"BenchmarkTest02712": [
+"url"
+],
+"BenchmarkTest02727": [
+"url"
+],
+"BenchmarkTest02728": [
+"form"
+]
+},
+"seed_requests_all": [
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00011",
+"headers": [
+[
+"BenchmarkTest00011",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest00012",
+"headers": [
+[
+"BenchmarkTest00012",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest00021?password=&username=&BenchmarkTest00021=Ms Bar"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00040",
+"body": "BenchmarkTest00040=FileName",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00044",
+"body": "BenchmarkTest00044=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00061",
+"cookies": [
+[
+"BenchmarkTest00061",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00062",
+"cookies": [
+[
+"BenchmarkTest00062",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00064",
+"cookies": [
+[
+"BenchmarkTest00064",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-00/BenchmarkTest00077",
+"cookies": [
+[
+"BenchmarkTest00077",
+"ECHOOO"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-00/BenchmarkTest00090",
+"cookies": [
+[
+"BenchmarkTest00090",
+"ls"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-00/BenchmarkTest00092",
+"cookies": [
+[
+"BenchmarkTest00092",
+"FOO=echo Injection"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-00/BenchmarkTest00093",
+"cookies": [
+[
+"BenchmarkTest00093",
+"ls"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-00/BenchmarkTest00106",
+"cookies": [
+[
+"BenchmarkTest00106",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-00/BenchmarkTest00107",
+"cookies": [
+[
+"BenchmarkTest00107",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-00/BenchmarkTest00114",
+"cookies": [
+[
+"BenchmarkTest00114",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest00116",
+"cookies": [
+[
+"BenchmarkTest00116",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest00117",
+"cookies": [
+[
+"BenchmarkTest00117",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest00118",
+"cookies": [
+[
+"BenchmarkTest00118",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest00139",
+"headers": [
+[
+"BenchmarkTest00139",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-00/BenchmarkTest00150",
+"headers": [
+[
+"Referer",
+"SafeText"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-00/BenchmarkTest00155",
+"headers": [
+[
+"Referer",
+"SafeText"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-00/BenchmarkTest00198",
+"headers": [
+[
+"BenchmarkTest00198",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest00207",
+"headers": [
+[
+"BenchmarkTest00207",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00220",
+"headers": [
+[
+"FileName",
+"BenchmarkTest00220"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00261",
+"headers": [
+[
+"BenchmarkTest00261",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00264",
+"headers": [
+[
+"BenchmarkTest00264",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-00/BenchmarkTest00280",
+"headers": [
+[
+"Referer",
+"SafeText"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-00/BenchmarkTest00286",
+"headers": [
+[
+"Referer",
+"SafeText"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-00/BenchmarkTest00301",
+"headers": [
+[
+"Referer",
+"SafeText"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-00/BenchmarkTest00331",
+"headers": [
+[
+"BenchmarkTest00331",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-00/BenchmarkTest00342",
+"headers": [
+[
+"BenchmarkTest00342",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-00/BenchmarkTest00344",
+"headers": [
+[
+"BenchmarkTest00344",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest00367?password=&username=&BenchmarkTest00367=Ms Bar"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-00/BenchmarkTest00377?password=&username=&BenchmarkTest00377=SafeText"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00384",
+"body": "productID=&secure=&foo=foo&BenchmarkTest00384=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-00/BenchmarkTest00429",
+"body": "productID=&secure=&foo=foo&BenchmarkTest00429=bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-00/BenchmarkTest00432?password=&username=&BenchmarkTest00432=bar"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest00442?password=&username=&BenchmarkTest00442=2222"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00468",
+"body": "password=&email=&BenchmarkTest00468=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00471",
+"body": "BenchmarkTest00471=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-00/BenchmarkTest00474",
+"body": "productID=&secure=&foo=foo&BenchmarkTest00474=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00513",
+"body": "password=&email=&BenchmarkTest00513=bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00520",
+"body": "BenchmarkTest00520=2222",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00525",
+"body": "answer=&FileName=BenchmarkTest00525",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00530",
+"body": "answer=&Ms Bar=BenchmarkTest00530",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-01/BenchmarkTest00554",
+"body": "answer=&SafeText=BenchmarkTest00554",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00567",
+"body": "answer=&ls=BenchmarkTest00567",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00600",
+"body": "answer=&bar=BenchmarkTest00600",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00606",
+"body": "answer=&bar=BenchmarkTest00606",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00607",
+"body": "answer=&2222=BenchmarkTest00607",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00619?password=&username=&BenchmarkTest00619=FileName"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00622",
+"body": "BenchmarkTest00622=FileName",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00623",
+"body": "BenchmarkTest00623=FileName",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-01/BenchmarkTest00644?password=&username=&BenchmarkTest00644=SafeText"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-01/BenchmarkTest00646",
+"body": "productID=&secure=&foo=foo&BenchmarkTest00646=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00658",
+"body": "BenchmarkTest00658=ls",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-00/BenchmarkTest00659?password=&username=&BenchmarkTest00659=ls"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00676",
+"body": "productID=&secure=&foo=foo&BenchmarkTest00676=bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00683",
+"body": "BenchmarkTest00683=2222",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest00694?password=&username=&BenchmarkTest00694=Ms Bar"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00701",
+"body": "productID=&secure=&foo=foo&BenchmarkTest00701=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-01/BenchmarkTest00712",
+"body": "BenchmarkTest00712=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00740",
+"body": "password=&email=&BenchmarkTest00740=FOO=echo Injection",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-00/BenchmarkTest00741",
+"body": "productID=&secure=&foo=foo&BenchmarkTest00741=ls",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00762",
+"body": "BenchmarkTest00762=verifyUserPassword('foo','bar')",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-01/BenchmarkTest00770",
+"body": "password=&email=&BenchmarkTest00770=bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00785?password=&username=&BenchmarkTest00785=FileName"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00786?password=&username=&BenchmarkTest00786=FileName"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-01/BenchmarkTest00837?password=&username=&BenchmarkTest00837=verifyUserPassword('foo','bar')"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest00852?password=&username=&BenchmarkTest00852=2222"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest00861",
+"body": "BenchmarkTest00861=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-00/BenchmarkTest00862?password=&username=&BenchmarkTest00862=FileName"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest00866",
+"body": "BenchmarkTest00866=FileName",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-01/BenchmarkTest00881",
+"body": "BenchmarkTest00881=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-01/BenchmarkTest00884",
+"body": "productID=&secure=&foo=foo&BenchmarkTest00884=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-01/BenchmarkTest00892?password=&username=&BenchmarkTest00892=SafeText"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest00941",
+"body": "BenchmarkTest00941=2222",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest00947",
+"cookies": [
+[
+"BenchmarkTest00947",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest00948",
+"cookies": [
+[
+"BenchmarkTest00948",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest00978",
+"cookies": [
+[
+"BenchmarkTest00978",
+"localhost"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest00979",
+"cookies": [
+[
+"BenchmarkTest00979",
+"."
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest00981",
+"cookies": [
+[
+"BenchmarkTest00981",
+"."
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-02/BenchmarkTest01000",
+"cookies": [
+[
+"BenchmarkTest01000",
+"verifyUserPassword('foo','bar')"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-02/BenchmarkTest01005",
+"cookies": [
+[
+"BenchmarkTest01005",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01013",
+"cookies": [
+[
+"BenchmarkTest01013",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01014",
+"cookies": [
+[
+"BenchmarkTest01014",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01024",
+"headers": [
+[
+"BenchmarkTest01024",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01026",
+"headers": [
+[
+"BenchmarkTest01026",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01031",
+"headers": [
+[
+"BenchmarkTest01031",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01032",
+"headers": [
+[
+"BenchmarkTest01032",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01034",
+"headers": [
+[
+"BenchmarkTest01034",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-02/BenchmarkTest01050",
+"headers": [
+[
+"Referer",
+"SafeText"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-02/BenchmarkTest01084",
+"headers": [
+[
+"BenchmarkTest01084",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01158",
+"headers": [
+[
+"BenchmarkTest01158",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-02/BenchmarkTest01175",
+"headers": [
+[
+"Referer",
+"SafeText"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01182",
+"headers": [
+[
+"BenchmarkTest01182",
+"ECHOOO"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-02/BenchmarkTest01216",
+"headers": [
+[
+"BenchmarkTest01216",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01223",
+"headers": [
+[
+"BenchmarkTest01223",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01224",
+"headers": [
+[
+"BenchmarkTest01224",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01225",
+"headers": [
+[
+"BenchmarkTest01225",
+"2222"
+]
+]
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01234",
+"body": "password=&email=&BenchmarkTest01234=FileName",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01241",
+"body": "BenchmarkTest01241=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01242",
+"body": "BenchmarkTest01242=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-02/BenchmarkTest01263?password=&username=&BenchmarkTest01263=SafeText"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-02/BenchmarkTest01268?password=&username=&BenchmarkTest01268=SafeText"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01316",
+"body": "BenchmarkTest01316=2222",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01326",
+"body": "BenchmarkTest01326=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-02/BenchmarkTest01352",
+"body": "BenchmarkTest01352=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-02/BenchmarkTest01381",
+"body": "BenchmarkTest01381=bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01397",
+"body": "BenchmarkTest01397=2222",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01402",
+"body": "answer=&Ms Bar=BenchmarkTest01402",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01403",
+"body": "answer=&FileName=BenchmarkTest01403",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01406",
+"body": "answer=&FileName=BenchmarkTest01406",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01408",
+"body": "answer=&FileName=BenchmarkTest01408",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-02/BenchmarkTest01418",
+"body": "answer=&SafeText=BenchmarkTest01418",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-02/BenchmarkTest01424",
+"body": "answer=&SafeText=BenchmarkTest01424",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-03/BenchmarkTest01467",
+"body": "answer=&bar=BenchmarkTest01467",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-03/BenchmarkTest01471",
+"body": "answer=&bar=BenchmarkTest01471",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01478",
+"body": "answer=&2222=BenchmarkTest01478",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01479",
+"body": "answer=&2222=BenchmarkTest01479",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01490",
+"body": "BenchmarkTest01490=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01491?password=&username=&BenchmarkTest01491=Ms Bar"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01492",
+"body": "password=&email=&BenchmarkTest01492=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01496?password=&username=&BenchmarkTest01496=FileName"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01501?password=&username=&BenchmarkTest01501=Ms Bar"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01516?password=&username=&BenchmarkTest01516=ECHOOO"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-01/BenchmarkTest01530",
+"body": "BenchmarkTest01530=.",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01531?password=&username=&BenchmarkTest01531=FOO=echo Injection"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01561?password=&username=&BenchmarkTest01561=2222"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01562",
+"body": "password=&email=&BenchmarkTest01562=2222",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01568",
+"body": "productID=&secure=&foo=foo&BenchmarkTest01568=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01569",
+"body": "BenchmarkTest01569=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01571?password=&username=&BenchmarkTest01571=FileName"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-03/BenchmarkTest01590",
+"body": "BenchmarkTest01590=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-03/BenchmarkTest01593",
+"body": "productID=&secure=&foo=foo&BenchmarkTest01593=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-01/BenchmarkTest01609",
+"body": "BenchmarkTest01609=ls",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01632",
+"body": "password=&email=&BenchmarkTest01632=2222",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest01633",
+"body": "productID=&secure=&foo=foo&BenchmarkTest01633=2222",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-01/BenchmarkTest01644?password=&username=&BenchmarkTest01644=FileName"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-03/BenchmarkTest01664?password=&username=&BenchmarkTest01664=SafeText"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-03/BenchmarkTest01666?password=&username=&BenchmarkTest01666=SafeText"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01672?password=&username=&BenchmarkTest01672=ECHOOO"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01689?password=&username=&BenchmarkTest01689=ls"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-01/BenchmarkTest01690?password=&username=&BenchmarkTest01690=FOO=echo Injection"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-03/BenchmarkTest01715?password=&username=&BenchmarkTest01715=bar"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-03/BenchmarkTest01731?password=&username=&BenchmarkTest01731=bar"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01734?password=&username=&BenchmarkTest01734=2222"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01735?password=&username=&BenchmarkTest01735=2222"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01736?password=&username=&BenchmarkTest01736=2222"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest01755",
+"body": "BenchmarkTest01755=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01756?password=&username=&BenchmarkTest01756=Ms Bar"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest01779",
+"body": "BenchmarkTest01779=ECHOOO",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-02/BenchmarkTest01791?password=&username=&BenchmarkTest01791=ls"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest01793",
+"body": "productID=&secure=&foo=foo&BenchmarkTest01793=FOO=echo Injection",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest01794",
+"body": "BenchmarkTest01794=.",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-03/BenchmarkTest01808",
+"body": "productID=&secure=&foo=foo&BenchmarkTest01808=bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01821?password=&username=&BenchmarkTest01821=2222"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01831",
+"cookies": [
+[
+"BenchmarkTest01831",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01832",
+"cookies": [
+[
+"BenchmarkTest01832",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-02/BenchmarkTest01837",
+"cookies": [
+[
+"BenchmarkTest01837",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-04/BenchmarkTest01880",
+"cookies": [
+[
+"BenchmarkTest01880",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01892",
+"cookies": [
+[
+"BenchmarkTest01892",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01893",
+"cookies": [
+[
+"BenchmarkTest01893",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01894",
+"cookies": [
+[
+"BenchmarkTest01894",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01902",
+"headers": [
+[
+"BenchmarkTest01902",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest01903",
+"headers": [
+[
+"BenchmarkTest01903",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-02/BenchmarkTest01938",
+"headers": [
+[
+"BenchmarkTest01938",
+"."
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-02/BenchmarkTest01943",
+"headers": [
+[
+"BenchmarkTest01943",
+"ls"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest01974",
+"headers": [
+[
+"BenchmarkTest01974",
+"2222"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-02/BenchmarkTest01987",
+"headers": [
+[
+"FileName",
+"BenchmarkTest01987"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02029",
+"headers": [
+[
+"BenchmarkTest02029",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02031",
+"headers": [
+[
+"BenchmarkTest02031",
+"FileName"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest02036",
+"headers": [
+[
+"BenchmarkTest02036",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest02037",
+"headers": [
+[
+"BenchmarkTest02037",
+"Ms Bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-03/BenchmarkTest02055",
+"headers": [
+[
+"Referer",
+"SafeText"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-02/BenchmarkTest02069",
+"headers": [
+[
+"BenchmarkTest02069",
+"ls"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-04/BenchmarkTest02090",
+"headers": [
+[
+"BenchmarkTest02090",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-04/BenchmarkTest02092",
+"headers": [
+[
+"BenchmarkTest02092",
+"bar"
+]
+]
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest02100",
+"headers": [
+[
+"BenchmarkTest02100",
+"2222"
+]
+]
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02104",
+"body": "password=&email=&BenchmarkTest02104=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02111",
+"body": "BenchmarkTest02111=FileName",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02114",
+"body": "password=&email=&BenchmarkTest02114=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02115",
+"body": "productID=&secure=&foo=foo&BenchmarkTest02115=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-04/BenchmarkTest02129",
+"body": "password=&email=&BenchmarkTest02129=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-04/BenchmarkTest02133?password=&username=&BenchmarkTest02133=SafeText"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02150",
+"body": "productID=&secure=&foo=foo&BenchmarkTest02150=.",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02155",
+"body": "productID=&secure=&foo=foo&BenchmarkTest02155=FOO=echo Injection",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-04/BenchmarkTest02173?password=&username=&BenchmarkTest02173=bar"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-04/BenchmarkTest02184",
+"body": "password=&email=&BenchmarkTest02184=bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest02189",
+"body": "password=&email=&BenchmarkTest02189=2222",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02196",
+"body": "BenchmarkTest02196=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02207",
+"body": "BenchmarkTest02207=FileName",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-04/BenchmarkTest02222",
+"body": "BenchmarkTest02222=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-04/BenchmarkTest02234",
+"body": "password=&email=&BenchmarkTest02234=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-05/BenchmarkTest02287",
+"body": "BenchmarkTest02287=bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02299",
+"body": "answer=&Ms Bar=BenchmarkTest02299",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02300",
+"body": "answer=&FileName=BenchmarkTest02300",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02302",
+"body": "answer=&FileName=BenchmarkTest02302",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02305",
+"body": "answer=&Ms Bar=BenchmarkTest02305",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-04/BenchmarkTest02313",
+"body": "answer=&SafeText=BenchmarkTest02313",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-04/BenchmarkTest02330",
+"body": "answer=&SafeText=BenchmarkTest02330",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02335",
+"body": "answer=&ECHOOO=BenchmarkTest02335",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02336",
+"body": "answer=&ECHOOO=BenchmarkTest02336",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02343",
+"body": "answer=&ls=BenchmarkTest02343",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-05/BenchmarkTest02364",
+"body": "answer=&bar=BenchmarkTest02364",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/xpathi-00/BenchmarkTest02370",
+"body": "answer=&2222=BenchmarkTest02370",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/ldapi-00/BenchmarkTest02376",
+"body": "BenchmarkTest02376=Ms Bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02378",
+"body": "password=&email=&BenchmarkTest02378=FileName",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02411",
+"body": "BenchmarkTest02411=ECHOOO",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02413",
+"body": "password=&email=&BenchmarkTest02413=ECHOOO",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02414",
+"body": "productID=&secure=&foo=foo&BenchmarkTest02414=ECHOOO",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02431",
+"body": "BenchmarkTest02431=FOO=echo Injection",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02433",
+"body": "password=&email=&BenchmarkTest02433=.",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xpathi-00/BenchmarkTest02457?password=&username=&BenchmarkTest02457=2222"
+},
+{
+"method": "POST",
+"path": "/benchmark/pathtraver-02/BenchmarkTest02465",
+"body": "BenchmarkTest02465=FileName",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest02472?password=&username=&BenchmarkTest02472=Ms Bar"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-05/BenchmarkTest02493",
+"body": "password=&email=&BenchmarkTest02493=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-02/BenchmarkTest02496",
+"body": "BenchmarkTest02496=ECHOOO",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/cmdi-02/BenchmarkTest02512?password=&username=&BenchmarkTest02512=FOO=echo Injection"
+},
+{
+"method": "POST",
+"path": "/benchmark/cmdi-03/BenchmarkTest02518",
+"body": "password=&email=&BenchmarkTest02518=FOO=echo Injection",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-05/BenchmarkTest02536",
+"body": "BenchmarkTest02536=bar",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest02553?password=&username=&BenchmarkTest02553=Ms Bar"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-03/BenchmarkTest02557?password=&username=&BenchmarkTest02557=FileName"
+},
+{
+"method": "GET",
+"path": "/benchmark/pathtraver-03/BenchmarkTest02568?password=&username=&BenchmarkTest02568=FileName"
+},
+{
+"method": "GET",
+"path": "/benchmark/ldapi-00/BenchmarkTest02572?password=&username=&BenchmarkTest02572=Ms Bar"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-05/BenchmarkTest02608?password=&username=&BenchmarkTest02608=SafeText"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-05/BenchmarkTest02629?password=&username=&BenchmarkTest02629=verifyUserPassword('foo','bar')"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-05/BenchmarkTest02633?password=&username=&BenchmarkTest02633=bar"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-05/BenchmarkTest02636?password=&username=&BenchmarkTest02636=bar"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-05/BenchmarkTest02646?password=&username=&BenchmarkTest02646=bar"
+},
+{
+"method": "POST",
+"path": "/benchmark/xss-05/BenchmarkTest02681",
+"body": "BenchmarkTest02681=SafeText",
+"content_type": "application/x-www-form-urlencoded"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-05/BenchmarkTest02692?password=&username=&BenchmarkTest02692=SafeText"
+},
+{
+"method": "GET",
+"path": "/benchmark/xss-05/BenchmarkTest02712?password=&username=&BenchmarkTest02712=SafeText"
+},
+{
+"method": "GET",
+"path": "/benchmark/sqli-06/BenchmarkTest02727?password=&username=&BenchmarkTest02727=bar"
+},
+{
+"method": "POST",
+"path": "/benchmark/sqli-06/BenchmarkTest02728",
+"body": "password=&email=&BenchmarkTest02728=bar",
+"content_type": "application/x-www-form-urlencoded"
 }
+]
 }

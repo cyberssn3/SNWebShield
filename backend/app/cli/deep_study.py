@@ -56,6 +56,9 @@ def raw_request(seed: dict, scheme: str = "http") -> str:
     """One seed as a plain HTTP request to the practice target. Seeds are fixed lists in our own ground-truth file, with made-up values only."""
     body = seed.get("body") or ""
     lines = [f"{seed['method']} {scheme}://{HOST}{seed['path']} HTTP/1.1", f"Host: {HOST}"]
+    lines += [f"{name}: {value}" for name, value in seed.get("headers") or []]
+    if seed.get("cookies"):
+        lines.append("Cookie: " + "; ".join(f"{name}={value}" for name, value in seed["cookies"]))
     if body:
         lines += [f"Content-Type: {seed.get('content_type', 'application/json')}", f"Content-Length: {len(body.encode())}"]
     return "\r\n".join(lines) + "\r\n\r\n" + body
@@ -134,17 +137,54 @@ def audit(name: str, action: str, detail: dict) -> None:
         db.commit()
 
 
-async def study(name: str, report_dir: Path = REPORT_DIR) -> Path:
+DEFAULT_OPTIONS = {"vectors": "forms", "strength": None, "threshold": None, "reach": "default", "tag": ""}
+ALL_REACH = {"targets": 31, "headers_all": True}      # query, form body, cookies, headers, URL path (the five input kinds ZAP can attack)
+
+
+def parse_options(args: list[str]) -> dict | None:
+    """Only these fixed options, each with a fixed set of values. Anything else: None (refused)."""
+    options, i = dict(DEFAULT_OPTIONS), 0
+    allowed = {"--vectors": ("forms", "all"), "--strength": zap_deep.STRENGTHS, "--threshold": zap_deep.THRESHOLDS, "--reach": ("default", "all")}
+    while i < len(args):
+        key = args[i]
+        if i + 1 >= len(args):
+            return None
+        value = args[i + 1]
+        if key in allowed and value in allowed[key]:
+            options[key[2:]] = value
+        elif key == "--tag" and value.isalnum() and len(value) <= 24:
+            options["tag"] = value
+        else:
+            return None
+        i += 2
+    return options
+
+
+async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None = None) -> Path:
     """Runs the study with some settings changed for THIS process only, and puts every one of them back afterwards."""
-    saved = (settings.zap_active_enabled, settings.zap_deep_requests_per_second, settings.zap_deep_minutes, zap_deep.THREADS_PER_HOST, zap_deep.DELAY_MS)
+    options = {**DEFAULT_OPTIONS, **(options or {})}
+    saved = (settings.zap_active_enabled, settings.zap_deep_requests_per_second, settings.zap_deep_minutes, zap_deep.THREADS_PER_HOST, zap_deep.DELAY_MS,
+             dict(zap_deep.POLICY_OVERRIDE), dict(zap_deep.INJECTABLE))
     try:
-        return await _study(name, report_dir)
+        zap_deep.POLICY_OVERRIDE.clear()
+        if options["strength"]:
+            zap_deep.POLICY_OVERRIDE["attack_strength"] = options["strength"]
+        if options["threshold"]:
+            zap_deep.POLICY_OVERRIDE["alert_threshold"] = options["threshold"]
+        zap_deep.INJECTABLE.clear()
+        if options["reach"] == "all":
+            zap_deep.INJECTABLE.update(ALL_REACH)
+        return await _study(name, report_dir, options)
     finally:
         (settings.zap_active_enabled, settings.zap_deep_requests_per_second, settings.zap_deep_minutes,
-         zap_deep.THREADS_PER_HOST, zap_deep.DELAY_MS) = saved
+         zap_deep.THREADS_PER_HOST, zap_deep.DELAY_MS) = saved[:5]
+        zap_deep.POLICY_OVERRIDE.clear()
+        zap_deep.POLICY_OVERRIDE.update(saved[5])
+        zap_deep.INJECTABLE.clear()
+        zap_deep.INJECTABLE.update(saved[6])
 
 
-async def _study(name: str, report_dir: Path) -> Path:
+async def _study(name: str, report_dir: Path, options: dict) -> Path:
     target = TARGETS[name]
     await identify(name)
     settings.zap_active_enabled = True      # this process only: the self-test must include its active-scan check (it is never saved anywhere)
@@ -159,7 +199,8 @@ async def _study(name: str, report_dir: Path) -> Path:
         scan_id = f"deepstudy-{uuid4().hex[:12]}"
         audit(name, "deep_study_started", {"study_id": scan_id, "port": target["port"], "attack_rules": zap_deep.rule_ids()})
         truth = load_truth(name)
-        engine = make_engine(target["port"], (truth or {}).get("seed_requests"), target["scheme"],
+        seeds = (truth or {}).get("seed_requests_all" if options["vectors"] == "all" else "seed_requests")
+        engine = make_engine(target["port"], seeds, target["scheme"],
                              list(((truth or {}).get("tests") or {}).keys()) if target.get("base") else None)
         lab = target.get("lab")
         if lab:      # a practice target on this computer may be attacked faster than a customer's site ever would be
@@ -178,9 +219,9 @@ async def _study(name: str, report_dir: Path) -> Path:
         slot.release()
     report = {"target": target["title"], "study_id": scan_id, "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
               "state": result.state, "detail": {k: v for k, v in result.detail.items() if k != "proxy_log"},
-              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, truth), "lab_seeding": bool((truth or {}).get("seed_requests")), "alerts": engine.raw}
+              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, truth), "lab_seeding": bool((truth or {}).get("seed_requests")), "options": options, "alerts": engine.raw}
     report_dir.mkdir(parents=True, exist_ok=True)
-    path = report_dir / f"{datetime.now(UTC).date().isoformat()}-deep-{name}.json"
+    path = report_dir / f"{datetime.now(UTC).date().isoformat()}-deep-{name}{'-' + options['tag'] if options['tag'] else ''}.json"
     path.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return path
 
@@ -197,11 +238,13 @@ def main(argv=None) -> int:
     if environment.refuse_in_production("deep_study"):
         return 3
     args = sys.argv[1:] if argv is None else list(argv)
-    if len(args) != 1 or args[0] not in TARGETS:
-        print(f"deep_study takes exactly one argument, one of: {', '.join(TARGETS)}. The targets are fixed.")
+    options = parse_options(args[1:]) if args else None
+    if not args or args[0] not in TARGETS or options is None:
+        print(f"deep_study takes one target name, one of: {', '.join(TARGETS)} (the targets are fixed), then only these options: "
+              "--vectors forms|all, --strength LOW|MEDIUM|HIGH|INSANE, --threshold LOW|MEDIUM|HIGH, --reach default|all, --tag <word>.")
         return 2
     try:
-        path = asyncio.run(study(args[0]))
+        path = asyncio.run(study(args[0], REPORT_DIR, options))
     except (zap_study.Refused, zap_lock.LockError) as error:
         print(f"Not run: {error}")
         return 1
