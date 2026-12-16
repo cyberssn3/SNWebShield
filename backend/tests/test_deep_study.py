@@ -211,3 +211,20 @@ def test_by_way_in_counts_found_over_vulnerable():
     truth = {"tests": {"a": {"class": "xss", "vulnerable": True}, "b": {"class": "xss", "vulnerable": True},
                        "c": {"class": "xss", "vulnerable": False}}, "vectors": {"a": ["form"], "b": ["form"], "c": ["form"]}}
     assert deep_study.by_way_in({"xss": {"missed_cases": ["b"]}}, truth) == {"form": "1/2"}
+
+
+def test_the_product_cap_is_60000_in_a_fresh_process_whatever_the_study_option_says():
+    """The lab cap lives only in the study process's memory: a new process (as after a crash) always loads 60,000, and no file holds the value."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    code = ("import sys; from app.cli import deep_study; from app.services import egress_proxy; "
+            "print(egress_proxy.DEEP_MAX_CONNECTIONS, deep_study.parse_options(['--cap', 'lab'])['cap'])")
+    out = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, '.'); " + code], capture_output=True, text=True,
+                         cwd=Path(__file__).resolve().parents[1], timeout=60)
+    assert out.stdout.split() == ["60000", "lab"], out.stderr
+    app = Path(__file__).resolve().parents[1] / "app"
+    holders = [str(f.relative_to(app)) for f in app.rglob("*") if f.is_file() and f.suffix in (".py", ".json", ".env", ".toml", ".ini")
+               and "LAB_MAX_CONNECTIONS" in f.read_text(encoding="utf-8", errors="ignore")]
+    assert holders == [str(Path("cli") / "deep_study.py")]      # the only place that knows the lab cap is the dev-only study tool
+    assert "DEEP_MAX_CONNECTIONS = 60_000" in (app / "services" / "egress_proxy.py").read_text(encoding="utf-8")
