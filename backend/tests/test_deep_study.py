@@ -159,7 +159,7 @@ def test_seeding_exists_only_in_the_study_tool_and_sends_through_the_same_proxy(
 def test_study_options_are_a_fixed_short_list_and_nothing_else_is_accepted(monkeypatch):
     monkeypatch.setattr(deep_study, "study", lambda *a: pytest.fail("it must not run"))
     assert deep_study.parse_options(["--vectors", "all", "--strength", "HIGH", "--threshold", "LOW", "--reach", "all", "--tag", "runB"]) == {
-        "vectors": "all", "strength": "HIGH", "threshold": "LOW", "reach": "all", "tag": "runB"}
+        "vectors": "all", "strength": "HIGH", "threshold": "LOW", "reach": "all", "cap": "product", "tag": "runB"}
     assert deep_study.parse_options([]) == deep_study.DEFAULT_OPTIONS
     for bad in (["--host", "example.com"], ["--vectors"], ["--strength", "EXTREME"], ["--tag", "../x"], ["--tag", "a b"], ["--reach", "everything"]):
         assert deep_study.parse_options(bad) is None
@@ -183,3 +183,31 @@ def test_the_lab_overrides_are_empty_in_the_product_and_put_back_after_a_study(m
 def test_a_seed_can_carry_cookies_and_headers():
     text = deep_study.raw_request({"method": "GET", "path": "/benchmark/x", "cookies": [["a", "1"], ["b", "2"]], "headers": [["Referer", "SafeText"]]}, "https")
     assert "Referer: SafeText\r\n" in text and "Cookie: a=1; b=2\r\n" in text and text.endswith("\r\n\r\n")
+
+
+def test_lab_cap_is_an_option_applied_for_the_study_only_and_put_back(monkeypatch):
+    assert deep_study.parse_options(["--cap", "lab"])["cap"] == "lab"
+    assert deep_study.parse_options(["--cap", "999999"]) is None
+    assert deep_study.DEFAULT_OPTIONS["cap"] == "product"
+    before = egress_proxy.DEEP_MAX_CONNECTIONS
+    assert before == 60_000
+
+    async def fake(name, report_dir, options):
+        assert egress_proxy.DEEP_MAX_CONNECTIONS == deep_study.LAB_MAX_CONNECTIONS == 400_000
+        raise RuntimeError("stop")
+    monkeypatch.setattr(deep_study, "_study", fake)
+    with pytest.raises(RuntimeError):
+        asyncio.run(deep_study.study("benchmark", options={"cap": "lab"}))
+    assert egress_proxy.DEEP_MAX_CONNECTIONS == 60_000
+
+
+def test_plugin_requests_reads_zaps_progress_and_gives_nothing_when_unreadable():
+    progress = {"scanProgress": ["http://x", {"HostProcess": [{"Plugin": [{"id": "40018", "reqCount": "12"}, {"id": "6", "reqCount": 3}]}]}]}
+    assert deep_study.plugin_requests(progress) == {"40018": 12, "6": 3}
+    assert deep_study.plugin_requests({}) == {} and deep_study.plugin_requests({"scanProgress": "x"}) == {}
+
+
+def test_by_way_in_counts_found_over_vulnerable():
+    truth = {"tests": {"a": {"class": "xss", "vulnerable": True}, "b": {"class": "xss", "vulnerable": True},
+                       "c": {"class": "xss", "vulnerable": False}}, "vectors": {"a": ["form"], "b": ["form"], "c": ["form"]}}
+    assert deep_study.by_way_in({"xss": {"missed_cases": ["b"]}}, truth) == {"form": "1/2"}

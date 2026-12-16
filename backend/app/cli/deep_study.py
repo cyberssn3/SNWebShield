@@ -138,14 +138,15 @@ def audit(name: str, action: str, detail: dict) -> None:
         db.commit()
 
 
-DEFAULT_OPTIONS = {"vectors": "forms", "strength": None, "threshold": None, "reach": "default", "tag": ""}
+DEFAULT_OPTIONS = {"vectors": "forms", "strength": None, "threshold": None, "reach": "default", "cap": "product", "tag": ""}
+LAB_MAX_CONNECTIONS = 400_000      # LAB ONLY (127.0.0.1): the product keeps egress_proxy.DEEP_MAX_CONNECTIONS (60,000)
 ALL_REACH = {"targets": 31, "headers_all": True}      # query, form body, cookies, headers, URL path (the five input kinds ZAP can attack)
 
 
 def parse_options(args: list[str]) -> dict | None:
     """Only these fixed options, each with a fixed set of values. Anything else: None (refused)."""
     options, i = dict(DEFAULT_OPTIONS), 0
-    allowed = {"--vectors": ("forms", "all"), "--strength": zap_deep.STRENGTHS, "--threshold": zap_deep.THRESHOLDS, "--reach": ("default", "all")}
+    allowed = {"--vectors": ("forms", "all"), "--strength": zap_deep.STRENGTHS, "--threshold": zap_deep.THRESHOLDS, "--reach": ("default", "all"), "--cap": ("product", "lab")}
     while i < len(args):
         key = args[i]
         if i + 1 >= len(args):
@@ -165,8 +166,11 @@ async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None =
     """Runs the study with some settings changed for THIS process only, and puts every one of them back afterwards."""
     options = {**DEFAULT_OPTIONS, **(options or {})}
     saved = (settings.zap_active_enabled, settings.zap_deep_requests_per_second, settings.zap_deep_minutes, zap_deep.THREADS_PER_HOST, zap_deep.DELAY_MS,
-             dict(zap_deep.POLICY_OVERRIDE), dict(zap_deep.INJECTABLE))
+             dict(zap_deep.POLICY_OVERRIDE), dict(zap_deep.INJECTABLE), egress_proxy.DEEP_MAX_CONNECTIONS, zap_deep.attack)
     try:
+        if options["cap"] == "lab":
+            egress_proxy.DEEP_MAX_CONNECTIONS = LAB_MAX_CONNECTIONS
+        zap_deep.attack = _attack_with_counts(saved[8])
         zap_deep.POLICY_OVERRIDE.clear()
         if options["strength"]:
             zap_deep.POLICY_OVERRIDE["attack_strength"] = options["strength"]
@@ -181,6 +185,71 @@ async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None =
         zap_deep.POLICY_OVERRIDE.update(saved[5])
         zap_deep.INJECTABLE.clear()
         zap_deep.INJECTABLE.update(saved[6])
+        egress_proxy.DEEP_MAX_CONNECTIONS, zap_deep.attack = saved[7], saved[8]
+        PLUGIN_REQUESTS.clear()
+
+
+PLUGIN_REQUESTS: dict = {}      # rule id -> requests ZAP says that rule sent (read from ZAP's own scan progress; study only)
+
+
+def plugin_requests(progress: dict) -> dict:
+    """{rule id: requests} out of ZAP's scanProgress answer; anything unreadable gives {}."""
+    out: dict = {}
+    try:
+        for host in (progress.get("scanProgress") or [None, {}])[1].get("HostProcess") or []:
+            for plugin in host.get("Plugin") or []:
+                out[str(plugin.get("id"))] = out.get(str(plugin.get("id")), 0) + int(plugin.get("reqCount") or 0)
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return {}
+    return out
+
+
+def _attack_with_counts(real):
+    """Study only: runs the real attack and, beside it, reads ZAP's per-rule request counts so the report can say requests per category."""
+    async def wrapper(api, targets, guard, deadline, policy):
+        async def watch():
+            try:
+                while True:
+                    await asyncio.sleep(5)
+                    ids = (await api.acall("ascan", "view", "scans")).get("scans") or []
+                    for entry in ids:
+                        got = plugin_requests(await api.acall("ascan", "view", "scanProgress", scanId=str(entry.get("id"))))
+                        for rule, count in got.items():
+                            PLUGIN_REQUESTS[rule] = max(PLUGIN_REQUESTS.get(rule, 0), count)
+            except asyncio.CancelledError:
+                raise
+            except Exception:       # counting is only a measurement: it never stops or changes the attack
+                return
+        task = asyncio.create_task(watch())
+        try:
+            return await real(api, targets, guard, deadline, policy)
+        finally:
+            task.cancel()
+    return wrapper
+
+
+def by_way_in(score_classes: dict, truth: dict | None) -> dict:
+    """found/vulnerable per way in (form, url, header, cookie), from the labelled truth and the missed lists."""
+    if not truth or "tests" not in truth:
+        return {}
+    missed = {c: set(v.get("missed_cases", [])) for c, v in score_classes.items()}
+    out: dict = {}
+    for name, test in truth["tests"].items():
+        if not test.get("vulnerable"):
+            continue
+        for way in (truth.get("vectors", {}).get(name) or ["unknown"]):
+            row = out.setdefault(way, [0, 0])
+            row[1] += 1
+            row[0] += 0 if name in missed.get(test["class"], set()) else 1
+    return {way: f"{f}/{n}" for way, (f, n) in sorted(out.items())}
+
+
+def requests_by_class() -> dict:
+    out: dict = {}
+    for rule, count in PLUGIN_REQUESTS.items():
+        key = zap_deep.rule_class(rule) or "other"
+        out[key] = out.get(key, 0) + count
+    return dict(sorted(out.items()))
 
 
 async def _study(name: str, report_dir: Path, options: dict) -> Path:
@@ -220,7 +289,8 @@ async def _study(name: str, report_dir: Path, options: dict) -> Path:
         slot.release()
     report = {"target": target["title"], "study_id": scan_id, "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
               "state": result.state, "detail": {k: v for k, v in result.detail.items() if k != "proxy_log"},
-              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, truth), "lab_seeding": bool((truth or {}).get("seed_requests")), "options": options, "alerts": engine.raw}
+              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, truth), "lab_seeding": bool((truth or {}).get("seed_requests")), "options": {**options, "max_connections": egress_proxy.DEEP_MAX_CONNECTIONS}, "by_way_in": by_way_in((score(engine.raw, truth) or {}).get("classes", {}), truth),
+              "requests_by_rule": dict(PLUGIN_REQUESTS), "requests_by_class": requests_by_class(), "alerts": engine.raw}
     report_dir.mkdir(parents=True, exist_ok=True)
     path = report_dir / f"{datetime.now(UTC).date().isoformat()}-deep-{name}{'-' + options['tag'] if options['tag'] else ''}.json"
     path.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -242,7 +312,7 @@ def main(argv=None) -> int:
     options = parse_options(args[1:]) if args else None
     if not args or args[0] not in TARGETS or options is None:
         print(f"deep_study takes one target name, one of: {', '.join(TARGETS)} (the targets are fixed), then only these options: "
-              "--vectors forms|all, --strength LOW|MEDIUM|HIGH|INSANE, --threshold LOW|MEDIUM|HIGH, --reach default|all, --tag <word>.")
+              "--vectors forms|all, --strength LOW|MEDIUM|HIGH|INSANE, --threshold LOW|MEDIUM|HIGH, --reach default|all, --cap product|lab, --tag <word>.")
         return 2
     try:
         path = asyncio.run(study(args[0], REPORT_DIR, options))
