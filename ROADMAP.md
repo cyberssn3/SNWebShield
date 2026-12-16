@@ -12,6 +12,7 @@ each wording below is a proposal that only takes effect after the owner agrees t
 | v1.2 | **Logged-in scanning** with a test account the customer provides for their own verified site. Enables session, authentication and IDOR (access-control) tests. | Yes: section 2.1. |
 | v1.3 | **Pentest workspace**: SNIT staff import result files exported from Burp Suite or ZAP and turn them into findings in a report. | Yes: section 2.2. |
 | later | **Internal network agent**: a program the customer installs inside their own network, which sends results out. | Yes: section 2.3. |
+| later | **Boolean XPath check** (compare the answer to a "true" and a "false" injected condition, like our SQL checks), because ZAP rule 90021 only looks for error texts and cannot see XPath injection on pages that hide them. An idea only: not planned, not scheduled; it would be our own check, so it needs its own tests and false-positive study first. | No. |
 
 ## 2. Proposed rule changes (not applied)
 
