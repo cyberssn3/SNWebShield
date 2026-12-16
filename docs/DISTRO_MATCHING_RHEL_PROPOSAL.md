@@ -1,6 +1,6 @@
 # Proposal (NOT built): distro-aware matching for Red Hat, AlmaLinux and CloudLinux
 
-Status: **roadmap idea for the owner's approval later. Nothing is downloaded, built or enabled.** Written 16 Dec 2026.
+Status: **parked by the owner (16 Dec 2026): after launch, only if customer feedback shows too much version-only noise. Nothing is downloaded, built or enabled.** Written 16 Dec 2026.
 Trigger: the 16 Dec scan of vsinfra.org (a CloudLinux shared host). It listed 38 OpenSSH CVEs and 7 PHP CVEs as "may apply" that vendors may
 already have fixed without changing the version number ("backporting"), exactly the problem `docs/DISTRO_MATCHING.md` solves for Ubuntu.
 
