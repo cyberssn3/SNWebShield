@@ -172,9 +172,7 @@ async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None =
             zap_deep.POLICY_OVERRIDE["attack_strength"] = options["strength"]
         if options["threshold"]:
             zap_deep.POLICY_OVERRIDE["alert_threshold"] = options["threshold"]
-        zap_deep.INJECTABLE.clear()
-        if options["reach"] == "all":
-            zap_deep.INJECTABLE.update(ALL_REACH)
+        zap_deep.INJECTABLE.clear()      # the wider reach is switched on only AFTER the self-test (its 3-minute attack check is sized for the default reach)
         return await _study(name, report_dir, options)
     finally:
         (settings.zap_active_enabled, settings.zap_deep_requests_per_second, settings.zap_deep_minutes,
@@ -197,6 +195,8 @@ async def _study(name: str, report_dir: Path, options: dict) -> Path:
         check = await zap_selftest.ensure()
         if not check["ok"]:
             raise zap_study.Refused(f"the ZAP self-test failed: {check['failed']}")
+        if options["reach"] == "all":
+            zap_deep.INJECTABLE.update(ALL_REACH)
         scan_id = f"deepstudy-{uuid4().hex[:12]}"
         audit(name, "deep_study_started", {"study_id": scan_id, "port": target["port"], "attack_rules": zap_deep.rule_ids()})
         truth = load_truth(name)

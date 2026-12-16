@@ -171,7 +171,7 @@ def test_the_lab_overrides_are_empty_in_the_product_and_put_back_after_a_study(m
     assert zap_deep.POLICY_OVERRIDE == {} and zap_deep.INJECTABLE == {}
 
     async def fake(name, report_dir, options):
-        assert zap_deep.POLICY_OVERRIDE == {"attack_strength": "HIGH"} and zap_deep.INJECTABLE == deep_study.ALL_REACH
+        assert zap_deep.POLICY_OVERRIDE == {"attack_strength": "HIGH"} and zap_deep.INJECTABLE == {}   # the wider reach is added only after the self-test
         raise RuntimeError("stop")
     monkeypatch.setattr(deep_study, "_study", fake)
     import asyncio
