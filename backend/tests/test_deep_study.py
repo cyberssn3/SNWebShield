@@ -159,7 +159,7 @@ def test_seeding_exists_only_in_the_study_tool_and_sends_through_the_same_proxy(
 def test_study_options_are_a_fixed_short_list_and_nothing_else_is_accepted(monkeypatch):
     monkeypatch.setattr(deep_study, "study", lambda *a: pytest.fail("it must not run"))
     assert deep_study.parse_options(["--vectors", "all", "--strength", "HIGH", "--threshold", "LOW", "--reach", "all", "--tag", "runB"]) == {
-        "vectors": "all", "strength": "HIGH", "threshold": "LOW", "reach": "all", "cap": "product", "tag": "runB"}
+        "vectors": "all", "strength": "HIGH", "threshold": "LOW", "reach": "all", "cap": "product", "heap": None, "tag": "runB"}
     assert deep_study.parse_options([]) == deep_study.DEFAULT_OPTIONS
     for bad in (["--host", "example.com"], ["--vectors"], ["--strength", "EXTREME"], ["--tag", "../x"], ["--tag", "a b"], ["--reach", "everything"]):
         assert deep_study.parse_options(bad) is None
@@ -228,3 +228,36 @@ def test_the_product_cap_is_60000_in_a_fresh_process_whatever_the_study_option_s
                and "LAB_MAX_CONNECTIONS" in f.read_text(encoding="utf-8", errors="ignore")]
     assert holders == [str(Path("cli") / "deep_study.py")]      # the only place that knows the lab cap is the dev-only study tool
     assert "DEEP_MAX_CONNECTIONS = 60_000" in (app / "services" / "egress_proxy.py").read_text(encoding="utf-8")
+
+
+def test_heap_option_is_a_fixed_pair_and_only_changes_this_process(monkeypatch):
+    assert deep_study.parse_options(["--heap", "3072"])["heap"] == "3072"
+    assert deep_study.parse_options(["--heap", "99999"]) is None
+    assert settings.zap_heap_mb == 1024      # the product keeps 1 GB
+
+    async def fake(name, report_dir, options):
+        assert settings.zap_heap_mb == 2048 and deep_study.MACHINE["heap_mb"] == 2048 and deep_study.MACHINE["ram_total_mb"] > 0
+        raise RuntimeError("stop")
+    monkeypatch.setattr(deep_study, "_study", fake)
+    with pytest.raises(RuntimeError):
+        asyncio.run(deep_study.study("benchmark", options={"heap": "2048"}))
+    assert settings.zap_heap_mb == 1024
+
+
+def test_a_run_is_stopped_cleanly_when_free_memory_drops_below_1_gb(monkeypatch):
+    calls = []
+
+    class Api:
+        async def acall(self, *args, **kw):
+            calls.append(args)
+            return {}
+
+    async def long_attack(*a, **k):
+        await asyncio.sleep(60)
+    deep_study.MACHINE.clear()
+    monkeypatch.setattr(deep_study, "ram_mb", lambda: (16000, 500))
+    real_wait = asyncio.wait
+    monkeypatch.setattr(asyncio, "wait", lambda fs, timeout=None: real_wait(fs, timeout=0.05))
+    out = asyncio.run(deep_study._attack_with_counts(long_attack)(Api(), ["x"], None, 0, "p"))
+    assert out["cut"] == ["low_memory"] and "low_memory" in deep_study.MACHINE["stopped_for"]
+    assert ("ascan", "action", "stopAllScans") in calls

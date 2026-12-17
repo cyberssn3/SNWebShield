@@ -138,7 +138,7 @@ def audit(name: str, action: str, detail: dict) -> None:
         db.commit()
 
 
-DEFAULT_OPTIONS = {"vectors": "forms", "strength": None, "threshold": None, "reach": "default", "cap": "product", "tag": ""}
+DEFAULT_OPTIONS = {"vectors": "forms", "strength": None, "threshold": None, "reach": "default", "cap": "product", "heap": None, "tag": ""}
 LAB_MAX_CONNECTIONS = 400_000      # LAB ONLY (127.0.0.1): the product keeps egress_proxy.DEEP_MAX_CONNECTIONS (60,000)
 ALL_REACH = {"targets": 31, "headers_all": True}      # query, form body, cookies, headers, URL path (the five input kinds ZAP can attack)
 
@@ -146,7 +146,7 @@ ALL_REACH = {"targets": 31, "headers_all": True}      # query, form body, cookie
 def parse_options(args: list[str]) -> dict | None:
     """Only these fixed options, each with a fixed set of values. Anything else: None (refused)."""
     options, i = dict(DEFAULT_OPTIONS), 0
-    allowed = {"--vectors": ("forms", "all"), "--strength": zap_deep.STRENGTHS, "--threshold": zap_deep.THRESHOLDS, "--reach": ("default", "all"), "--cap": ("product", "lab")}
+    allowed = {"--vectors": ("forms", "all"), "--strength": zap_deep.STRENGTHS, "--threshold": zap_deep.THRESHOLDS, "--reach": ("default", "all"), "--cap": ("product", "lab"), "--heap": ("2048", "3072")}
     while i < len(args):
         key = args[i]
         if i + 1 >= len(args):
@@ -166,8 +166,12 @@ async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None =
     """Runs the study with some settings changed for THIS process only, and puts every one of them back afterwards."""
     options = {**DEFAULT_OPTIONS, **(options or {})}
     saved = (settings.zap_active_enabled, settings.zap_deep_requests_per_second, settings.zap_deep_minutes, zap_deep.THREADS_PER_HOST, zap_deep.DELAY_MS,
-             dict(zap_deep.POLICY_OVERRIDE), dict(zap_deep.INJECTABLE), egress_proxy.DEEP_MAX_CONNECTIONS, zap_deep.attack)
+             dict(zap_deep.POLICY_OVERRIDE), dict(zap_deep.INJECTABLE), egress_proxy.DEEP_MAX_CONNECTIONS, zap_deep.attack, settings.zap_heap_mb)
     try:
+        MACHINE.clear()
+        MACHINE.update(ram_total_mb=ram_mb()[0], ram_free_mb_at_start=ram_mb()[1], ram_free_mb_lowest=ram_mb()[1], heap_mb=int(options["heap"]) if options["heap"] else settings.zap_heap_mb, stopped_for=None)
+        if options["heap"]:
+            settings.zap_heap_mb = int(options["heap"])      # this process only; the product keeps its own setting
         if options["cap"] == "lab":
             egress_proxy.DEEP_MAX_CONNECTIONS = LAB_MAX_CONNECTIONS
         zap_deep.attack = _attack_with_counts(saved[8])
@@ -185,8 +189,26 @@ async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None =
         zap_deep.POLICY_OVERRIDE.update(saved[5])
         zap_deep.INJECTABLE.clear()
         zap_deep.INJECTABLE.update(saved[6])
-        egress_proxy.DEEP_MAX_CONNECTIONS, zap_deep.attack = saved[7], saved[8]
+        egress_proxy.DEEP_MAX_CONNECTIONS, zap_deep.attack, settings.zap_heap_mb = saved[7], saved[8], saved[9]
         PLUGIN_REQUESTS.clear()
+
+
+MACHINE: dict = {}              # heap and RAM facts for the report (study only)
+MIN_FREE_RAM_MB = 1024         # below this the run is stopped cleanly so the computer does not freeze
+
+
+def ram_mb() -> tuple[int, int]:
+    """(total, free) physical memory in MB, from Windows itself (no extra package)."""
+    import ctypes
+
+    class Status(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong), ("free", ctypes.c_ulonglong),
+                    ("page_total", ctypes.c_ulonglong), ("page_free", ctypes.c_ulonglong), ("virt_total", ctypes.c_ulonglong),
+                    ("virt_free", ctypes.c_ulonglong), ("ext", ctypes.c_ulonglong)]
+    status = Status()
+    status.length = ctypes.sizeof(Status)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+    return int(status.total // 2**20), int(status.free // 2**20)
 
 
 PLUGIN_REQUESTS: dict = {}      # rule id -> requests ZAP says that rule sent (read from ZAP's own scan progress; study only)
@@ -221,10 +243,25 @@ def _attack_with_counts(real):
             except Exception:       # counting is only a measurement: it never stops or changes the attack
                 return
         task = asyncio.create_task(watch())
+        attack = asyncio.ensure_future(real(api, targets, guard, deadline, policy))
         try:
-            return await real(api, targets, guard, deadline, policy)
+            while not attack.done():
+                await asyncio.wait({attack}, timeout=5)
+                free = ram_mb()[1]
+                MACHINE["ram_free_mb_lowest"] = min(MACHINE.get("ram_free_mb_lowest", free), free)
+                if not attack.done() and free < MIN_FREE_RAM_MB:      # stop cleanly: ZAP is told to stop, the reason is recorded, the result is "could not check"
+                    MACHINE["stopped_for"] = f"low_memory (free {free} MB, limit {MIN_FREE_RAM_MB} MB)"
+                    attack.cancel()
+                    try:
+                        await api.acall("ascan", "action", "stopAllScans")
+                    except Exception:
+                        pass
+                    return {"targets_attacked": 1, "cut": ["low_memory"]}
+            return attack.result()
         finally:
             task.cancel()
+            if not attack.done():
+                attack.cancel()
     return wrapper
 
 
@@ -289,7 +326,7 @@ async def _study(name: str, report_dir: Path, options: dict) -> Path:
         slot.release()
     report = {"target": target["title"], "study_id": scan_id, "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
               "state": result.state, "detail": {k: v for k, v in result.detail.items() if k != "proxy_log"},
-              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, truth), "lab_seeding": bool((truth or {}).get("seed_requests")), "options": {**options, "max_connections": egress_proxy.DEEP_MAX_CONNECTIONS}, "by_way_in": by_way_in((score(engine.raw, truth) or {}).get("classes", {}), truth),
+              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, truth), "lab_seeding": bool((truth or {}).get("seed_requests")), "options": {**options, "max_connections": egress_proxy.DEEP_MAX_CONNECTIONS}, "machine": dict(MACHINE), "by_way_in": by_way_in((score(engine.raw, truth) or {}).get("classes", {}), truth),
               "requests_by_rule": dict(PLUGIN_REQUESTS), "requests_by_class": requests_by_class(), "alerts": engine.raw}
     report_dir.mkdir(parents=True, exist_ok=True)
     path = report_dir / f"{datetime.now(UTC).date().isoformat()}-deep-{name}{'-' + options['tag'] if options['tag'] else ''}.json"
@@ -312,7 +349,7 @@ def main(argv=None) -> int:
     options = parse_options(args[1:]) if args else None
     if not args or args[0] not in TARGETS or options is None:
         print(f"deep_study takes one target name, one of: {', '.join(TARGETS)} (the targets are fixed), then only these options: "
-              "--vectors forms|all, --strength LOW|MEDIUM|HIGH|INSANE, --threshold LOW|MEDIUM|HIGH, --reach default|all, --cap product|lab, --tag <word>.")
+              "--vectors forms|all, --strength LOW|MEDIUM|HIGH|INSANE, --threshold LOW|MEDIUM|HIGH, --reach default|all, --cap product|lab, --heap 2048|3072, --tag <word>.")
         return 2
     try:
         path = asyncio.run(study(args[0], REPORT_DIR, options))
