@@ -57,6 +57,7 @@ different technique (comparing "exists / doesn't exist" lines), which no allowed
 | B2 (17 Dec, 1st) | same as B, lab cap 400,000 | could not check: `api_unreachable` after 46,708 requests | partial | 0 | **invalid: laptop slept** (hibernation at 09:35 UTC during the run; ZAP lost its connection) |
 | B2 (17 Dec, 2nd) | same, lab cap 400,000, 2 GB heap | stopped by me, no report | none | none | **invalid: laptop slept** (standby 15:35-17:00 UTC; one rule showed 5,317 s against a 300 s limit) |
 | C (16 Dec) | strength MEDIUM | never ran (self-test) / later stopped | none | none | not a result |
+| B3, C3, D3, E3 (17 Dec, 17:05-17:22 UTC) | product cap 60,000, 2 GB heap, B3 low/medium, C3 strength MEDIUM, D3 strength HIGH, E3 threshold LOW | each **stopped cleanly by the free-memory guard** after 4-5 minutes (free RAM 951, 887, 886, 875 MB against the 1,024 MB limit; free RAM at the start of the runs was 3,025, 1,344, 1,286 and 1,551 MB of 16,068 MB) | partial (2,274 / 1,047 / 284 / 1,248 proxied requests) | 0 | **invalid: not enough free RAM on the laptop** (reports kept as `...-stopped-low-memory.json`; the guard did its job and the laptop did not freeze) |
 
 Lessons: (1) widening the reach does reach cookies and headers (B: cookie 4/14, header 6/26, form 20/50, URL 0/25 against 0 for cookie and header in A2),
 but at the old cap the attack ran out of connections first; (2) a run the computer sleeps through is not comparable (rules are cut by their time limit after
