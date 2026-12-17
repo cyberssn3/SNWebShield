@@ -16,6 +16,7 @@
   per class, the true positives, misses and false positives. Alert text is redacted like product evidence.
 """
 import asyncio
+import time
 import json
 import re
 import sys
@@ -194,6 +195,7 @@ async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None =
 
 
 MACHINE: dict = {}              # heap and RAM facts for the report (study only)
+CLOCK_JUMP_SECONDS = 60       # the watch loop runs every 5 s: a longer gap means the computer slept or froze, so timings and rule time limits of that run are unreliable
 MIN_FREE_RAM_MB = 1024         # below this the run is stopped cleanly so the computer does not freeze
 
 
@@ -245,8 +247,13 @@ def _attack_with_counts(real):
         task = asyncio.create_task(watch())
         attack = asyncio.ensure_future(real(api, targets, guard, deadline, policy))
         try:
+            last = time.time()
             while not attack.done():
                 await asyncio.wait({attack}, timeout=5)
+                now = time.time()
+                if now - last > CLOCK_JUMP_SECONDS:
+                    MACHINE.setdefault("clock_jumps_s", []).append(int(now - last))
+                last = now
                 free = ram_mb()[1]
                 MACHINE["ram_free_mb_lowest"] = min(MACHINE.get("ram_free_mb_lowest", free), free)
                 if not attack.done() and free < MIN_FREE_RAM_MB:      # stop cleanly: ZAP is told to stop, the reason is recorded, the result is "could not check"
@@ -263,6 +270,18 @@ def _attack_with_counts(real):
             if not attack.done():
                 attack.cancel()
     return wrapper
+
+
+def completeness(state: str, detail: dict, cap: int) -> str:
+    """One plain word for the report: did the run finish what it set out to do, so settings can be compared at the same budget?"""
+    proxy = detail.get("proxy") or {}
+    if MACHINE.get("clock_jumps_s"):
+        return "invalid: the computer slept or froze during the run"
+    if MACHINE.get("stopped_for"):
+        return f"incomplete ({MACHINE['stopped_for']})"
+    if (proxy.get("allowed") or 0) >= cap:
+        return "incomplete (cap reached)"
+    return "complete" if state == "ok" else f"incomplete ({detail.get('reason')})"
 
 
 def by_way_in(score_classes: dict, truth: dict | None) -> dict:
@@ -326,7 +345,7 @@ async def _study(name: str, report_dir: Path, options: dict) -> Path:
         slot.release()
     report = {"target": target["title"], "study_id": scan_id, "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
               "state": result.state, "detail": {k: v for k, v in result.detail.items() if k != "proxy_log"},
-              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, truth), "lab_seeding": bool((truth or {}).get("seed_requests")), "options": {**options, "max_connections": egress_proxy.DEEP_MAX_CONNECTIONS}, "machine": dict(MACHINE), "by_way_in": by_way_in((score(engine.raw, truth) or {}).get("classes", {}), truth),
+              "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, truth), "lab_seeding": bool((truth or {}).get("seed_requests")), "options": {**options, "max_connections": egress_proxy.DEEP_MAX_CONNECTIONS}, "machine": dict(MACHINE), "completeness": completeness(result.state, result.detail, egress_proxy.DEEP_MAX_CONNECTIONS), "by_way_in": by_way_in((score(engine.raw, truth) or {}).get("classes", {}), truth),
               "requests_by_rule": dict(PLUGIN_REQUESTS), "requests_by_class": requests_by_class(), "alerts": engine.raw}
     report_dir.mkdir(parents=True, exist_ok=True)
     path = report_dir / f"{datetime.now(UTC).date().isoformat()}-deep-{name}{'-' + options['tag'] if options['tag'] else ''}.json"

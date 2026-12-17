@@ -47,5 +47,21 @@ ZAP's path traversal rule reports only when the answer shows a file's content (f
 So in this sample the ceiling for response reading is about 20% (4 of 20); the first run's 10% is 2 of those 4. Finding the other 16 needs a
 different technique (comparing "exists / doesn't exist" lines), which no allowed rule does.
 
-(Sections for each run follow once the runs finish: A2 = all ways in seeded, ZAP's default reach; B = plus reach all; C = strength MEDIUM;
-D = strength HIGH; E = threshold LOW.)
+## Runs so far (Benchmark lab on 127.0.0.1, 235 cases: 115 vulnerable, 120 safe)
+
+| Run | Setting | State | Found / 115 | False positives | Valid for comparison? |
+|---|---|---|---|---|---|
+| first run (15 Dec) | forms only, ZAP default reach | ok | 27 (23%) | 0 | yes (older, fewer ways in) |
+| **A2** (16 Dec) | all ways in seeded, ZAP default reach, cap 60,000 | ok, 2,501 s, 101,877 requests | **33 (29%)** | 0 | yes |
+| B (16 Dec) | reach all, strength LOW, threshold MEDIUM, cap 60,000 | "ok" but **the cap was reached** (60,000 allowed, 61,853 refused) | 30 (26%) | 0 | **no: cut short by the connection cap** |
+| B2 (17 Dec, 1st) | same as B, lab cap 400,000 | could not check: `api_unreachable` after 46,708 requests | partial | 0 | **invalid: laptop slept** (hibernation at 09:35 UTC during the run; ZAP lost its connection) |
+| B2 (17 Dec, 2nd) | same, lab cap 400,000, 2 GB heap | stopped by me, no report | none | none | **invalid: laptop slept** (standby 15:35-17:00 UTC; one rule showed 5,317 s against a 300 s limit) |
+| C (16 Dec) | strength MEDIUM | never ran (self-test) / later stopped | none | none | not a result |
+
+Lessons: (1) widening the reach does reach cookies and headers (B: cookie 4/14, header 6/26, form 20/50, URL 0/25 against 0 for cookie and header in A2),
+but at the old cap the attack ran out of connections first; (2) a run the computer sleeps through is not comparable (rules are cut by their time limit after
+waking), so every report now records `machine.clock_jumps_s` and a `completeness` word ("complete", "incomplete (cap reached)", "invalid: the computer
+slept or froze during the run"); (3) the study runs from here use the **product cap of 60,000** (B3, C3, D3, E3) so every setting is compared at the budget
+a customer scan really gets; runs with an unlimited cap are optional later, on the launch server.
+
+(Results of B3 = strength LOW / threshold MEDIUM, C3 = strength MEDIUM, D3 = strength HIGH, E3 = threshold LOW follow when they finish.)

@@ -261,3 +261,34 @@ def test_a_run_is_stopped_cleanly_when_free_memory_drops_below_1_gb(monkeypatch)
     out = asyncio.run(deep_study._attack_with_counts(long_attack)(Api(), ["x"], None, 0, "p"))
     assert out["cut"] == ["low_memory"] and "low_memory" in deep_study.MACHINE["stopped_for"]
     assert ("ascan", "action", "stopAllScans") in calls
+
+
+def test_completeness_says_cap_reached_slept_or_complete(monkeypatch):
+    deep_study.MACHINE.clear()
+    cap = 60_000
+    assert deep_study.completeness("ok", {"proxy": {"allowed": 2000}}, cap) == "complete"
+    assert deep_study.completeness("ok", {"proxy": {"allowed": 60_000, "refused": 5}}, cap) == "incomplete (cap reached)"
+    assert deep_study.completeness("could_not_check", {"proxy": {"allowed": 10}, "reason": "api_unreachable"}, cap) == "incomplete (api_unreachable)"
+    deep_study.MACHINE["clock_jumps_s"] = [5400]
+    assert deep_study.completeness("ok", {"proxy": {"allowed": 10}}, cap).startswith("invalid")
+    deep_study.MACHINE.clear()
+
+
+def test_a_sleep_gap_is_recorded_as_a_clock_jump(monkeypatch):
+    deep_study.MACHINE.clear()
+    times = iter([0, 5400, 5405, 5410, 5415, 5420, 5425])
+    monkeypatch.setattr(deep_study.time, "time", lambda: next(times))
+    monkeypatch.setattr(deep_study, "ram_mb", lambda: (16000, 8000))
+
+    class Api:
+        async def acall(self, *a, **k):
+            return {}
+
+    async def attack(*a, **k):
+        await asyncio.sleep(0.3)
+        return {"targets_attacked": 1, "cut": []}
+    real_wait = asyncio.wait
+    monkeypatch.setattr(asyncio, "wait", lambda fs, timeout=None: real_wait(fs, timeout=0.1))
+    asyncio.run(deep_study._attack_with_counts(attack)(Api(), ["x"], None, 0, "p"))
+    assert deep_study.MACHINE["clock_jumps_s"][0] == 5400
+    deep_study.MACHINE.clear()
