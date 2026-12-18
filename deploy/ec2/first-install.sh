@@ -33,6 +33,9 @@ MSG
 fi
 left="$(grep -cE '^[A-Z_]+=CHANGE_ME' "$APP_DIR/backend/.env" || true)"      # only a count is shown, never a value
 [ "${left:-0}" -eq 0 ] || { echo "$APP_DIR/backend/.env still has $left CHANGE_ME line(s). Fill them in, then run this again." >&2; exit 1; }
+for key in JWT_SECRET_KEY MFA_ENCRYPTION_KEY WEBHOOK_ENCRYPTION_KEY; do      # the three secrets must be there (only "set" or "empty" is checked, never the value)
+  grep -qE "^${key}=.+" "$APP_DIR/backend/.env" || { echo "$key is empty in $APP_DIR/backend/.env. Create it first (deploy/DEPLOY.md step 7), then run this again." >&2; exit 1; }
+done
 
 say "Python environment"
 PYBIN="$(cat /etc/cyberssn/python 2>/dev/null || true)"
