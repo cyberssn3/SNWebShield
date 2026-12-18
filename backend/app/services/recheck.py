@@ -16,7 +16,7 @@ from app.core.config import settings
 from app.models.scan import FindingRecheck, FindingState, Scan, ScanFinding, ScanPort
 from app.services import (cdn as cdn_module, detect_exposed, detect_ports, detect_tech, detect_versions, engine_config, engine_eol, engine_nuclei,
                           engine_vulns, engines, finding_states)
-from app.services import detect_runner, fix_proof
+from app.services import detect_runner, detect_secrets, fix_proof
 from app.services.detect_runner import ScanState
 
 
@@ -69,6 +69,34 @@ def load_target(ctx) -> dict:
 
 def _outcome(state, outcome: str, detail: str = "") -> None:
     state.recheck = {"outcome": outcome, "detail": detail}
+
+
+async def _recheck_script_secret(ctx, state, where, signature, path, guard) -> None:
+    """A secret found in a public script: read that script (or the page's inline scripts) again. Only a script we really read, in full, can say it is gone."""
+    from app.services import pacer as pacing
+    if path == "/":
+        html = "\n".join(p.web.body for p in state.probes if getattr(p, "web", None) and p.web.status and 200 <= p.web.status < 300 and p.web.body)
+        if not html:
+            _outcome(state, "could_not_check", "The page could not be read.")
+            return
+        present = signature in detect_secrets.scan_text(html)
+        _outcome(state, "present" if present else "absent", "It is still in the page." if present else "It is no longer in the page.")
+        return
+    fetch = state.pacer.wrap(detect_exposed.make_fetcher(*where, timeout=settings.scan_http_request_timeout_seconds, read_limit=detect_secrets.SCRIPT_LIMIT))
+    response = await fetch(path)
+    kind = None if response is None else pacing.classify(response.status, response.headers, response.body)
+    if response is None or kind != pacing.OK or state.pacer.tripped:
+        _outcome(state, "could_not_check", "The script could not be fetched.")
+    elif response.status in (404, 410):
+        _outcome(state, "absent", f"{path} is no longer found.")
+    elif response.status != 200:
+        _outcome(state, "could_not_check", "The script could not be fetched.")
+    elif signature in detect_secrets.scan_text(response.body.decode("utf-8", "replace")):
+        _outcome(state, "present", "It is still in the script.")
+    elif len(response.body) >= detect_secrets.SCRIPT_LIMIT:
+        _outcome(state, "could_not_check", "The script is larger than we read, so we cannot tell.")
+    else:
+        _outcome(state, "absent", "It is no longer in the script.")
 
 
 async def _reprobe(ctx, state, ports, guard) -> None:
@@ -176,6 +204,9 @@ async def run(ctx, state, guard) -> None:
         where = detect_runner.web_target(ctx, state) or (ctx.ip, endpoint[0], endpoint[1], ctx.domain)
         if state.gate is not None:
             _outcome(state, "could_not_check", "We could not see the website, so this could not be checked.")
+            return
+        if signature.startswith(detect_secrets.SIGNATURE_PREFIX):
+            await _recheck_script_secret(ctx, state, where, signature, path, guard)
             return
         fetch = state.pacer.wrap(detect_exposed.make_fetcher(*where, timeout=settings.scan_http_request_timeout_seconds))
         result = await detect_exposed.check_exposed(fetch, guard=guard, only_paths={path})

@@ -96,6 +96,45 @@ def _dir_listing(r, baseline):
         b"<title>Index of /" in r.body or (b"Parent Directory" in r.body and b"<a href=" in r.body))
 
 
+def _git_config(r, baseline):
+    return r.status == 200 and not _is_html(r) and b"[core]" in r.body and b"repositoryformatversion" in r.body
+
+
+def _sqlite_file(r, baseline):
+    return r.status == 200 and r.body[:15] == b"SQLite format 3" and not _is_html(r)
+
+
+def _htpasswd(r, baseline):
+    return r.status == 200 and not _is_html(r) and bool(HTPASSWD_LINE.search(r.body[:READ_LIMIT]))
+
+
+def _php_config_secret(r, baseline):
+    return r.status == 200 and b"<?php" in r.body[:4096] and bool(PHP_SECRET.search(r.body[:READ_LIMIT]))
+
+
+def _sql_dump(r, baseline):
+    return r.status == 200 and not _is_html(r) and any(m in r.body[:READ_LIMIT] for m in (b"CREATE TABLE", b"INSERT INTO", b"-- MySQL dump", b"PostgreSQL database dump"))
+
+
+def _gzip_archive(r, baseline):
+    return r.status == 200 and r.body[:2] == b"\x1f\x8b" and not _is_html(r)
+
+
+def _aws_credentials(r, baseline):
+    return r.status == 200 and not _is_html(r) and b"aws_access_key_id" in r.body.lower()
+
+
+def _npmrc(r, baseline):
+    return r.status == 200 and not _is_html(r) and b"_authtoken=" in r.body.lower()
+
+
+def _private_key(r, baseline):
+    return r.status == 200 and not _is_html(r) and b"PRIVATE KEY-----" in r.body[:4096]
+
+
+HTPASSWD_LINE = re.compile(rb"^[A-Za-z0-9_.@-]{1,64}:(?:\$apr1\$|\$2[aby]\$|\{SHA\}|\$[56]\$)", re.M)
+PHP_SECRET = re.compile(rb"""(?i)(?:password|passwd|secret|api_?key)['"]?\s*(?:=>|=)\s*['"][^'"\s]{3,}['"]""")
+
 # (path, kind, signature name, matcher)
 CHECKS = (
     ("/.git/HEAD", "exposed_file", "git-head", _git_head),
@@ -105,6 +144,33 @@ CHECKS = (
     ("/phpinfo.php", "exposed_file", "phpinfo-page", _phpinfo),
     ("/server-status", "exposed_file", "apache-server-status", _server_status),
     ("/.DS_Store", "exposed_file", "ds-store", _ds_store),
+    ("/.git/config", "exposed_file", "git-config", _git_config),
+    ("/.svn/wc.db", "exposed_file", "svn-metadata", _sqlite_file),
+    ("/.htpasswd", "exposed_file", "htpasswd", _htpasswd),
+    ("/.env.local", "exposed_file", "env-file", _env_file),
+    ("/.env.production", "exposed_file", "env-file", _env_file),
+    ("/.env.backup", "exposed_file", "env-file", _env_file),
+    ("/.env.bak", "exposed_file", "env-file", _env_file),
+    ("/.env.old", "exposed_file", "env-file", _env_file),
+    ("/wp-config.php~", "exposed_file", "wp-config-backup", _wp_config),
+    ("/wp-config.php.old", "exposed_file", "wp-config-backup", _wp_config),
+    ("/wp-config.php.save", "exposed_file", "wp-config-backup", _wp_config),
+    ("/wp-config.php.orig", "exposed_file", "wp-config-backup", _wp_config),
+    ("/config.php.bak", "exposed_file", "php-config-backup", _php_config_secret),
+    ("/config.php~", "exposed_file", "php-config-backup", _php_config_secret),
+    ("/configuration.php.bak", "exposed_file", "php-config-backup", _php_config_secret),
+    ("/database.sql", "exposed_file", "sql-dump", _sql_dump),
+    ("/dump.sql", "exposed_file", "sql-dump", _sql_dump),
+    ("/db.sql", "exposed_file", "sql-dump", _sql_dump),
+    ("/backup.sql", "exposed_file", "sql-dump", _sql_dump),
+    ("/site.zip", "exposed_file", "zip-archive", _zip_archive),
+    ("/www.zip", "exposed_file", "zip-archive", _zip_archive),
+    ("/public_html.zip", "exposed_file", "zip-archive", _zip_archive),
+    ("/backup.tar.gz", "exposed_file", "gzip-archive", _gzip_archive),
+    ("/backup.tgz", "exposed_file", "gzip-archive", _gzip_archive),
+    ("/.aws/credentials", "exposed_file", "aws-credentials", _aws_credentials),
+    ("/.npmrc", "exposed_file", "npmrc", _npmrc),
+    ("/id_rsa", "exposed_file", "private-key-file", _private_key),
     ("/wp-login.php", "admin_login", "login-form", _login_form),
     ("/wp-admin/", "admin_login", "login-form", _login_form),
     ("/administrator/", "admin_login", "login-form", _login_form),
@@ -122,7 +188,7 @@ CHECKS = (
 )
 
 
-def make_fetcher(ip: str, port: int, tls: bool, domain: str, *, timeout: float):
+def make_fetcher(ip: str, port: int, tls: bool, domain: str, *, timeout: float, read_limit: int = READ_LIMIT):
     """A coroutine `fetch(path) -> Response | None` that talks only to the pinned IP."""
     async def fetch(path: str):
         if any(c in path for c in "\r\n "):
@@ -135,7 +201,7 @@ def make_fetcher(ip: str, port: int, tls: bool, domain: str, *, timeout: float):
             writer.write((f"GET {path} HTTP/1.0\r\nHost: {domain}\r\nUser-Agent: {USER_AGENT}\r\nAccept: */*\r\n"
                           f"Connection: close\r\n\r\n").encode("ascii"))
             await asyncio.wait_for(writer.drain(), timeout)
-            data = await netio.read_until_end(reader, READ_LIMIT + 8192, timeout)
+            data = await netio.read_until_end(reader, read_limit + 8192, timeout)
         except (asyncio.TimeoutError, OSError):
             return None
         finally:
@@ -144,7 +210,7 @@ def make_fetcher(ip: str, port: int, tls: bool, domain: str, *, timeout: float):
         if parsed is None:
             return None
         status, headers, body = parsed
-        return Response(status, headers, body[:READ_LIMIT])
+        return Response(status, headers, body[:read_limit])
     return fetch
 
 

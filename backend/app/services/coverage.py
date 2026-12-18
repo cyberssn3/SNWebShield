@@ -54,7 +54,7 @@ REASONS = {
 }
 # step -> what the owner reads
 LABELS = {"ports": "Open ports", "versions": "Software and versions", "page": "Your website's page", "technologies": "Technologies the site uses",
-          "exposed": "Exposed files and admin pages", "configuration": "HTTPS, certificates, security headers and cookies", "dns": "Email and DNS records",
+          "exposed": "Exposed files, admin pages and secrets in public scripts", "configuration": "HTTPS, certificates, security headers and cookies", "dns": "Email and DNS records",
           "subdomains": "Subdomain list", "vulnerabilities": "Known vulnerabilities", "lifecycle": "End-of-life software", "wordpress": "WordPress, plugins and themes",
           "nuclei": "Extra template checks", "zap": "Page-by-page web checks"}
 ORDER = tuple(LABELS)

@@ -292,6 +292,8 @@ After the switch the live data is the run folder's database; the editing folder 
 ## Score and shared hosting
 
 Static hosts: GitHub Pages, Netlify and Vercel are recognised from their own response headers, and Cloudflare Pages from a `*.pages.dev` name. The provider runs the server, so server findings are listed for the provider and not scored. Where the host lets you set headers (Netlify, Vercel, Cloudflare Pages) missing headers stay in your score; on GitHub Pages, which cannot set headers, they are listed with that reason. The grade also states which areas it covers and which could not be checked.
+
+Exposed secrets: besides the fixed list of exposed files (now including `.git/config`, `.env` variants, config and SQL backups, `.htpasswd`, `.aws/credentials`, `id_rsa`), each scan reads the page and up to 12 scripts of the same website and looks for API keys, tokens, private keys and database passwords by pattern. Nothing leaves the scan; the secret itself is never stored or shown, only its kind, the file, a count and a short fingerprint. A script we could not read is listed as not checked.
 The score counts each thing to fix once and covers only what you control. Parts run by your hosting provider or platform are listed under *Ask your hosting provider* and are not scored. See `docs/COMPATIBILITY.md`. Updating needs migration 0029 (back up first).
 
 ## Logs

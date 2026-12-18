@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.services import ip_policy, pacer as pacing
+from app.services import detect_exposed, ip_policy, pacer as pacing
 from netfixtures import BackgroundServer
 from test_robustness_report import fake_databases, scan_site
 
@@ -90,7 +90,7 @@ def test_recording(path, client, monkeypatch):
         assert steps["page"]["host"] == expect["page_host"]
         assert any(f"Host: {expect['page_host']}".encode() in r and b"/.git/HEAD" in r for r in requests)      # the later checks look at the page visitors see
     if "refused" in expect:
-        assert steps["exposed"]["refused"] == expect["refused"] and steps["exposed"]["checked"] + expect["refused"] <= 30
+        assert steps["exposed"]["refused"] == expect["refused"] and steps["exposed"]["checked"] + expect["refused"] <= len(detect_exposed.CHECKS)
     if expect.get("waited"):
         assert waits and max(waits) <= pacing.MAX_SINGLE_WAIT
     found = {f["check_id"] for f in body["findings"]}
