@@ -53,7 +53,7 @@ def test_a_standard_scan_gives_partly_checked_and_injection_stays_unchecked(clie
     add_scan(site, user_id)
     rows, body = page(client, headers, site)
     assert rows["A02"]["status"] == "partly" and rows["A04"]["status"] == "partly"
-    assert rows["A05"]["status"] == "not_checked" and any("Run a Deep scan" in n for n in rows["A05"]["notes"])
+    assert rows["A05"]["status"] == "not_checked" and any("Deep scan (coming soon) will test" in n for n in rows["A05"]["notes"]) and not any("Run a Deep scan" in n for n in rows["A05"]["notes"])
     assert rows["A06"]["status"] == rows["A09"]["status"] == rows["A10"]["status"] == "not_checked"
     assert "checked" not in {r["status"] for r in rows.values()}         # no outside scan can honestly say "all of it"
 
@@ -96,3 +96,14 @@ def test_another_users_website_is_not_visible(client):
     site = add_verified(client, headers)
     _, _, other = account_headers(client, plan="pro")
     assert client.get(f"/api/v1/websites/{site}/owasp", headers=other).status_code in (403, 404)
+
+
+def test_the_wording_asks_for_a_deep_scan_only_when_the_deep_scan_can_be_run(client, monkeypatch):
+    from app.core.config import settings
+    for name in ("zap_enabled", "zap_active_enabled", "deep_scan_enabled"):
+        monkeypatch.setattr(settings, name, True)
+    user_id, _, headers = account_headers(client, plan="pro")
+    site = add_verified(client, headers)
+    add_scan(site, user_id)
+    rows, _ = page(client, headers, site)
+    assert any("Run a Deep scan to test" in n for n in rows["A05"]["notes"]) and not any("coming soon" in n for n in rows["A05"]["notes"])

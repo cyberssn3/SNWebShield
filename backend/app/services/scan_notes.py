@@ -24,8 +24,10 @@ def build(domain: str, *, ports_ok: bool, open_ports, probes, cdn: dict | None, 
         notes.append({"kind": "redirect", "tone": "warn", "text": (
             f"{domain} redirects to {page['not_followed']}, which did not answer, so the page visitors see was not checked. That is not the same as being secure.")})
     elif gate and gate != pacing.BLOCKED_REASON:
+        title = str((page.get("maintenance") or {}).get("title") or "")[:80] if gate == "maintenance_page" else ""
+        shown = f" (its title is “{title}”)" if title else ""
         notes.append({"kind": "gate", "tone": "warn", "text": (
-            f"We did not see your website: {web_page.GATE_WORDS.get(gate, 'it did not show its page')}. The checks of that page were not done. "
+            f"We did not see your website: {web_page.GATE_WORDS.get(gate, 'it did not show its page')}{shown}. The checks of that page were not done. "
             "That is not the same as being secure.")})
     if pacing.BLOCKED_REASON in reasons:
         answered = f"Your website answered with “HTTP {page['status']}”. " if gate == pacing.BLOCKED_REASON and page.get("status") else ""
@@ -33,8 +35,11 @@ def build(domain: str, *, ports_ok: bool, open_ports, probes, cdn: dict | None, 
             answered + "Some checks were blocked by the site's firewall, so they could not run. That is not the same as being secure. " + scanner_identity.allow_advice())})
     exposed = steps.get("exposed") or {}
     if exposed.get("refused") and exposed.get("state") == "ok":
-        notes.append({"kind": "refused", "tone": "info", "text": (
-            f"Your server refused {exposed['refused']} of the addresses we tried (403 or 401). We could not look at them, so they are not counted as checked.")})
+        names = ", ".join(str(p)[:60] for p in (exposed.get("refused_paths") or [])[:5])
+        listed = f" ({names})" if names else ""
+        notes.append({"kind": "refused", "tone": "good", "text": (
+            f"Good: your server refused to show {exposed['refused']} sensitive address{'es' if exposed['refused'] != 1 else ''}{listed} (403 or 401). "
+            "That is the answer we want for files that should not be public. We cannot look behind a refusal, so these are not counted as checked.")})
     if page.get("login_page"):
         notes.append({"kind": "login", "tone": "info", "text": "Your website shows a login page first. That page was checked; pages behind the login were not checked."})
     if (hosting or {}).get("lookup_failed") and not hosting.get("shared"):

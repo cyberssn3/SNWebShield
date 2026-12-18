@@ -16,6 +16,7 @@ import asyncio
 import http.client
 import json
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -168,6 +169,28 @@ def minimal_env(workdir: Path) -> dict:
     return env
 
 
+LOG_KEEP_BYTES = 200_000
+_SENSITIVE_LINE = re.compile(r"api[-_ ]?key|authorization|cookie|password|passwd|secret|token|bearer", re.I)
+
+
+def read_log_tail(path: Path, limit: int = LOG_KEEP_BYTES) -> str:
+    """The last `limit` bytes of ZAP's log as text, with every line that mentions a key, cookie, password or token replaced. '' when unreadable."""
+    try:
+        with open(path, "rb") as handle:
+            handle.seek(0, 2)
+            size = handle.tell()
+            handle.seek(max(0, size - limit))
+            text = handle.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
+    return redact_log(text, drop_first=size > limit)
+
+
+def redact_log(text: str, drop_first: bool = False) -> str:
+    lines = str(text).splitlines()[1 if drop_first else 0:]      # the first line of a cut piece is partial
+    return "\n".join("[line removed: it mentions a credential word]" if _SENSITIVE_LINE.search(line) else line[:600] for line in lines)
+
+
 # --- the API client --------------------------------------------------------------------------------------------------------
 class ZapApi:
     def __init__(self, port: int, key: str):
@@ -226,6 +249,7 @@ class ZapDaemon:
         self.workdir: Path | None = None
         self.version: str | None = None
         self.output_tail = ""
+        self.log_tail = ""       # the end of ZAP's own log, read just before its private folder is deleted (kept only when a scan did not end "ok")
         self._drain: asyncio.Task | None = None
 
     async def __aenter__(self):
@@ -334,6 +358,7 @@ class ZapDaemon:
             self._drain.cancel()
             await asyncio.gather(self._drain, return_exceptions=True)
         if self.workdir is not None:
+            self.log_tail = read_log_tail(self.workdir / "home" / "zap.log")
             for _ in range(10):                 # Windows releases ZAP's file locks a moment after the process ends
                 shutil.rmtree(self.workdir, ignore_errors=True)
                 if not self.workdir.exists():

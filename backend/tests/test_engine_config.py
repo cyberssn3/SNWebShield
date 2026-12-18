@@ -420,3 +420,29 @@ def test_a_probe_that_keeps_failing_is_still_could_not_check(monkeypatch):
     state.probes = [_tls_probe(443, cert())]
     result = asyncio.run(ec.ConfigurationEngine().run(ScanContext(scan_id="s", domain=DOMAIN, ip="127.0.0.1"), state, Guard()))
     assert result.state == "could_not_check" and len(result.detail["unchecked"]) >= 3
+
+
+def test_the_same_certificate_problem_on_several_ports_is_one_finding_in_the_hosts_list():
+    from app.services import shared_hosting
+    from datetime import datetime, timezone
+    names = ["*.prod.bom1.secureserver.net", "prod.bom1.secureserver.net"]
+    found = []
+    for port in (443, 465, 993, 995):
+        found += ec.certificate_findings("example.com", port, cert(san=names), NOW)
+    assert len(found) == 4
+    grouped = ec.group_certificate_findings("example.com", found)
+    assert [f.check_id for f in grouped] == ["tls:hostname-mismatch"]
+    one = grouped[0]
+    assert one.location == "example.com" and one.port == 443 and one.severity == "high" and one.details["ports"] == [443, 465, 993, 995]
+    assert "465, 993, 995" in one.evidence
+    shared_hosting.apply([one], {"shared": True, "provider": "GoDaddy", "evidence": []})
+    assert one.group == "host"      # the provider has to fix it: shown with its severity, not scored
+
+
+def test_only_mail_ports_with_a_mismatch_is_medium_and_a_single_port_is_unchanged():
+    found = []
+    for port in (465, 993):
+        found += ec.certificate_findings("example.com", port, cert(san=["mail.other.example"]), NOW)
+    assert ec.group_certificate_findings("example.com", found)[0].severity == "medium"
+    one = ec.certificate_findings("example.com", 443, cert(san=["other.example"]), NOW)
+    assert ec.group_certificate_findings("example.com", one)[0].location == "example.com:443"      # nothing to group: same as before

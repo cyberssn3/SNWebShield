@@ -234,6 +234,22 @@ class ZapBaselineEngine(engines.Engine):
         finally:
             slot.release()
 
+    @staticmethod
+    def _keep_log(detail: dict, zap, ctx) -> dict:
+        """A scan that did not end "ok" keeps the end of ZAP's own log next to its other evidence (size-limited, credential lines removed), so the cause can
+        be found afterwards. A scan that ended "ok" keeps nothing: ZAP's private folder is deleted as before."""
+        text = getattr(zap, "log_tail", "") if zap is not None else ""
+        if not text:
+            return detail
+        try:
+            path = Path(settings.zap_log_dir) / f"{ctx.scan_id}.zap.log"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(zap_runner.redact_log(text), encoding="utf-8")
+            detail["zap_log"] = str(path)
+        except OSError:
+            detail["zap_log_error"] = "could_not_write"
+        return detail
+
     async def _scan(self, ctx, targets: list[str], guard, check: dict) -> engines.EngineResult:
         deep = getattr(ctx, "scan_type", "") == "deep"
         attack_seconds = settings.zap_deep_minutes * 60 if deep else 0
@@ -247,6 +263,7 @@ class ZapBaselineEngine(engines.Engine):
                                    **({"methods": egress_proxy.DEEP_METHODS, "max_connections": egress_proxy.DEEP_MAX_CONNECTIONS} if deep else {}))
         await proxy.start()
         detail: dict = {"mode": "deep" if deep else "baseline", "targets": targets, "proxy_log": str(log_path), "selftest_at": check.get("at")}
+        zap = None
         try:
             uncounted, pages = None, set()
             try:
@@ -280,7 +297,7 @@ class ZapBaselineEngine(engines.Engine):
                             methods, uncounted = {}, error.code
             except zap_runner.ZapError as error:
                 detail.update(reason=error.code, proxy=proxy.summary())
-                return engines.EngineResult("could_not_check", [], detail)
+                return engines.EngineResult("could_not_check", [], self._keep_log(detail, zap, ctx))
         finally:
             await proxy.stop()
         summary = proxy.summary()
@@ -310,5 +327,5 @@ class ZapBaselineEngine(engines.Engine):
             reason = crawled["cut"][0]
         if reason:
             detail["reason"] = reason
-            return engines.EngineResult("could_not_check", found["findings"], detail)
+            return engines.EngineResult("could_not_check", found["findings"], self._keep_log(detail, zap, ctx))
         return engines.EngineResult("ok", found["findings"], detail)

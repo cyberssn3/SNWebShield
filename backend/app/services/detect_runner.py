@@ -233,6 +233,8 @@ async def visit_site(ctx: ScanContext, state: ScanState, guard) -> None:
     detail = {"host": followed.host if followed else ctx.domain, "redirects": followed.hops if followed else [], "status": followed.page.status if followed else None}
     if followed is not None and followed.target:
         detail["not_followed"] = followed.target
+    if state.gate == "maintenance_page" and followed is not None:
+        detail["maintenance"] = web_page.page_facts(followed.page)      # title, size, words, links: what the decision was based on
     if state.gate is None:
         # a login page that loads normally IS what visitors see: it is checked, and we say that what is behind it was not
         detail["login_page"] = web_page.looks_like_login(followed.page) or bool(followed.hops and web_page.LOGIN_PATH.search(urlsplit(followed.hops[-1]).path))

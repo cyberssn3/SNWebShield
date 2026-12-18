@@ -334,3 +334,21 @@ def test_the_proxy_counts_every_refusal_reason_even_after_its_entry_list_is_full
     summary = proxy.summary()
     assert summary["refused"] == egress_proxy.MAX_LOG_ENTRIES + 51
     assert summary["refused_reasons"] == {"too_many_connections": egress_proxy.MAX_LOG_ENTRIES + 50, "upstream_unreachable": 1}
+
+
+def test_only_an_administrator_is_told_that_the_engine_is_off(monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setattr(settings, "zap_enabled", False)
+    monkeypatch.setattr(settings, "zap_active_enabled", False)
+    plan = {"deep_scan": True, "deep_scans_per_day": 1, "label": "Pro", "name": "pro"}
+    site = SimpleNamespace(domain="example.com")
+    monkeypatch.setattr("app.services.scans.is_test_target", lambda w: False)
+    admin, customer = SimpleNamespace(role="admin", id=1), SimpleNamespace(role="user", id=2)
+    for who, expected in ((admin, True), (customer, False)):
+        monkeypatch.setattr(deep_scan, "used_today", lambda *a: 0)
+        assert deep_scan.status_for(None, plan, who, site, None)["engine_off"] is expected
+    monkeypatch.setattr(settings, "zap_enabled", True)
+    monkeypatch.setattr(settings, "zap_active_enabled", True)       # the engine is on but the customer switch is off: "coming soon", not "ZAP is off"
+    monkeypatch.setattr(settings, "deep_scan_enabled", False)
+    monkeypatch.setattr(settings, "environment", "production")
+    assert deep_scan.status_for(None, plan, admin, site, None)["engine_off"] is False

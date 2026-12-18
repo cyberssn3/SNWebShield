@@ -42,7 +42,9 @@ class ExposedResult:
         """Why this step is "could not check", or None. A refused path alone (a server that denies dot-files) does not spoil the step; it is
         listed as not looked at."""
         total = self.checked + self.refused + self.blocked + self.unavailable
-        if self.blocked or (self.refused and self.refused * 2 > total) or (self.everything_refused and (self.refused or self.blocked)):
+        # Refusing the sensitive paths we asked for (403/401 on /.env, /.git/HEAD ...) is the RIGHT answer for a server that hides them: it is not a block.
+        # It is a block only when the server also refuses an address that does not exist, or limits or challenges us.
+        if self.blocked or (self.everything_refused and (self.refused or self.blocked)):
             return pacing.BLOCKED_REASON
         if self.unavailable:
             return "maintenance_page"

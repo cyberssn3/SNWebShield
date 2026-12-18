@@ -24,6 +24,7 @@ export function intelInfo(finding) {
     out.kev = { label: KEV_LABEL, ifApplies: possible,
       note: possible ? "CISA lists this issue as used by attackers in the real world. We cannot be sure it applies to your server: fix it first if it does."
         : "CISA lists this problem as used by attackers in the real world.",
+      added: kev.added ? `CISA added it to its list on ${day(kev.added)}.` : "",
       due: kev.due ? `CISA asks to fix it by ${day(kev.due)}.` : "", ransomware: Boolean(kev.ransomware) };
   } else if (intel.kev_status === "unavailable") out.unavailable.push("Exploit list data is not available right now.");
   if (intel.epss_status === "available" && intel.epss) {
@@ -42,7 +43,7 @@ export function fixFirst(findings) {
   const confirmed = f => (f.confidence === "confirmed" && f.group !== "needs_checking" ? 0 : 1);
   return [...list].sort((a, b) => confirmed(a) - confirmed(b) || score(b) - score(a) || (b.cvss_score || 0) - (a.cvss_score || 0) || String(a.title).localeCompare(String(b.title)))
     .map(f => ({ fingerprint: f.fingerprint, title: f.title, cve: f.cve_id, confirmed: confirmed(f) === 0, epss: epssText(f.intel?.epss?.score) || "", severity: f.severity,
-      due: f.intel?.kev?.due ? day(f.intel.kev.due) : "", ransomware: Boolean(f.intel?.kev?.ransomware), name: f.intel?.kev?.name || "" }));
+      added: f.intel?.kev?.added ? day(f.intel.kev.added) : "", due: f.intel?.kev?.due ? day(f.intel.kev.due) : "", ransomware: Boolean(f.intel?.kev?.ransomware), name: f.intel?.kev?.name || "" }));
 }
 
 export function fixFirstSummary(items) {
