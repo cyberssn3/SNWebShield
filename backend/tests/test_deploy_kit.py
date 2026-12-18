@@ -22,8 +22,9 @@ def test_the_production_template_has_deep_scan_billing_and_the_engines_off_and_o
     assert values["ENVIRONMENT"] == "production"
     for off in ("DEEP_SCAN_ENABLED", "BILLING_ENABLED", "ZAP_ENABLED", "ZAP_ACTIVE_ENABLED", "NUCLEI_ENABLED"):
         assert values[off] == "false", off
-    for secret in ("JWT_SECRET_KEY", "MFA_ENCRYPTION_KEY", "WEBHOOK_ENCRYPTION_KEY"):
-        assert values[secret] == "CHANGE_ME", secret
+    assert values["JWT_SECRET_KEY"] == "CHANGE_ME"
+    for secret in ("MFA_ENCRYPTION_KEY", "WEBHOOK_ENCRYPTION_KEY"):
+        assert values[secret] == "", secret          # the key tools refuse to replace a value that is already there, so these start empty
     assert "\r" not in text(".env.production.example")
     assert not re.search(r"(rzp_|AKIA[0-9A-Z]{12}|BEGIN [A-Z ]*PRIVATE KEY|password\s*=\s*(?!CHANGE_ME)\S)", text(".env.production.example"), re.I)
 
@@ -87,9 +88,15 @@ def test_setup_accepts_ubuntu_24_04_and_26_04_and_picks_python_3_12_else_3_14_an
     setup = text("setup.sh")
     assert '"24.04"' in setup and '"26.04"' in setup and "for candidate in 3.12 3.14" in setup and "/etc/cyberssn/python" in setup
     assert "python3-systemd" in setup and "backend = systemd" in setup          # fail2ban reads the journal on these releases
+    assert all(k in text("first-install.sh") for k in ("JWT_SECRET_KEY", "MFA_ENCRYPTION_KEY", "WEBHOOK_ENCRYPTION_KEY"))      # refuses to install with a secret missing
     assert "python3.12 -m venv" not in text("first-install.sh") and "/etc/cyberssn/python" in text("first-install.sh")
     runner = text("test-on-server.sh")
     assert "SCAN_MIN_FREE_MEMORY_MB=0" in runner and "SCAN_MAX_CONCURRENT=3" in runner and "-p no:cacheprovider" in runner and "nohup" in runner
+
+
+def test_first_install_clones_into_the_folder_setup_made_for_the_service_user_and_does_not_remove_it():
+    assert 'install -d -o "${APP_USER}" -g "${APP_USER}" -m 0755 "${APP_DIR}"' in text("setup.sh")      # /opt is root's: only this folder is the service user's
+    assert "rmdir" not in text("first-install.sh")                                                    # removing it would make the clone fail with "permission denied"
 
 
 def test_the_scripts_use_unix_line_endings_so_they_can_be_copied_to_the_server_as_they_are():
