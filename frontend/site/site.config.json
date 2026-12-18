@@ -3,6 +3,7 @@
   "address": "Dilsukhnagar, Hyderabad, Telangana, India",
   "contactEmail": "support@cyberssn.com",
   "abuseEmail": "support@cyberssn.com",
+  "beta": true,
   "tagline": "MONITORS. DETECTS. VALIDATES. PROTECTS.",
   "placeholders": {
     "companyRegistration": "[PLACEHOLDER: company registration number]",

@@ -1,5 +1,5 @@
 import React from "react";
-import { BRAND_NAME } from "./lib/brand.js";
+import { BRAND_NAME, IS_BETA } from "./lib/brand.js";
 
 // The product mark: a simple shield with a check. It uses the one accent colour (--accent) so it follows the theme.
 export function ShieldMark({ size = 28, className = "" }) {
@@ -13,6 +13,6 @@ export function ShieldMark({ size = 28, className = "" }) {
 export default function Logo({ size = 30, caption = "", stacked = false, className = "" }) {
   return <span className={`sw-logo${stacked ? " stacked" : ""} ${className}`} data-testid="logo">
     <ShieldMark size={size} />
-    <span className="sw-logo-text"><span className="sw-logo-name">{BRAND_NAME}</span>{caption && <span className="sw-logo-caption">{caption}</span>}</span>
+    <span className="sw-logo-text"><span className="sw-logo-name">{BRAND_NAME}{IS_BETA && <span className="sw-beta-tag" data-testid="beta-tag">Beta</span>}</span>{caption && <span className="sw-logo-caption">{caption}</span>}</span>
   </span>;
 }

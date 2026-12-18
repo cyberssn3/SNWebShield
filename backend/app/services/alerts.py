@@ -112,7 +112,7 @@ def raise_alert(db, website: Website, alert_type: str, key: str, *, headline: st
         return None
     target = link or website_link(website)
     subject, body = compose(website, alert_type, headline, what, do, target, extra)
-    email = "email" in plans.get(owner.plan).get("alerts", ["email"]) and enabled(db, owner.id, alert_type)
+    email = "email" in plans.for_account(owner).get("alerts", ["email"]) and enabled(db, owner.id, alert_type)
     record = Alert(website_id=website.id, owner_id=owner.id, alert_type=alert_type, alert_key=key, created_at=now,
                    channel=mailer.channel() if email else "off", subject=subject, delivered=False,
                    message="\n".join([what, *(extra or []), f"What to do: {do}"]), link=target[target.find("#"):][:300] if "#" in target else None)

@@ -11,6 +11,8 @@ header.top{position:sticky;top:0;z-index:10;background:var(--surface);border-bot
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:800;font-size:18px}
 .brand svg{flex-shrink:0}
+.beta-tag{display:inline-block;margin-left:2px;padding:2px 7px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.beta-note{margin-top:10px;font-size:14px;color:var(--text);font-weight:600}
 nav.main{display:flex;align-items:center;gap:6px}
 nav.main a.link{color:var(--text-2);text-decoration:none;padding:8px 10px;border-radius:8px;font-weight:600;font-size:14px}
 nav.main a.link:hover{background:var(--surface-3)}

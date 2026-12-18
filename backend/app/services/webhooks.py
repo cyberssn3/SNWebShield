@@ -77,7 +77,7 @@ def decrypt(stored: str) -> str:
 
 
 def included(account: Admin) -> bool:
-    return "webhook" in plans.get(account.plan).get("alerts", [])
+    return "webhook" in plans.for_account(account).get("alerts", [])
 
 
 def check_url(kind: str, url: str) -> tuple[str, str]:

@@ -178,7 +178,7 @@ def create_website(payload: WebsiteCreate, account: Admin = Depends(get_current_
     if test_target and account.role != "admin":
         # Approved test targets are for SNWebShield's own testing; they are never available to customers or analysts.
         raise HTTPException(403, f"That address is reserved for {settings.brand_name}'s own testing and cannot be added.")
-    plan = plans.get(account.plan)
+    plan = plans.for_account(account)
     used = db.scalar(select(func.count()).select_from(Website).where(
         Website.owner_id == account.id, Website.removed_at.is_(None))) or 0
     if used >= plan["max_websites"]:
