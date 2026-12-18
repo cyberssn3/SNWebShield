@@ -12,7 +12,7 @@ The name itself lives in one file, `backend/app/brand.json` (`BRAND_NAME`, `BRAN
 | Database file and backup file names | `snwebshield_dev.db`, `snwebshield-before-update-*`, `snwebshield-before-copy-*` |
 | Scheduled task and Linux service | `SNWebShield-Supervisor`, `deploy/systemd/snwebshield.service` |
 | Firewall rules | `SNWebShield-Nuclei-dev-block`, `SNWebShield-ZAP-dev-block` (and their Linux markers) |
-| Repository, packages, loggers | GitHub `snitmycloud/SNWebShield`, `snwebshield-frontend`, loggers `snwebshield.*` |
+| Repository, packages, loggers | GitHub `cyberssn3/SNWebShield`, `snwebshield-frontend`, loggers `snwebshield.*` |
 | `.env` variable names and cookie names | unchanged |
 | Sign-in token issuer and audience, health `service` value | `snwebshield-api`, `snwebshield-admin` |
 | Browser storage and events | theme key `snwebshield-theme`, `snwebshield:session-expired` |

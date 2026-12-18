@@ -21,7 +21,7 @@
       powershell -ExecutionPolicy Bypass -File scripts\fresh-clone-check.ps1 -Fast -SkipFrontend     # a few minutes
 
 .PARAMETER Branch   Branch to clone (default: the branch checked out now).
-.PARAMETER Source   Repository to clone (default: this working copy). Use https://github.com/snitmycloud/SNWebShield.git to test what is on GitHub.
+.PARAMETER Source   Repository to clone (default: this working copy). Use https://github.com/cyberssn3/SNWebShield.git to test what is on GitHub.
 .PARAMETER Fast     Run a quick subset of the backend tests instead of the full suite.
 .PARAMETER SkipFrontend  Do not install or test the frontend.
 .PARAMETER AllowDirty    Continue even if there are uncommitted changes (they are NOT in the clone).
