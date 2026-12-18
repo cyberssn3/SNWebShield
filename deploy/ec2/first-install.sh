@@ -36,7 +36,10 @@ left="$(grep -cE '^[A-Z_]+=CHANGE_ME' "$APP_DIR/backend/.env" || true)"      # o
 [ "${left:-0}" -eq 0 ] || { echo "$APP_DIR/backend/.env still has $left CHANGE_ME line(s). Fill them in, then run this again." >&2; exit 1; }
 
 say "Python environment"
-[ -x "$APP_DIR/backend/.venv/bin/python" ] || as_app python3.12 -m venv "$APP_DIR/backend/.venv"
+PYBIN="$(cat /etc/cyberssn/python 2>/dev/null || true)"
+command -v "$PYBIN" >/dev/null 2>&1 || { echo "Run setup.sh first (it chooses and installs the Python)." >&2; exit 1; }
+echo "Using $($PYBIN --version)"
+[ -x "$APP_DIR/backend/.venv/bin/python" ] || as_app "$PYBIN" -m venv "$APP_DIR/backend/.venv"
 as_app "$APP_DIR/backend/.venv/bin/python" -m pip install --quiet -r "$APP_DIR/backend/requirements.txt"
 
 say "Web app"
