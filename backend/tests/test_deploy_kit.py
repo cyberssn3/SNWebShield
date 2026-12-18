@@ -99,6 +99,14 @@ def test_first_install_clones_into_the_folder_setup_made_for_the_service_user_an
     assert "rmdir" not in text("first-install.sh")                                                    # removing it would make the clone fail with "permission denied"
 
 
+def test_https_setup_keeps_an_existing_certificate_moves_its_renewal_to_webroot_refuses_a_competing_site_and_tests_renewal():
+    script = text("enable-https.sh")
+    assert "certbot reconfigure" in script and "--authenticator webroot" in script and "--installer None" in script
+    assert "Another Nginx site answers for" in script and script.index("Another Nginx site answers for") < script.index("ln -sf")
+    assert "certbot renew --dry-run" in script and 'certbot certonly --webroot -w /var/www/certbot -d "$DOMAIN" -d "www.$DOMAIN"' in script
+    assert "www.__DOMAIN__" in text("nginx-http.conf") and "return 301 https://__DOMAIN__$request_uri;" in text("nginx-cyberssn.conf")
+
+
 def test_the_scripts_use_unix_line_endings_so_they_can_be_copied_to_the_server_as_they_are():
     for path in list(KIT.glob("*.sh")) + list(KIT.glob("*.service")) + list(KIT.glob("*.timer")) + list(KIT.glob("*.conf")):
         assert b"\r" not in path.read_bytes(), path.name
