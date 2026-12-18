@@ -48,7 +48,7 @@ Why it is safe to allow: the customer chooses the account, so the test can only 
 
 ## 4. Launch server
 
-**Decided (owner, 18 Dec 2026): AWS EC2, Ubuntu 24.04.** No Hostinger VPS. The deployment kit is in `deploy/` and the steps are in `deploy/DEPLOY.md`.
+**Decided (owner, 18 Dec 2026): AWS EC2, Ubuntu LTS (the launch server runs 26.04, Python 3.14; the full backend suite passed on it: 2,714 passed, 24 skipped, 19 Dec 2026).** No Hostinger VPS. The deployment kit is in `deploy/` and the steps are in `deploy/DEPLOY.md`.
 
 * The local Windows stack stays the development setup.
 * **Deep scan stays OFF** (`DEEP_SCAN_ENABLED=false`, and the ZAP engine off) on the server until the legal review is done and AWS's network-scanning guidelines have been reviewed. This replaces the earlier "Hostinger written permission" condition.

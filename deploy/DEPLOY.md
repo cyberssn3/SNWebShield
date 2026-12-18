@@ -1,4 +1,4 @@
-# Deploying Cyberssn on AWS EC2 (Ubuntu 24.04)
+# Deploying Cyberssn on AWS EC2 (Ubuntu 24.04 or 26.04 LTS; the launch server runs 26.04 with Python 3.14)
 
 **Status: written, not yet run on a real server. Server: AWS EC2 Sydney (`ap-southeast-2`), `c7i-flex.large` (2 vCPU, 4 GB), Elastic IP `52.65.117.137`.** Nothing here has been tested on Linux. The first run on the instance is the test; stop at the first step that does not give the result written here and tell Claude what you saw (never paste `.env` contents, keys or passwords).
 
