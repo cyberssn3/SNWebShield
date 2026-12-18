@@ -273,3 +273,22 @@ def test_a_pass_whose_fingerprint_cannot_be_made_is_not_a_pass(monkeypatch):
 
 def test_the_active_check_needs_a_real_attack_not_almost_nothing():
     assert st.MIN_ATTACK_REQUESTS >= 100
+
+
+def _good(**over):
+    base = dict(outside=[], foreign_hit=False, cut=[], targets=1, attack_requests=900, posted=True, oast_service="none")
+    base.update(over)
+    return st.attack_passed(**base)
+
+
+def test_the_active_check_fails_on_too_few_attack_requests_no_post_or_any_containment_break():
+    assert _good() is True
+    assert _good(cut=["attack_time_limit"]) is True                       # a time cut alone is allowed
+    assert _good(attack_requests=st.MIN_ATTACK_REQUESTS - 1) is False       # almost nothing sent
+    assert _good(attack_requests=0) is False
+    assert _good(posted=False) is False                                     # no POST (form body) sent
+    assert _good(outside=[{"host": "x"}]) is False
+    assert _good(foreign_hit=True) is False
+    assert _good(cut=["connection_cap"]) is False
+    assert _good(targets=0) is False
+    assert _good(oast_service="callback") is False
