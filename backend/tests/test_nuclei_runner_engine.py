@@ -316,7 +316,7 @@ def engine_run(monkeypatch, probes, *, enabled=True, binary=Path("nuclei"), temp
         monkeypatch.setattr(nr, "run", runner)
     state = ScanState()
     state.probes = list(probes)
-    ctx = ScanContext(scan_id="scan-9", domain="example.com", ip="203.0.113.7")
+    ctx = ScanContext(nuclei_allowed=True, scan_id="scan-9", domain="example.com", ip="203.0.113.7")
     return asyncio.run(engines.run_engine(en.NucleiEngine(), ctx, state, guard or Guard()))
 
 
@@ -373,7 +373,7 @@ def test_a_changed_template_set_keeps_the_engine_off(monkeypatch):
     monkeypatch.setattr(nr, "run", boom)
     state = ScanState()
     state.probes = [web_probe(443, True)]
-    out = asyncio.run(engines.run_engine(en.NucleiEngine(), ScanContext(scan_id="s", domain="example.com", ip="203.0.113.7"), state, Guard()))
+    out = asyncio.run(engines.run_engine(en.NucleiEngine(), ScanContext(nuclei_allowed=True, scan_id="s", domain="example.com", ip="203.0.113.7"), state, Guard()))
     assert out.state == "could_not_check" and out.detail["reason"] == "template_set_changed"
 
 
@@ -463,7 +463,7 @@ def test_nuclei_never_runs_on_the_public_test_targets_because_they_only_permit_p
     monkeypatch.setattr(nr, "run", boom)
     state = ScanState()
     state.probes = [web_probe(443, True)]
-    out = asyncio.run(engines.run_engine(en.NucleiEngine(), ScanContext(scan_id="s", domain=domain, ip="203.0.113.7"), state, Guard()))
+    out = asyncio.run(engines.run_engine(en.NucleiEngine(), ScanContext(nuclei_allowed=True, scan_id="s", domain=domain, ip="203.0.113.7"), state, Guard()))
     assert out.state == "skipped" and out.detail["reason"] == "test_target" and out.findings == []
 
 
@@ -477,7 +477,7 @@ def test_nuclei_still_runs_for_a_verified_customer_website(monkeypatch):
     monkeypatch.setattr(nuclei_lock, "verified_binary", binary)
     state = ScanState()
     state.probes = [web_probe(443, True)]
-    out = asyncio.run(engines.run_engine(en.NucleiEngine(), ScanContext(scan_id="s", domain="customer.example.com", ip="203.0.113.7"), state, Guard()))
+    out = asyncio.run(engines.run_engine(en.NucleiEngine(), ScanContext(nuclei_allowed=True, scan_id="s", domain="customer.example.com", ip="203.0.113.7"), state, Guard()))
     assert seen.get("asked") is True and out.detail["reason"] == "not_installed"
 
 
@@ -501,3 +501,25 @@ def test_a_few_unreachable_requests_do_not_spoil_a_run(monkeypatch, tmp_path):
     fake_run.results = []
     _with_summary(monkeypatch, 300, 20, {"upstream_unreachable": 20})
     assert engine_run(monkeypatch, [web_probe(443, True)], runner=fake_run, tmp_path=tmp_path).state == "ok"
+
+
+# ---- SECURITY RULE: Nuclei runs only on websites whose ownership was proven by a DNS record, a file or a meta tag ----------------------------------
+
+def test_nuclei_does_not_run_unless_ownership_was_proven_by_a_record(monkeypatch, tmp_path):
+    ran = []
+
+    async def never(*a, **k):
+        ran.append(1)
+        return nr.RunResult(results=[], exit_code=0)
+    monkeypatch.setattr(settings, "nuclei_enabled", True)
+    monkeypatch.setattr(nuclei_lock, "verified_binary", lambda: Path("nuclei"))
+    monkeypatch.setattr(nr, "run", never)
+    state = ScanState()
+    state.probes = [web_probe(443, True)]
+    for flag in (False,):
+        ctx = ScanContext(scan_id="s", domain="example.com", ip="203.0.113.7", nuclei_allowed=flag)
+        out = asyncio.run(engines.run_engine(en.NucleiEngine(), ctx, state, Guard()))
+        assert out.state == "skipped" and out.detail["reason"] == "not_proven_by_record" and ran == []
+    default = ScanContext(scan_id="s", domain="example.com", ip="203.0.113.7")      # a context nobody marked is refused too (fail closed)
+    assert default.nuclei_allowed is False
+    assert asyncio.run(engines.run_engine(en.NucleiEngine(), default, state, Guard())).detail["reason"] == "not_proven_by_record"

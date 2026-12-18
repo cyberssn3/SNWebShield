@@ -138,7 +138,7 @@ def run_engine(monkeypatch, tmp_path, *, scan_type="standard", probes=None, tech
     state = ScanState()
     state.probes = probes if probes is not None else [web_probe(product="Apache")]
     state.technologies = list(technologies)
-    ctx = ScanContext(scan_id="scan-q", domain="example.com", ip="203.0.113.7", scan_type=scan_type)
+    ctx = ScanContext(nuclei_allowed=True, scan_id="scan-q", domain="example.com", ip="203.0.113.7", scan_type=scan_type)
     return asyncio.run(engines.run_engine(en.NucleiEngine(), ctx, state, Guard())), calls
 
 

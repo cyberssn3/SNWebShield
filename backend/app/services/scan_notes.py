@@ -33,6 +33,10 @@ def build(domain: str, *, ports_ok: bool, open_ports, probes, cdn: dict | None, 
         answered = f"Your website answered with “HTTP {page['status']}”. " if gate == pacing.BLOCKED_REASON and page.get("status") else ""
         notes.append({"kind": "blocked", "tone": "warn", "text": (
             answered + "Some checks were blocked by the site's firewall, so they could not run. That is not the same as being secure. " + scanner_identity.allow_advice())})
+    if (steps.get("nuclei") or {}).get("reason") == "not_proven_by_record":
+        notes.append({"kind": "nuclei_manual", "tone": "info", "text": (
+            "This website was verified by an administrator by hand, not by a DNS record, a file or a meta tag. The standard scan ran, but the extra template checks "
+            "(Nuclei) did not, because they only run on websites whose ownership is proven that way. Verify the website with a DNS record, a file or a meta tag to include them.")})
     exposed = steps.get("exposed") or {}
     if exposed.get("refused") and exposed.get("state") == "ok":
         names = ", ".join(str(p)[:60] for p in (exposed.get("refused_paths") or [])[:5])

@@ -130,7 +130,7 @@ def test_a_missing_nuclei_binary_means_skipped_without_a_note(monkeypatch):
     class Guard:
         def check(self):
             pass
-    out = asyncio.run(engines.run_engine(engine_nuclei.NucleiEngine(), ScanContext(scan_id="s", domain="example.com", ip="203.0.113.7"), state, Guard()))
+    out = asyncio.run(engines.run_engine(engine_nuclei.NucleiEngine(), ScanContext(nuclei_allowed=True, scan_id="s", domain="example.com", ip="203.0.113.7"), state, Guard()))
     assert out.state == "skipped" and out.detail == {"reason": "not_installed"}
     state.steps = {"nuclei": {"state": "skipped", "reason": "not_installed"}}
     assert state.optional_notes() == [] and state.incomplete_steps() == []

@@ -69,6 +69,7 @@ class ScanContext:
     sessions: callable = None          # SessionLocal
     ports: tuple | None = None         # tests only: scan these ports instead of the fixed lists
     hosting_override: str | None = None   # the owner's own answer: own_server | shared (None: detect)
+    nuclei_allowed: bool = False       # the Nuclei template checks run only when ownership was proven by a DNS record, a file or a meta tag (never by hand)
     resolve: callable = None           # resolve a redirect target (default: ip_policy.resolve_public); the main host is already pinned in `ip`
 
 
