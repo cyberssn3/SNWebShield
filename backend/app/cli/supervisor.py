@@ -4,7 +4,7 @@
     python -m app.cli.supervisor --roles scan-worker,monitor
 
 Windows: `scripts\\install-autostart.ps1` registers this as a Task Scheduler task that runs at boot (also when nobody is logged in) and
-that Task Scheduler itself restarts if the supervisor ever stops. Linux: `deploy/systemd/snwebshield.service` (see AUDIT_MATRIX: written,
+that Task Scheduler itself restarts if the supervisor ever stops. Linux (AWS EC2): `deploy/ec2/cyberssn.service` (see AUDIT_MATRIX: written,
 not yet tested on Linux).
 
 * No shell and no new packages. Each role is a child process with a fixed argument list and its own log file in

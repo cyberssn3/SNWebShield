@@ -8,3 +8,9 @@ deploy/** text eol=lf
 
 # The ZAP manifest is pinned by the SHA-256 of its exact bytes (engines.lock.json): never convert line endings.
 backend/app/data/zap/** -text
+*.sh text eol=lf
+deploy/ec2/*.service text eol=lf
+deploy/ec2/*.timer text eol=lf
+deploy/ec2/*.conf text eol=lf
+
+.env.production.example text eol=lf

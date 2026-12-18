@@ -41,7 +41,7 @@ What 1.0 contains, how to check each feature in the browser and what is paused o
 backend/   FastAPI app (app/api, app/services, app/models), migrations, tests, scan data (app/data)
 frontend/  React app (src), unit tests (tests)
 scripts/   start-demo, install-autostart, fresh-clone-check, Nuclei firewall helpers
-deploy/    systemd unit for Linux (written, not yet tested on Linux)
+deploy/    AWS EC2 (Ubuntu 24.04) deployment kit: setup, install, update, backup, egress rules, Nginx, systemd; see deploy/DEPLOY.md (written, not yet tested on Linux)
 docs/      product spec, audit matrix, demo script, proof (screenshots and run output)
 ```
 
@@ -125,7 +125,7 @@ Migration `0021_monitor`; the new background role is `monitor` (`python -m app.c
 - **Change email** (Settings): password and two-factor code; both the old and new address confirm within 24 hours; then every device is signed out. Migration `0036_email_change_and_account_events`.
 - **White-label reports** (Business plan, Settings > Report branding): your company name and PNG/JPEG logo on the website report and its PDF, with an optional "Powered by Cyberssn" line. Disclaimer and licence notices always stay. Migration `0035_report_branding`.
 - **Development safety:** set `MONITOR_DOMAIN_ALLOWLIST=scanme.nmap.org` in `backend/.env` and the monitor schedules scans and runs uptime checks ONLY for those domains (empty = every verified website, which is what production uses).
-- **Auto-start and restart** (`python -m app.cli.supervisor`): starts the API (8000), the web app (5173, from `frontend\dist`), the scan worker and the monitor, and restarts any that stops after 1, 2, 4 ... 60 seconds; its heartbeat (with each role's process id and restart count) feeds **Admin > Workers**. Windows: run `scripts\install-autostart.ps1` once as administrator (Task Scheduler task "SNWebShield-Supervisor": runs at boot whether or not you are logged in, under your account, restarted by Task Scheduler if it stops; no new package); undo with `scripts\uninstall-autostart.ps1`. Linux: `deploy/systemd/snwebshield.service` (written, not yet tested on Linux). `start-demo.ps1` still starts everything by hand; do not use both at once.
+- **Auto-start and restart** (`python -m app.cli.supervisor`): starts the API (8000), the web app (5173, from `frontend\dist`), the scan worker and the monitor, and restarts any that stops after 1, 2, 4 ... 60 seconds; its heartbeat (with each role's process id and restart count) feeds **Admin > Workers**. Windows: run `scripts\install-autostart.ps1` once as administrator (Task Scheduler task "SNWebShield-Supervisor": runs at boot whether or not you are logged in, under your account, restarted by Task Scheduler if it stops; no new package); undo with `scripts\uninstall-autostart.ps1`. Linux (AWS EC2): `deploy/ec2/cyberssn.service`, see `deploy/DEPLOY.md` (written, not yet tested on Linux). `start-demo.ps1` still starts everything by hand; do not use both at once.
 - **Settings added:** `UPTIME_INTERVAL_SECONDS`, `TEST_TARGET_UPTIME_INTERVAL_SECONDS`, `UPTIME_TIMEOUT_SECONDS`, `UPTIME_FAILURES_BEFORE_ALERT`, `UPTIME_KEEP_DAYS`, `SCHEDULED_SCANS_PER_TICK`, `CERTIFICATE_ALERT_DAYS`, `ALERT_REPEAT_HOURS`, `PUBLIC_APP_URL`, `MONITOR_DOMAIN_ALLOWLIST`.
 - **Proof:** `docs/proof/phase5/` (screenshots, supervisor crash test, a sample alert email).
 

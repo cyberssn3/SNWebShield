@@ -133,6 +133,10 @@ test("the /scanner page names the User-Agent, lists only public scanner addresse
   assert.ok(html.includes("<code>93.184.216.34</code>") && html.includes("<code>2606:4700::1111</code>"));
   assert.match(html, /We do not try passwords, log in, send forms or exploit anything/);
   assert.match(build()["scanner/index.html"], /not published yet/);
+  assert.match(html, /<h1>About our scanner<\/h1>/);
+  assert.match(html, /href="mailto:security@cyberssn\.com"/);                      // the abuse contact, not the general contact address
+  assert.match(html, /DNS TXT record, a file on the website, or a meta tag/);       // only verified websites, and how
+  assert.match(html, /date and time \(with time zone\)/);                           // how to report
   assert.match(build()["index.html"], /href="\/scanner\/"/);
   assert.match(build()["sitemap.xml"], /\/scanner\//);
   assert.equal(scannerUserAgent("example.org", "9.9"), "Cyberssn-Scanner/9.9 (+https://example.org/scanner)");

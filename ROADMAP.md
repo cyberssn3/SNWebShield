@@ -7,7 +7,7 @@ each wording below is a proposal that only takes effect after the owner agrees t
 
 | Phase | What | Needs a rule change? |
 |---|---|---|
-| v1.1 | **Deep web app scan** (ZAP attack rules: SQL injection, XSS, command injection, XXE, path traversal, redirects). Opt-in, Pro and Business, consent for every scan. Built on `feat/deep-scan`; proven only on local test targets (Juice Shop, OWASP Benchmark, DVWA on 127.0.0.1). Switched off by default (`ZAP_ACTIVE_ENABLED`, and `DEEP_SCAN_ENABLED` for customers until Hostinger written permission and the legal review). | No: it stays inside "two engines, only the verified host". |
+| v1.1 | **Deep web app scan** (ZAP attack rules: SQL injection, XSS, command injection, XXE, path traversal, redirects). Opt-in, Pro and Business, consent for every scan. Built on `feat/deep-scan`; proven only on local test targets (Juice Shop, OWASP Benchmark, DVWA on 127.0.0.1). Switched off by default (`ZAP_ACTIVE_ENABLED`, and `DEEP_SCAN_ENABLED` for customers until the legal review is done and AWS's network-scanning guidelines have been reviewed). | No: it stays inside "two engines, only the verified host". |
 | v1.1 | **OWASP Top 10 coverage page**: for each category, "checked", "partly checked" or "not checked", and why. | No. |
 | v1.2 | **Logged-in scanning** with a test account the customer provides for their own verified site. Enables session, authentication and IDOR (access-control) tests. | Yes: section 2.1. |
 | v1.3 | **Pentest workspace**: SNIT staff import result files exported from Burp Suite or ZAP and turn them into findings in a report. | Yes: section 2.2. |
@@ -48,12 +48,12 @@ Why it is safe to allow: the customer chooses the account, so the test can only 
 
 ## 4. Launch server
 
-**To be decided.** The owner has not yet chosen between a Hostinger VPS and an AWS EC2 instance, nor whether the machine they pushed to is a **test only** machine or the **launch** server. Until that is filled in here:
+**Decided (owner, 18 Dec 2026): AWS EC2, Ubuntu 24.04.** No Hostinger VPS. The deployment kit is in `deploy/` and the steps are in `deploy/DEPLOY.md`.
 
-* the local Windows stack remains the only supported setup (`CLAUDE.md`);
-* nothing in this repository assumes a particular host;
-* the owner will not share keys or passwords, and none are requested; deployment steps may be pasted with every secret removed.
+* The local Windows stack stays the development setup.
+* **Deep scan stays OFF** (`DEEP_SCAN_ENABLED=false`, and the ZAP engine off) on the server until the legal review is done and AWS's network-scanning guidelines have been reviewed. This replaces the earlier "Hostinger written permission" condition.
+* The owner does every AWS console step and never shares keys or passwords; none are requested. Deployment steps may be pasted with every secret removed.
 
-Fill in: `Provider: ___` · `Role: test only / launch` · `Date chosen: ___`.
+Fill in when known: `Elastic IP: ___` · `Date launched: ___`.
 
 At deployment on the Linux server, verify: the TLS weak-cipher check (it cannot run on this Windows OpenSSL), the OS firewall rules for the engines (Windows rules exist today; Linux needs its own, see `docs/RUNBOOK.md`), and the self-tests of both engines.

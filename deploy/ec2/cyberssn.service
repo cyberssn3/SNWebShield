@@ -1,0 +1,43 @@
+# Cyberssn on AWS EC2 (Ubuntu 24.04). WRITTEN BUT NOT YET TESTED ON LINUX (see docs/AUDIT_MATRIX.md).
+# Installed by first-install.sh to /etc/systemd/system/cyberssn.service.
+#
+# The supervisor starts and restarts the API (127.0.0.1:8000), the scan worker and the monitor; systemd restarts the supervisor itself.
+# The web app is NOT a role here: Nginx serves the built files directly (frontend/dist).
+# Real settings live in /opt/cyberssn/backend/.env (owner-only, never in this file).
+#
+# NoNewPrivileges is deliberately NOT set: the engine egress rules (egress.sh) identify Nuclei and ZAP's Java by a group that a set-group-ID
+# program file gives its process, and NoNewPrivileges would switch that off. The other hardening below stays.
+[Unit]
+Description=Cyberssn (API, scan worker, monitor) under the supervisor
+After=network-online.target nftables.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cyberssn
+Group=cyberssn
+WorkingDirectory=/opt/cyberssn/backend
+# HOME decides where the supervisor writes its logs (~/SNWebShield-Private/logs) and where the engines are installed.
+Environment=HOME=/var/lib/cyberssn
+ExecStart=/opt/cyberssn/backend/.venv/bin/python -m app.cli.supervisor --roles api,scan-worker,monitor
+Restart=always
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=30
+# Hardening
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cyberssn /var/backups/cyberssn
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=false
+LockPersonality=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

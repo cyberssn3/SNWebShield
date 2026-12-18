@@ -2,6 +2,7 @@
   "company": "SNIT",
   "address": "Dilsukhnagar, Hyderabad, Telangana, India",
   "contactEmail": "nalavath08@gmail.com",
+  "abuseEmail": "security@cyberssn.com",
   "tagline": "MONITORS. DETECTS. VALIDATES. PROTECTS.",
   "placeholders": {
     "companyRegistration": "[PLACEHOLDER: company registration number]",
