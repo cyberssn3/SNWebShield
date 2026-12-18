@@ -107,6 +107,15 @@ def test_https_setup_keeps_an_existing_certificate_moves_its_renewal_to_webroot_
     assert "www.__DOMAIN__" in text("nginx-http.conf") and "return 301 https://__DOMAIN__$request_uri;" in text("nginx-cyberssn.conf")
 
 
+def test_every_nginx_location_that_sets_headers_sets_all_of_them():
+    conf = text("nginx-cyberssn.conf")      # a header set inside a location replaces the ones set above it, so each page location repeats the full list
+    for name in ("location /app/", "location / {"):
+        block = conf[conf.index(name):]
+        block = block[:block.index("try_files")]
+        for header in ("Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Content-Security-Policy", "Permissions-Policy", "Cross-Origin-Opener-Policy"):
+            assert header in block, (name, header)
+
+
 def test_the_scripts_use_unix_line_endings_so_they_can_be_copied_to_the_server_as_they_are():
     for path in list(KIT.glob("*.sh")) + list(KIT.glob("*.service")) + list(KIT.glob("*.timer")) + list(KIT.glob("*.conf")):
         assert b"\r" not in path.read_bytes(), path.name
