@@ -13,6 +13,8 @@ test("the Deep scan button is hidden when the server sent no information, and ex
   assert.deepEqual([free.enabled, free.upgrade, free.text], [false, true, "Deep scan: Pro and Business plans"]);
   const off = deepView(deep({ server_on: false, plan_allows: false, upgrade: true }));
   assert.deepEqual([off.show, off.enabled, off.upgrade, off.text], [true, false, false, "Deep scan: coming soon"]);
+  const admin = deepView(deep({ server_on: false, engine_off: true }));
+  assert.deepEqual([admin.enabled, admin.text], [false, "Deep scan: not switched on here (ZAP is off)"]);
   assert.match(deepView(deep({ remaining: 0 })).text, /used today's Deep scan/);
   assert.equal(deepView({ ...deep(), allowed: false, reason: "scan_running" }).enabled, false);
 });

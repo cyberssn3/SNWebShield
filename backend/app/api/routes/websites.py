@@ -418,7 +418,8 @@ def website_owasp(website_id: int, account: Admin = Depends(get_current_account)
     """The OWASP Top 10 coverage page for one website: checked, partly checked or not checked, from what its scans really did."""
     from app.services import owasp_coverage
     website = _visible(db, account, website_id)
-    return owasp_coverage.build(db, website.id)
+    from app.services import deep_scan
+    return owasp_coverage.build(db, website.id, deep_available=deep_scan.available(account))
 
 
 @router.get("/{website_id}/scans")
