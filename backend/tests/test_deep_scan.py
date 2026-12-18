@@ -275,3 +275,21 @@ def test_a_paying_customer_is_refused_while_the_customer_switch_is_off(client, m
     site = add_verified(client, headers)
     refused = press(client, headers, site, scan_type="deep", consent_version=CONSENT)
     assert refused.status_code == 403 and refused.json()["detail"]["code"] == "deep_scan_unavailable"
+
+
+def test_only_an_administrator_is_told_that_the_engine_is_off(monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setattr(settings, "zap_enabled", False)
+    monkeypatch.setattr(settings, "zap_active_enabled", False)
+    plan = {"deep_scan": True, "deep_scans_per_day": 1, "label": "Pro", "name": "pro"}
+    site = SimpleNamespace(domain="example.com")
+    monkeypatch.setattr("app.services.scans.is_test_target", lambda w: False)
+    admin, customer = SimpleNamespace(role="admin", id=1), SimpleNamespace(role="user", id=2)
+    for who, expected in ((admin, True), (customer, False)):
+        monkeypatch.setattr(deep_scan, "used_today", lambda *a: 0)
+        assert deep_scan.status_for(None, plan, who, site, None)["engine_off"] is expected
+    monkeypatch.setattr(settings, "zap_enabled", True)
+    monkeypatch.setattr(settings, "zap_active_enabled", True)       # the engine is on but the customer switch is off: "coming soon", not "ZAP is off"
+    monkeypatch.setattr(settings, "deep_scan_enabled", False)
+    monkeypatch.setattr(settings, "environment", "production")
+    assert deep_scan.status_for(None, plan, admin, site, None)["engine_off"] is False

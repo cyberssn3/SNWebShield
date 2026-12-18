@@ -8,6 +8,8 @@
   weakrand are code-level checks that no outside scan can observe.)
 * per_category > 0 keeps a fixed sample of that many test cases per category (the first N by a stable hash of the name), so the proof
   finishes in hours, not days; 0 keeps all of them. The sample is stated in the file and in the report.
+* Also reads `data/benchmark-crawler-http.xml` (the project's own list of HOW each test case is reached: form field, URL parameter, cookie or header, with
+  the made-up sample value) and writes it as `seed_requests_all` plus a `vectors` list per case. The tuning study uses it to attack cookies and headers.
 * Writes only labels and form shapes (made-up values), never any key or password.
 """
 import csv
@@ -29,6 +31,20 @@ def form_of(html: str, name: str) -> dict | None:
     action, method = (form.group(1), form.group(2)) if "/" in form.group(1) else (form.group(2), form.group(1))
     fields = re.findall(r"<(?:input|textarea|select)[^>]*\bname=\"([^\"]+)\"", html, re.I)
     return {"method": method.upper(), "action": action, "fields": [f for f in fields if not f.endswith("Area")]}
+
+
+def crawler_vectors(folder: Path) -> dict:
+    """{test name: {"path", "kinds", "params", "cookies", "headers"}} from the project's own crawler description."""
+    xml = (folder / "data" / "benchmark-crawler-http.xml").read_text(encoding="utf-8")
+    found = {}
+    for m in re.finditer(r'<benchmarkTest URL="https?://[^/]+(/benchmark/[^"]+/(BenchmarkTest\d+))"[^>]*>(.*?)</benchmarkTest>', xml, re.S):
+        path, name, body = m.groups()
+        item = {"path": path, "params": [], "query": [], "cookies": [], "headers": []}
+        for kind, key in (("formparam", "params"), ("getparam", "query"), ("cookie", "cookies"), ("header", "headers")):
+            item[key] = [[a, b] for a, b in re.findall(rf'<{kind} name="([^"]*)" value="([^"]*)"', body)]
+        item["kinds"] = [k for k, key in (("form", "params"), ("url", "query"), ("cookie", "cookies"), ("header", "headers")) if item[key]]
+        found[name] = item
+    return found
 
 
 def main(folder: Path, per_category: int) -> None:
@@ -62,6 +78,21 @@ def main(folder: Path, per_category: int) -> None:
             truth["seed_requests"].append({"method": "GET", "path": form["action"] + ("?" + values if values else "")})
         else:
             truth["seed_requests"].append({"method": "POST", "path": form["action"], "body": values, "content_type": "application/x-www-form-urlencoded"})
+    vectors = crawler_vectors(folder)
+    truth["vectors"] = {n: vectors[n]["kinds"] for n in sorted(tests) if n in vectors}
+    truth["seed_requests_all"] = []
+    for name in sorted(tests):
+        v = vectors.get(name)
+        if not v:
+            continue
+        seed = {"method": "POST" if v["params"] else "GET", "path": v["path"] + ("?" + "&".join(f"{a}={b}" for a, b in v["query"]) if v["query"] else "")}
+        if v["params"]:
+            seed.update(body="&".join(f"{a}={b}" for a, b in v["params"]), content_type="application/x-www-form-urlencoded")
+        if v["cookies"]:
+            seed["cookies"] = v["cookies"]
+        if v["headers"]:
+            seed["headers"] = v["headers"]
+        truth["seed_requests_all"].append(seed)
     OUT.write_text(json.dumps(truth, indent=0, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(tests)} test cases written to {OUT}")
 

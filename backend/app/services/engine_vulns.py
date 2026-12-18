@@ -239,6 +239,11 @@ def advisory_outcome(item: identify_items.Item, advisory: dict, *, stale_at: dat
     ranged = versions.describe_range(**{k: (matched or {}).get(k) for k in ("start_including", "start_excluding", "end_including", "end_excluding")},
                                      exact=(matched or {}).get("exact")) if matched else None
     cve = advisory["id"]
+    other_branch = None
+    if first_fixed and _fix_is_on_another_branch(item, first_fixed):
+        # The installed release no longer gets fixes, and the fixed version is on a newer branch: "update to 8.2.35" would be a move to a different
+        # release, not an update. Say what is true: move to a supported version.
+        other_branch, first_fixed = first_fixed, None
     finding = Finding(
         kind="vulnerability", check_id=f"cve:{cve}", title=f"{item.display} {item.version} has a known vulnerability ({cve})",
         location=item.location, severity=severity, confidence="confirmed" if confident else "possible", port=item.port,
@@ -246,12 +251,32 @@ def advisory_outcome(item: identify_items.Item, advisory: dict, *, stale_at: dat
         you_should_have=f"{item.display} {first_fixed} or later" if first_fixed else f"A supported, up-to-date version of {item.display}",
         cve_id=cve, cvss_score=score, cvss_vector=advisory.get("vector"), affected_range=ranged, first_fixed=first_fixed,
         why=advisory.get("description") or "A security problem is publicly known for this version.",
-        how_to_fix=(f"Update {item.display} to version {first_fixed} or later." if first_fixed else f"Update {item.display} to the latest supported version.") +
-                   " Then run the scan again.",
+        how_to_fix=(f"Update {item.display} to version {first_fixed} or later." if first_fixed else
+                    f"This version of {item.display} no longer receives fixes. Move to a supported version of {item.display}." if other_branch else
+                    f"Update {item.display} to the latest supported version.") + " Then run the scan again.",
         evidence=f"Your server reports {item.display} {item.version}.", caveat=caveat, sources=[advisory["source"]],
-        details={"reasons": reasons, "aliases": advisory.get("aliases", []), **({"data_date": stale_at.date().isoformat()} if stale_at else {}),
+        details={"reasons": reasons, "aliases": advisory.get("aliases", []), **({"fixed_on_other_branch": other_branch} if other_branch else {}), **({"data_date": stale_at.date().isoformat()} if stale_at else {}),
                  **({"setup": setup} if setup else {}), **({"distro": distro_details} if distro_details else {})})
     return finding, verdict["status"] if verdict["status"] in ("conditional", "applies") else "range"
+
+
+def _fix_is_on_another_branch(item, first_fixed: str) -> bool:
+    """True when the installed release is past its support (end-of-life data) and the first fixed version is not in that release."""
+    from datetime import date
+    from app.services import engine_eol
+    try:
+        eol, _ = engine_eol.load()
+    except (OSError, ValueError):
+        return False
+    version = str(item.version or "")
+    for slug in {str(item.key or "").lower(), str(item.display or "").lower()}:
+        row = engine_eol._branch_row(eol, slug, version)
+        if row is None:
+            continue
+        state = engine_eol.status(row, date.today())[0]
+        cycle = str(row["cycle"])
+        return state in (engine_eol.ENDED, engine_eol.PAID_ONLY) and not (first_fixed == cycle or first_fixed.startswith(cycle + "."))
+    return False
 
 
 def resolved_record(item: identify_items.Item, advisory: dict, dv) -> dict:

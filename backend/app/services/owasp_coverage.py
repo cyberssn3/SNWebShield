@@ -34,7 +34,7 @@ def _day(scan) -> str | None:
     return when.date().isoformat() if when else None
 
 
-def build(db, website_id: int) -> dict:
+def build(db, website_id: int, deep_available: bool = True) -> dict:
     data = load()
     latest, deep = _latest(db, website_id, False), _latest(db, website_id, True)
     zap_step = ((latest.result or {}).get("steps") or {}).get("zap") if latest else None
@@ -58,6 +58,8 @@ def build(db, website_id: int) -> dict:
                 checked += category["deep"]
             elif deep_cut:
                 notes.append(f"The Deep scan of {_day(deep)} did not finish, so its attack tests cannot be counted.")
+            elif not deep_available:
+                notes.append("Deep scan (coming soon) will test: " + ", ".join(category["deep"]).lower() + ".")
             else:
                 notes.append("Run a Deep scan to test: " + ", ".join(category["deep"]).lower() + ".")
         if not latest and not deep:

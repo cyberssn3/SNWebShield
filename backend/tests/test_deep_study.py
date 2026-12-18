@@ -154,3 +154,141 @@ def test_seeding_exists_only_in_the_study_tool_and_sends_through_the_same_proxy(
     assert deep_study.make_engine(3000) is not None and asyncio.run(deep_study.make_engine(3000).seed(Api(), None)) == 0
     truth = deep_study.load_truth("juice")
     assert truth["seed_requests"] and all(s["path"].startswith("/") and "://" not in s["path"].split("?")[0] for s in truth["seed_requests"])     # addresses on the target only
+
+
+def test_study_options_are_a_fixed_short_list_and_nothing_else_is_accepted(monkeypatch):
+    monkeypatch.setattr(deep_study, "study", lambda *a: pytest.fail("it must not run"))
+    assert deep_study.parse_options(["--vectors", "all", "--strength", "HIGH", "--threshold", "LOW", "--reach", "all", "--tag", "runB"]) == {
+        "vectors": "all", "strength": "HIGH", "threshold": "LOW", "reach": "all", "cap": "product", "heap": None, "tag": "runB"}
+    assert deep_study.parse_options([]) == deep_study.DEFAULT_OPTIONS
+    for bad in (["--host", "example.com"], ["--vectors"], ["--strength", "EXTREME"], ["--tag", "../x"], ["--tag", "a b"], ["--reach", "everything"]):
+        assert deep_study.parse_options(bad) is None
+    assert deep_study.main(["benchmark", "--strength", "EXTREME"]) == 2
+
+
+def test_the_lab_overrides_are_empty_in_the_product_and_put_back_after_a_study(monkeypatch):
+    from app.services import zap_deep
+    assert zap_deep.POLICY_OVERRIDE == {} and zap_deep.INJECTABLE == {}
+
+    async def fake(name, report_dir, options):
+        assert zap_deep.POLICY_OVERRIDE == {"attack_strength": "HIGH"} and zap_deep.INJECTABLE == {}   # the wider reach is added only after the self-test
+        raise RuntimeError("stop")
+    monkeypatch.setattr(deep_study, "_study", fake)
+    import asyncio
+    with pytest.raises(RuntimeError):
+        asyncio.run(deep_study.study("benchmark", options={"strength": "HIGH", "reach": "all"}))
+    assert zap_deep.POLICY_OVERRIDE == {} and zap_deep.INJECTABLE == {}
+
+
+def test_a_seed_can_carry_cookies_and_headers():
+    text = deep_study.raw_request({"method": "GET", "path": "/benchmark/x", "cookies": [["a", "1"], ["b", "2"]], "headers": [["Referer", "SafeText"]]}, "https")
+    assert "Referer: SafeText\r\n" in text and "Cookie: a=1; b=2\r\n" in text and text.endswith("\r\n\r\n")
+
+
+def test_lab_cap_is_an_option_applied_for_the_study_only_and_put_back(monkeypatch):
+    assert deep_study.parse_options(["--cap", "lab"])["cap"] == "lab"
+    assert deep_study.parse_options(["--cap", "999999"]) is None
+    assert deep_study.DEFAULT_OPTIONS["cap"] == "product"
+    before = egress_proxy.DEEP_MAX_CONNECTIONS
+    assert before == 60_000
+
+    async def fake(name, report_dir, options):
+        assert egress_proxy.DEEP_MAX_CONNECTIONS == deep_study.LAB_MAX_CONNECTIONS == 400_000
+        raise RuntimeError("stop")
+    monkeypatch.setattr(deep_study, "_study", fake)
+    with pytest.raises(RuntimeError):
+        asyncio.run(deep_study.study("benchmark", options={"cap": "lab"}))
+    assert egress_proxy.DEEP_MAX_CONNECTIONS == 60_000
+
+
+def test_plugin_requests_reads_zaps_progress_and_gives_nothing_when_unreadable():
+    progress = {"scanProgress": ["http://x", {"HostProcess": [{"Plugin": [{"id": "40018", "reqCount": "12"}, {"id": "6", "reqCount": 3}]}]}]}
+    assert deep_study.plugin_requests(progress) == {"40018": 12, "6": 3}
+    assert deep_study.plugin_requests({}) == {} and deep_study.plugin_requests({"scanProgress": "x"}) == {}
+
+
+def test_by_way_in_counts_found_over_vulnerable():
+    truth = {"tests": {"a": {"class": "xss", "vulnerable": True}, "b": {"class": "xss", "vulnerable": True},
+                       "c": {"class": "xss", "vulnerable": False}}, "vectors": {"a": ["form"], "b": ["form"], "c": ["form"]}}
+    assert deep_study.by_way_in({"xss": {"missed_cases": ["b"]}}, truth) == {"form": "1/2"}
+
+
+def test_the_product_cap_is_60000_in_a_fresh_process_whatever_the_study_option_says():
+    """The lab cap lives only in the study process's memory: a new process (as after a crash) always loads 60,000, and no file holds the value."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    code = ("import sys; from app.cli import deep_study; from app.services import egress_proxy; "
+            "print(egress_proxy.DEEP_MAX_CONNECTIONS, deep_study.parse_options(['--cap', 'lab'])['cap'])")
+    out = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, '.'); " + code], capture_output=True, text=True,
+                         cwd=Path(__file__).resolve().parents[1], timeout=60)
+    assert out.stdout.split() == ["60000", "lab"], out.stderr
+    app = Path(__file__).resolve().parents[1] / "app"
+    holders = [str(f.relative_to(app)) for f in app.rglob("*") if f.is_file() and f.suffix in (".py", ".json", ".env", ".toml", ".ini")
+               and "LAB_MAX_CONNECTIONS" in f.read_text(encoding="utf-8", errors="ignore")]
+    assert holders == [str(Path("cli") / "deep_study.py")]      # the only place that knows the lab cap is the dev-only study tool
+    assert "DEEP_MAX_CONNECTIONS = 60_000" in (app / "services" / "egress_proxy.py").read_text(encoding="utf-8")
+
+
+def test_heap_option_is_a_fixed_pair_and_only_changes_this_process(monkeypatch):
+    assert deep_study.parse_options(["--heap", "3072"])["heap"] == "3072"
+    assert deep_study.parse_options(["--heap", "99999"]) is None
+    assert settings.zap_heap_mb == 1024      # the product keeps 1 GB
+
+    async def fake(name, report_dir, options):
+        assert settings.zap_heap_mb == 2048 and deep_study.MACHINE["heap_mb"] == 2048 and deep_study.MACHINE["ram_total_mb"] > 0
+        raise RuntimeError("stop")
+    monkeypatch.setattr(deep_study, "_study", fake)
+    with pytest.raises(RuntimeError):
+        asyncio.run(deep_study.study("benchmark", options={"heap": "2048"}))
+    assert settings.zap_heap_mb == 1024
+
+
+def test_a_run_is_stopped_cleanly_when_free_memory_drops_below_1_gb(monkeypatch):
+    calls = []
+
+    class Api:
+        async def acall(self, *args, **kw):
+            calls.append(args)
+            return {}
+
+    async def long_attack(*a, **k):
+        await asyncio.sleep(60)
+    deep_study.MACHINE.clear()
+    monkeypatch.setattr(deep_study, "ram_mb", lambda: (16000, 500))
+    real_wait = asyncio.wait
+    monkeypatch.setattr(asyncio, "wait", lambda fs, timeout=None: real_wait(fs, timeout=0.05))
+    out = asyncio.run(deep_study._attack_with_counts(long_attack)(Api(), ["x"], None, 0, "p"))
+    assert out["cut"] == ["low_memory"] and "low_memory" in deep_study.MACHINE["stopped_for"]
+    assert ("ascan", "action", "stopAllScans") in calls
+
+
+def test_completeness_says_cap_reached_slept_or_complete(monkeypatch):
+    deep_study.MACHINE.clear()
+    cap = 60_000
+    assert deep_study.completeness("ok", {"proxy": {"allowed": 2000}}, cap) == "complete"
+    assert deep_study.completeness("ok", {"proxy": {"allowed": 60_000, "refused": 5}}, cap) == "incomplete (cap reached)"
+    assert deep_study.completeness("could_not_check", {"proxy": {"allowed": 10}, "reason": "api_unreachable"}, cap) == "incomplete (api_unreachable)"
+    deep_study.MACHINE["clock_jumps_s"] = [5400]
+    assert deep_study.completeness("ok", {"proxy": {"allowed": 10}}, cap).startswith("invalid")
+    deep_study.MACHINE.clear()
+
+
+def test_a_sleep_gap_is_recorded_as_a_clock_jump(monkeypatch):
+    deep_study.MACHINE.clear()
+    times = iter([0, 5400, 5405, 5410, 5415, 5420, 5425])
+    monkeypatch.setattr(deep_study.time, "time", lambda: next(times))
+    monkeypatch.setattr(deep_study, "ram_mb", lambda: (16000, 8000))
+
+    class Api:
+        async def acall(self, *a, **k):
+            return {}
+
+    async def attack(*a, **k):
+        await asyncio.sleep(0.3)
+        return {"targets_attacked": 1, "cut": []}
+    real_wait = asyncio.wait
+    monkeypatch.setattr(asyncio, "wait", lambda fs, timeout=None: real_wait(fs, timeout=0.1))
+    asyncio.run(deep_study._attack_with_counts(attack)(Api(), ["x"], None, 0, "p"))
+    assert deep_study.MACHINE["clock_jumps_s"][0] == 5400
+    deep_study.MACHINE.clear()

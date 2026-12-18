@@ -5,6 +5,7 @@
 export function deepView(scanNow) {
   const deep = scanNow?.deep;
   if (!deep) return { show: false, enabled: false, text: "", upgrade: false };
+  if (!deep.server_on && deep.engine_off) return { show: true, enabled: false, text: "Deep scan: not switched on here (ZAP is off)", upgrade: false };      // administrators only: the server says so only to them
   if (!deep.server_on) return { show: true, enabled: false, text: "Deep scan: coming soon", upgrade: false };      // before the plan: no upgrade offer for something that cannot be used yet
   if (!deep.plan_allows) return { show: true, enabled: false, text: "Deep scan: Pro and Business plans", upgrade: Boolean(deep.upgrade) };
   if (deep.remaining <= 0) return { show: true, enabled: false, text: `You've used today's Deep scan${deep.limit === 1 ? "" : "s"}`, upgrade: false };

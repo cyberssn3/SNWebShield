@@ -59,6 +59,34 @@ I looked for each owner's own statement. I could not open the three sites from t
    - A scan that did not finish is **"could not benchmark"**, never a score. Informational findings are not compared unless `--include-info`.
 4. Keep the saved reports: they show whether accuracy improves over time.
 
+## Deep scan (attack rules) on the OWASP Benchmark: two low scores explained (16 Dec 2026)
+Details and numbers: `docs/accuracy/DEEP_STUDY.md` and `docs/accuracy/DEEP_TUNING.md`. Lab only (127.0.0.1); nothing was tried on a real site.
+
+**XPath injection scores 0 of 15, although rule 90021 is installed.** Rule 90021 is **error-based only**. It sends three strings (`"'`, `<!--`, `]]>`)
+and reports only if the answer contains one of 29 known XPath-engine error texts (for example "XPathException", "org.apache.xpath.XPath") that the
+normal answer did not contain. It has no true/false comparison and no timing check, and it does not look at the HTTP status. The Benchmark XPath pages
+never show the engine's text: they answer with the generic "Error parsing XPath input" (HTTP 500) or an empty result, so none of the 29 texts ever
+appears. The injection itself is real: on `BenchmarkTest01316`, `2222` returns one employee, `' or '1'='1` returns another, `'` returns the generic error.
+Also, 2 of the 15 cases take the parameter **name** as their input (`BenchmarkTest00607`), which a scanner that changes values cannot reach, 2 are
+reachable only by cookie and 5 only by header. No add-on fixes this. A real site that prints a raw XPath error would be caught.
+A true/false (boolean) XPath check is a possible later idea (ROADMAP.md), not planned now.
+
+**Path traversal scores about 10%: mostly not detectable by reading responses.** The rule reports only when the answer shows a file's content.
+Of the 20 vulnerable cases in the sample:
+
+| What the case does with the file | Cases | A response-reading rule can see it? |
+|---|---|---|
+| Only checks whether it exists (`new File(path).exists()`) | 12 | No |
+| Only writes it (`FileOutputStream`) | 4 | No |
+| Reads it and prints it (`FileInputStream`) | 4 | Yes: 2 of 4 found in the first run; the other two need a cookie or header |
+
+So the ceiling for this technique on this sample is **about 20%** (4 of 20); the first run reached 10% (2 of 20). Example cases, probed on the lab:
+- `BenchmarkTest00619` (URL parameter, existence only): the answer for `C:\Windows\win.ini` and for the made-up `C:\nope\none.txt` is the same line
+  "Access to file: '...' created." followed by "And file already exists." / "But file doesn't exist yet." No file content.
+- `BenchmarkTest00785` (URL parameter, writes the file): an empty page with HTTP 200 whatever the value is.
+- `BenchmarkTest01496` (reads and prints): one of the cases ZAP did find.
+Finding the other 16 needs a different technique (comparing the "exists" lines), which no rule we allow does.
+
 ## Later (not built)
 Private lab targets (Metasploitable, DVWA, Juice Shop, old WordPress and old server builds on an isolated VirtualBox network) need an admin-only "lab mode" with an exception to the private-address rule. That needs an explicit change to `CLAUDE.md` and is postponed.
 

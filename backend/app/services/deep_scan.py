@@ -47,8 +47,11 @@ def status_for(db, plan: dict, account, website, since) -> dict:
     from app.services import scans
     limit = int(plan.get("deep_scans_per_day", 0)) if plan.get("deep_scan") else 0
     used = used_today(db, account, since) if limit else 0
-    return {"plan_allows": bool(plan.get("deep_scan")) and not scans.is_test_target(website), "server_on": available(account), "limit": limit,
+    on = available(account)
+    return {"plan_allows": bool(plan.get("deep_scan")) and not scans.is_test_target(website), "server_on": on, "limit": limit,
             "remaining": max(0, limit - used), "consent": consent_info(),
+            # only an administrator is told WHY it is off here; a customer only ever sees "coming soon"
+            "engine_off": bool(not on and getattr(account, "role", "") == "admin" and not (settings.zap_enabled and settings.zap_active_enabled)),
             "upgrade": limits.upgrade_helps(plan, "deep_scan") if not plan.get("deep_scan") else False}
 
 

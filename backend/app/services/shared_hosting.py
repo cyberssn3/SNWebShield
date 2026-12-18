@@ -97,6 +97,9 @@ def _software(finding) -> str | None:
 
 def is_host_managed(finding) -> bool:
     check = finding.check_id
+    if check == "tls:hostname-mismatch":      # the certificate is the host's own (its name is the server's name): the provider has to install yours
+        names = [str(n).lstrip("*.") for n in ((finding.details or {}).get("cert_names") or [])]
+        return bool(names) and provider_for(names) is not None
     if check.startswith("port:"):
         port = check.split(":", 1)[1]
         return port.isdigit() and int(port) in HOST_PORTS

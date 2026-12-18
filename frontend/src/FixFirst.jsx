@@ -14,7 +14,7 @@ export default function FixFirst({ findings, print = false }) {
     <ol className="sw-fixlist">{items.map(item => <li key={item.fingerprint} data-testid="fix-first-item">
       <span className={`sw-sev sev-${item.severity}`}>{SEVERITY_LABEL[item.severity]}</span>
       <div><b>{item.name || item.title}</b> <code>{item.cve}</code>
-        <small>{item.confirmed ? "Confirmed on your server" : "May apply to your server: check whether it does"}{item.epss ? ` · chance of exploitation in the next 30 days: ${item.epss}` : ""}{item.due ? ` · CISA asks to fix it by ${item.due}` : ""}{item.ransomware ? " · used in ransomware attacks" : ""}</small></div>
+        <small>{item.confirmed ? "Confirmed on your server" : "May apply to your server: check whether it does"}{item.epss ? ` · chance of exploitation in the next 30 days: ${item.epss}` : ""}{item.added ? ` · added to the CISA list on ${item.added}` : ""}{item.due ? ` · CISA asks to fix it by ${item.due}` : ""}{item.ransomware ? " · used in ransomware attacks" : ""}</small></div>
     </li>)}</ol>
   </section>;
 }

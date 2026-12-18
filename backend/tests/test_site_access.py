@@ -520,3 +520,40 @@ def test_a_port_recheck_needs_a_reachable_server_before_it_says_the_port_is_clos
     ctx = detect_runner.ScanContext(scan_id="r", domain="example.com", ip="127.0.0.1", sessions=SessionLocal, progress=lambda *a: None)
     asyncio.run(recheck.run(ctx, state, SimpleNamespace(check=lambda: None)))
     assert state.recheck["outcome"] == outcome
+
+
+# ---- maintenance decision: a title keyword alone is not enough; the evidence is kept; the note shows the title -----------------------------------
+
+BIG_SITE = "<html><head><title>Coming soon: new range</title></head><body>" + "<a href='/p'>product</a> " * 40 + "word " * 400 + "</body></html>"
+
+
+def test_a_page_whose_title_has_a_maintenance_word_but_is_a_full_site_is_a_real_page():
+    assert web_page.gate(page(200, body=BIG_SITE)) is None
+    short = "<html><head><title>Down for maintenance</title></head><body><h1>Back soon</h1><p>We are updating the site.</p></body></html>"
+    assert web_page.gate(page(200, body=short)) == "maintenance_page"
+
+
+def test_the_maintenance_facts_are_cut_and_cleaned_because_the_title_is_untrusted():
+    body = "<title>  Be back soon \x00\x1b[31m &lt;b&gt; " + "x" * 300 + "</title><p>hi</p>"
+    facts = web_page.page_facts(page(200, body=body))
+    assert len(facts["title"]) <= 80 and "\x00" not in facts["title"] and "\x1b" not in facts["title"]
+    assert facts["body_bytes"] == len(body) and facts["words"] >= 1 and facts["links"] == 0
+
+
+def test_the_note_names_the_title_the_decision_was_based_on():
+    from app.services import scan_notes
+    steps = {"page": {"state": "could_not_check", "reason": "maintenance_page", "status": 200,
+                      "maintenance": {"title": "Site under maintenance", "body_bytes": 800, "words": 20, "links": 0}}}
+    notes = scan_notes.build("example.com", ports_ok=True, open_ports=[1], probes=[], cdn=None, steps=steps)
+    assert any("its title is “Site under maintenance”" in n["text"] for n in notes)
+
+
+def test_refusing_sensitive_files_is_good_news_and_not_a_firewall_block():
+    from app.services import scan_notes
+    mostly = {p: 403 for p in ("/.env", "/.git/HEAD", "/wp-config.php.bak", "/.htpasswd", "/backup.zip", "/.DS_Store", "/server-status", "/phpinfo.php", "/.svn/entries")}
+    result = check(mostly)
+    assert result.refused >= 5 and result.reason() is None         # many refusals, but a random address was answered normally: nothing was blocked
+    steps = {"exposed": {"state": "ok", "refused": 3, "refused_paths": ["/.env", "/.git/HEAD", "/wp-config.php.bak"], "blocked": 0}}
+    notes = scan_notes.build("example.com", ports_ok=True, open_ports=[1], probes=[], cdn=None, steps=steps)
+    note = next(n for n in notes if n["kind"] == "refused")
+    assert note["tone"] == "good" and "/.env" in note["text"] and "firewall" not in note["text"] and not any(n["kind"] == "blocked" for n in notes)

@@ -18,6 +18,8 @@ from app.services import domains, ip_policy, pacer as pacing
 MAX_HOPS = 3
 REDIRECTS = (301, 302, 303, 307, 308)
 MAINTENANCE_TITLE = re.compile(r"<title[^>]*>[^<]{0,80}?(maintenance|be right back|be back soon|coming soon|temporarily unavailable)[^<]{0,80}</title>", re.I)
+TITLE = re.compile(r"<title[^>]*>(.{0,300}?)</title>", re.I | re.S)
+MAINTENANCE_MAX_WORDS, MAINTENANCE_MAX_LINKS = 150, 10      # a real maintenance page is short and has hardly any links; a full site with such a word in its title is not one
 LOGIN_PATH = re.compile(r"(log[-_]?in|sign[-_]?in|sso|auth|wp-login|password)", re.I)
 PASSWORD_FIELD = re.compile(r"""<input[^>]+type\s*=\s*["']?password""", re.I)
 SAFE_PATH = re.compile(r"^/[!-~]{0,500}$")
@@ -118,6 +120,27 @@ async def follow(page, *, host: str, ip: str, port: int, tls: bool, verified: st
     return out
 
 
+def page_facts(page) -> dict:
+    """What the maintenance decision was based on, kept with the scan so the decision can be checked later. The title comes from the website
+    (untrusted): it is cut, stripped of control characters and only ever shown as plain text."""
+    import html
+    body = getattr(page, "body", None) or ""
+    found = TITLE.search(body)
+    title = "".join(ch for ch in html.unescape(" ".join(found.group(1).split()) if found else "") if ch.isprintable())[:80]
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", body, flags=re.I | re.S)
+    words = len(re.sub(r"<[^>]+>", " ", text).split())
+    return {"title": title, "body_bytes": len(body), "words": words, "links": len(re.findall(r"<a\s[^>]*href", body, re.I))}
+
+
+def looks_like_maintenance(page) -> bool:
+    """A 200 answer counts as a maintenance page only when its title says so AND it is short with hardly any links. A keyword in the title alone is not enough."""
+    body = page.body or ""
+    if len(body) >= 20000 or not MAINTENANCE_TITLE.search(body):
+        return False
+    facts = page_facts(page)
+    return facts["words"] < MAINTENANCE_MAX_WORDS and facts["links"] < MAINTENANCE_MAX_LINKS
+
+
 def gate(page, stopped: str | None = None) -> str | None:
     """None when we saw a real page, else the reason we did not."""
     if page is None:
@@ -138,8 +161,7 @@ def gate(page, stopped: str | None = None) -> str | None:
         return "no_home_page"
     if status >= 400:
         return "server_error"
-    body = page.body or ""
-    if len(body) < 20000 and MAINTENANCE_TITLE.search(body):
+    if looks_like_maintenance(page):
         return "maintenance_page"
     return None
 

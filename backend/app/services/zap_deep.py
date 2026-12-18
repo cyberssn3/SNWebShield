@@ -19,6 +19,10 @@ RULES_PATH = Path(__file__).resolve().parent.parent / "data" / "zap" / "active_r
 MAX_RULE_MINUTES = 5
 DELAY_MS = 150
 THREADS_PER_HOST = 1       # the dev-only study tool may raise these two for a practice target on this computer; a product scan never does
+POLICY_OVERRIDE: dict = {}  # LAB ONLY (the tuning study): {"attack_strength": ..., "alert_threshold": ...}. Empty in the product: the policy file decides.
+INJECTABLE: dict = {}       # LAB ONLY: {"targets": int, "headers_all": bool} for the attack's reach. Empty in the product: ZAP's own defaults, which are read back and recorded.
+STRENGTHS = ("LOW", "MEDIUM", "HIGH", "INSANE")
+THRESHOLDS = ("LOW", "MEDIUM", "HIGH")
 
 
 def load_active(path: Path = RULES_PATH) -> dict:
@@ -50,6 +54,7 @@ async def configure_active(api: zap_runner.ZapApi, minutes: int) -> dict:
     policy = active["policy"]
     name = policy["name"]
     ids = rule_ids(active)
+    policy = {**policy, **POLICY_OVERRIDE}
     await api.acall("ascan", "action", "addScanPolicy", scanPolicyName=name, alertThreshold=policy["alert_threshold"],
                     attackStrength=policy["attack_strength"])
     await api.acall("ascan", "action", "disableAllScanners", scanPolicyName=name)
@@ -59,12 +64,27 @@ async def configure_active(api: zap_runner.ZapApi, minutes: int) -> dict:
                                 ("setOptionMaxScanDurationInMins", "Integer", max(1, minutes)),
                                 ("setOptionAllowAttackOnStart", "Boolean", "false")):
         await api.acall("ascan", "action", option, **{kind: value})
+    if INJECTABLE:
+        await api.acall("ascan", "action", "setOptionTargetParamsInjectable", Integer=INJECTABLE["targets"])
+        await api.acall("ascan", "action", "setOptionScanHeadersAllRequests", Boolean="true" if INJECTABLE.get("headers_all") else "false")
+    reach = await _reach(api)
     oast = await verify_no_callback_server(api)
     scanners = (await api.acall("ascan", "view", "scanners", scanPolicyName=name)).get("scanners")
     on = sorted((str(s.get("id")) for s in (scanners if isinstance(scanners, list) else []) if str(s.get("enabled")).lower() == "true"), key=int)
     if on != ids:
         raise zap_runner.ZapError("attack_rules_not_applied")
-    return {"policy": name, "rules": ids, "strength": policy["attack_strength"], "threshold": policy["alert_threshold"], "oast": oast}
+    return {"policy": name, "rules": ids, "strength": policy["attack_strength"], "threshold": policy["alert_threshold"], "oast": oast, "reach": reach}
+
+
+async def _reach(api: zap_runner.ZapApi) -> dict:
+    """What the attack reaches (bit 1 query, 2 form body, 4 URL path, 8 headers, 16 cookies, ...), read back from ZAP and recorded. Never stops the scan."""
+    reach = {}
+    for key, view in (("targets", "optionTargetParamsInjectable"), ("headers_all", "optionScanHeadersAllRequests")):
+        try:
+            reach[key] = (await api.acall("ascan", "view", view)).get(view)
+        except zap_runner.ZapError:
+            reach[key] = None
+    return reach
 
 
 async def attack(api: zap_runner.ZapApi, targets: list[str], guard, deadline: float, policy: str) -> dict:

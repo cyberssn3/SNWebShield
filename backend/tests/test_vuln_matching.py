@@ -234,3 +234,23 @@ def test_the_cut_off_at_fifty_is_stated_in_one_info_line_never_silent():
     found = ev.more_not_shown_finding(item(), 88)
     assert found.severity == "info" and not found.scored and "88 more known issues" in found.title and found.details["not_shown"] == 88
     assert found.check_id == "cve-more:openssh"
+
+
+# --- end-of-life software: "move to a supported version", not a fixed version from another branch -----------------------------------------------
+
+def php_finding(version, fixed):
+    vuln = nvd_vuln(vendor="php", product="php", ranges=[{"versionStartIncluding": "7.4.0", "versionEndExcluding": fixed}])
+    advisory = ev.normalize_nvd(nvd(vuln), "php", "php")["advisories"][0]
+    return ev.advisory_finding(item(version, key="php", port=443), advisory)
+
+
+def test_an_end_of_life_php_is_told_to_move_to_a_supported_version_not_to_another_branch():
+    found = php_finding("7.4.33", "8.2.35")
+    assert found.first_fixed is None and found.details["fixed_on_other_branch"] == "8.2.35"
+    assert "8.2.35" not in found.how_to_fix and "Move to a supported version of PHP" in found.how_to_fix
+    assert found.you_should_have == "A supported, up-to-date version of PHP"
+
+
+def test_a_fix_inside_the_same_release_is_still_named():
+    found = php_finding("7.4.20", "7.4.33")
+    assert found.first_fixed == "7.4.33" and "Update PHP to version 7.4.33 or later" in found.how_to_fix

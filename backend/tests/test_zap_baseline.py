@@ -527,3 +527,46 @@ def test_a_deep_scan_counts_requests_from_zap_not_from_the_history(ready):
     result = asyncio.run(eng.ZapBaselineEngine().run(ctx, SimpleNamespace(probes=[PROBE]), None))
     assert result.state == "ok", result.detail
     assert result.detail["requests_total"] == 12345 and result.detail["pages"] == 3
+
+
+def test_a_scan_that_did_not_end_ok_keeps_the_end_of_zaps_log_without_credential_lines(ready, tmp_path):
+    class LogDaemon(FakeDaemon):
+        def __init__(self, *a, **k):
+            self.api, self.version = object(), "2.17.1"
+            self.log_tail = "fine line\nX-ZAP-API-Key: abc123\ncookie: session=1\nlast line"
+
+    async def nothing(*a, **k):
+        pass
+
+    async def crawl(*a, **k):
+        return {"urls": 3, "cut": ["crawl_time_limit", "passive_rules_time_limit"]}
+
+    async def collect(*a, **k):
+        return {"findings": [], "alerts": 0, "dropped": 0, "unmapped_rules": []}
+
+    async def sent(api, guard=None, seen=None):
+        seen.update(["http://shop.example/1"])
+        return {"GET": 3}
+    ready.setattr(zap_runner, "ZapDaemon", LogDaemon)
+    ready.setattr(eng.ZapBaselineEngine, "proxy_factory", staticmethod(FakeProxy))
+    FakeProxy.summary_value = {"allowed": 3, "refused": 0, "refused_reasons": {}}
+    for name, fn in (("configure", nothing), ("crawl", crawl), ("collect", collect), ("request_methods", sent)):
+        ready.setattr(eng, name, fn)
+    ready.setattr(eng.ZapBaselineEngine, "narrow", nothing)
+    result = run()
+    assert result.state == "could_not_check" and result.detail["zap_log"].endswith("t.zap.log")
+    text = open(result.detail["zap_log"], encoding="utf-8").read()
+    assert "fine line" in text and "last line" in text and "abc123" not in text and "session=1" not in text
+
+
+def test_a_scan_that_ended_ok_keeps_no_zap_log(ready):
+    result = scan(ready)
+    assert result.state == "ok" and "zap_log" not in result.detail
+
+
+def test_the_log_reader_keeps_only_the_end_and_removes_credential_lines(tmp_path):
+    path = tmp_path / "zap.log"
+    path.write_text("\n".join(["old line %d" % i for i in range(5000)] + ["Authorization: Bearer abc", "newest"]), encoding="utf-8")
+    text = zap_runner.read_log_tail(path, limit=2000)
+    assert "newest" in text and "abc" not in text and "old line 0" not in text and len(text) < 2600
+    assert zap_runner.read_log_tail(tmp_path / "missing.log") == ""
