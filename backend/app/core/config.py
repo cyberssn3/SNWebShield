@@ -156,6 +156,7 @@ class Settings(BaseSettings):
     billing_retention_years: int = Field(default=8, ge=1, le=20)      # [RETENTION - confirm with CA]
     billing_grace_days: int = Field(default=7, ge=0, le=30)          # after a failed payment: reminders on day 1, 4 and 7, then back to Free
     plan_choice_days: int = Field(default=7, ge=1, le=60)            # time to choose which websites stay active after the plan drops
+    beta_pro_until: str = ""                            # BETA_PRO_UNTIL=2027-03-31: until the end of that day (UTC) accounts on the Free plan get Pro limits (Deep scan stays off). Empty or not a date = no beta.
     billing_enabled: bool = False                       # BILLING_ENABLED=false: no NEW checkouts or plan changes; cancel, reconcile and webhooks still work
     billing_reconcile_seconds: int = Field(default=300, ge=60, le=3600)
     billing_seller_name: str = "SNIT"

@@ -5,3 +5,4 @@ import file from "../../../backend/app/brand.json" with { type: "json" };
 export const BRAND = typeof __BRAND__ !== "undefined" ? __BRAND__ : file;   // eslint-disable-line no-undef
 export const BRAND_NAME = BRAND.name;
 export const BRAND_SHORT = BRAND.short;
+export const IS_BETA = true;      // the public beta: the "Beta" tag next to the name. Set to false when the beta ends.

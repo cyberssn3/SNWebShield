@@ -39,6 +39,16 @@ export function categoryText(category) {
   return { grade: category.grade, text: category.problems ? `${category.problems} to fix` : "nothing found" };
 }
 
+// The beta trial: what the account gets and until when. "" when the account is not in the beta.
+export function betaNotice(plan) {
+  const beta = plan?.beta;
+  if (!beta?.until) return "";
+  const end = new Date(new Date(beta.until).getTime() - 1);      // the server gives the first moment after the last day
+  if (Number.isNaN(end.getTime())) return "";
+  const day = end.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return `Beta: you have Pro scanning limits (daily scans, more manual scans) until ${day}. After that your ${beta.own_plan} plan applies again. Your websites and reports stay.`;
+}
+
 // What the grade covers, in one sentence: the areas judged, the areas we could not check, and what is outside every grade. Never "all clear" for an area not looked at.
 export function gradeCoverage(summary) {
   const areas = (summary?.categories || []).filter(c => c.status);

@@ -22,7 +22,7 @@ DEFAULT_HOURS = {"weekly": 168, "daily": 24}
 
 
 def interval_seconds(account: Admin) -> int:
-    plan = plans.get(account.plan)
+    plan = plans.for_account(account)
     hours = plan.get("scan_interval_hours") or DEFAULT_HOURS.get(plan.get("automatic_scan"), 168)
     return int(hours) * 3600
 

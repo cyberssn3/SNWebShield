@@ -82,7 +82,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}<meta name="theme-colo
 
 function header(c) {
   return `<a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><a class="brand" href="/">${SHIELD}<span>${esc(c.product)}</span></a>
+<header class="top"><div class="wrap"><a class="brand" href="/">${SHIELD}<span>${esc(c.product)}</span>${c.beta ? '<span class="beta-tag">Beta</span>' : ""}</a>
 <nav class="main" aria-label="Main"><a class="link" href="/#how">How it works</a><a class="link" href="/#pricing">Pricing</a><a class="link" href="/#faq">FAQ</a>
 <a class="link" href="${APP_PATH}">Log in</a><a class="btn small" href="${APP_PATH}#/signup">Sign up free</a>
 <button id="theme" class="theme-btn" type="button" aria-label="Switch theme" title="Switch theme">${MOON}</button></nav></div></header>`;
@@ -148,7 +148,7 @@ function landingBody(c, domain, view, gstMode) {
 <p class="promise">We only scan websites you own. Ownership is verified before every scan.</p></div></section>
 <section class="block alt" id="pillars"><div class="wrap"><div class="section-head"><h2>Four things, done well</h2><p>One place to watch, detect, validate and report on your website’s security.</p></div><div class="grid four">${cards}</div></div></section>
 <section class="block" id="how"><div class="wrap"><div class="section-head"><h2>How it works</h2><p>From sign-up to your first report in a few minutes.</p></div><div class="grid steps">${steps}</div></div></section>
-<section class="block alt" id="pricing"><div class="wrap"><div class="section-head"><h2>Simple pricing</h2><p>Start free. Upgrade when you need more websites or daily scans.</p></div>
+<section class="block alt" id="pricing"><div class="wrap"><div class="section-head"><h2>Simple pricing</h2><p>Start free. Upgrade when you need more websites or daily scans.</p>${c.beta ? '<p class="beta-note" data-testid="beta-note">Public beta: while it runs, every free account scans with Pro limits (daily scans, more manual scans). Payments are not switched on yet.</p>' : ""}</div>
 <div class="billing" role="group" aria-label="Billing period"><button type="button" data-billing-btn="monthly" aria-pressed="true">Monthly</button><button type="button" data-billing-btn="yearly" aria-pressed="false">Yearly · 2 months free</button></div>
 <div class="grid plans">${plans}</div>
 <p class="fine">Prices in Indian rupees.${gstMode === "none" ? "" : ` ${esc(gstNote(gstMode) || "")}.`} Cancel any time. Paid plans open when payments go live.</p></div></section>

@@ -143,3 +143,12 @@ test("the /scanner page names the User-Agent, lists only public scanner addresse
   const config = readFileSync(new URL("../../backend/app/core/config.py", import.meta.url), "utf-8");
   assert.match(config, /app_version: str = "0\.1\.0"/);      // the page's default version is the backend's
 });
+
+test("the landing page and every page header carry the Beta tag and the beta pricing note while the beta runs", () => {
+  const pages = build();
+  assert.match(pages["index.html"], /<span class="beta-tag">Beta<\/span>/);
+  assert.match(pages["index.html"], /data-testid="beta-note"[^>]*>Public beta: while it runs, every free account scans with Pro limits/);
+  assert.match(pages["privacy/index.html"], /<span class="beta-tag">Beta<\/span>/);
+  const off = buildSite({ config: { ...config, beta: false }, plans, css, domain: "cyberssn.com" });
+  assert.ok(!off["index.html"].includes('class="beta-tag"') && !off["index.html"].includes('data-testid="beta-note"'));
+});

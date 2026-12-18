@@ -84,7 +84,7 @@ def record_consent(db, scan, account) -> DeepScanConsent:
 
 def still_allowed(db, scan, owner) -> str | None:
     """Re-checked when the scan starts (the plan or the switch may have changed since it was requested): a reason, or None."""
-    if not plans.get(owner.plan).get("deep_scan"):
+    if not plans.for_account(owner).get("deep_scan"):
         return "plan_changed"
     if not available(owner):
         return "not_switched_on"

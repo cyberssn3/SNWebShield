@@ -214,7 +214,7 @@ def _audit_bypass(db, website: Website, account: Admin, scan_id: str, kind: str)
 def scan_now_status(db, website: Website, account: Admin) -> dict:
     """What the Scan now button shows: whether it may be used, how many scans are left today, and why not."""
     now = utc_now()
-    plan = plans.get(account.plan)
+    plan = plans.for_account(account)
     limit = int(plan.get("manual_scans_per_day", 0))
     scope = plan.get("manual_scans_per", "account")
     since = _day_start(now)
@@ -260,7 +260,7 @@ def request_manual_scan(db, website: Website, account: Admin, scan_type: str = "
     """The Scan now button. Returns (scan, status_after, already_running). Limits come from plans.json.
 
     A "deep" scan (attack requests) also needs this scan's own consent and a free Deep scan for today."""
-    plan = plans.get(account.plan)
+    plan = plans.for_account(account)
     if scan_type == "deep":
         deep_used = _count_events(db, "deep_scan_requested", since=_day_start(utc_now()), actor_id=account.id)
         deep_scan.check_request(plan, website, consent_version, deep_used, account)
@@ -382,7 +382,7 @@ def request_recheck(db, website: Website, account: Admin, fingerprint: str):
     if existing:
         raise HTTPException(409, {"code": "scan_running", "message": "A scan is already running for this website. Wait for it to finish, then try again."})
     now = utc_now()
-    plan = plans.get(account.plan)
+    plan = plans.for_account(account)
     allowance = int(plan.get("rechecks_per_day", 0))
     unlimited = environment.unlimited_scans()
     if unlimited and (until := _gap_until(db, website, now)) is not None:
@@ -711,7 +711,7 @@ def execute(scan_id: str, token: str, *, resolve=ip_policy.resolve_public, verif
                 return "refused"
             if scan.scan_type == "full":  # re-checked at run time: the plan may have changed since it was requested
                 try:
-                    full_ok = bool(plans.get(owner.plan).get("full_port_scan")) and not is_test_target(website)
+                    full_ok = bool(plans.for_account(owner).get("full_port_scan")) and not is_test_target(website)
                 except HTTPException:
                     full_ok = False
                 if not full_ok:

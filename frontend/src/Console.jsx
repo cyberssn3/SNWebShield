@@ -43,7 +43,7 @@ import PillarCards from "./PillarCards.jsx";
 import ReportsOverview from "./ReportsOverview.jsx";
 import { EmptyState, Skeleton } from "./Placeholders.jsx";
 import { parseHash, scheduleText, uptimeView } from "./lib/monitor.js";
-import { certificateView, gradeView, notScoredText, scanDuration, TABS } from "./lib/report.js";
+import { betaNotice, certificateView, gradeView, notScoredText, scanDuration, TABS } from "./lib/report.js";
 import { isFriendlyLimit, scanNowText } from "./lib/detect.js";
 import { BRAND_NAME } from "./lib/brand.js";
 
@@ -589,6 +589,7 @@ export default function Console({ account, onLogout }) {
           <button className="alert-action" onClick={load}>Try again</button></div>}
         {notice && <div className="sw-notice" role="status" data-testid="notice"><CheckCircle2 size={16} />{notice}
           <button className="icon-button" aria-label="Dismiss" onClick={() => setNotice("")}><X size={14} /></button></div>}
+        {betaNotice(plan) && <div className="sw-notice" role="status" data-testid="beta-notice">{betaNotice(plan)}</div>}
         {plan?.unlimited_scans && <div className="sw-dev-banner" role="status" data-testid="dev-limits-off">Development mode: daily scan limits are off</div>}
         <BillingBanner billing={billing} onOpen={() => { go("settings"); setTimeout(() => document.getElementById("billing")?.scrollIntoView(), 50); }} />
         <UpgradeNotice detail={limit} onClose={() => setLimit(null)} onUpgrade={() => { setLimit(null); go("settings"); }} />

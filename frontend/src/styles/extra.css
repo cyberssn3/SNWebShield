@@ -37,6 +37,7 @@ button:disabled { opacity: 0.6; }
 .sw-logo-mark { flex-shrink: 0; }
 .sw-logo-text { display: flex; flex-direction: column; line-height: 1.1; }
 .sw-logo-name { font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
+.sw-beta-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; vertical-align: middle; opacity: 0.85; }
 .sw-logo-caption { margin-top: 4px; font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.14em; color: var(--muted); }
 .sidebar .sw-logo-name, .auth-visual .sw-logo-name { color: #fff; }
 .sidebar .sw-logo-caption, .auth-visual .sw-logo-caption { color: #9fb2cf; }

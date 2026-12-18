@@ -25,7 +25,7 @@ class PreferenceChange(BaseModel):
 @router.get("/alerts/preferences")
 def read_preferences(account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
     from app.services import mailer
-    return {"alerts": alerts.preferences(db, account), "email_included": "email" in plans.get(account.plan).get("alerts", ["email"]),
+    return {"alerts": alerts.preferences(db, account), "email_included": "email" in plans.for_account(account).get("alerts", ["email"]),
             "delivery": mailer.channel(), "email": account.email}
 
 

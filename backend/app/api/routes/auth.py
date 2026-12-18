@@ -469,7 +469,7 @@ def get_admin_profile(current: Admin = Depends(get_current_account)) -> Admin:
 def my_plan(current: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
     from sqlalchemy import func
     from app.models.website import Website
-    plan = plans.get(current.plan)
+    plan = plans.for_account(current)
     used = db.scalar(select(func.count()).select_from(Website).where(
         Website.owner_id == current.id, Website.removed_at.is_(None))) or 0
     return {**plan, "websites_used": used, "unlimited_scans": environment.unlimited_scans()}

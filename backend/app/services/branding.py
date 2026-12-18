@@ -29,7 +29,7 @@ class BrandingError(ValueError):
 
 
 def included(account: Admin) -> bool:
-    return "white_label" in plans.get(account.plan).get("report", [])
+    return "white_label" in plans.for_account(account).get("report", [])
 
 
 def _clean_png(data: bytes) -> tuple[bytes, tuple[int, int]] | None:

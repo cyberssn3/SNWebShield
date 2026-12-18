@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 import { resultBanner, tidyPlurals, uniqueNotes } from "../src/lib/detect.js";
 import { changesText, productGroups, productGroupTitle } from "../src/lib/findings.js";
-import { categoryText, gradeCoverage } from "../src/lib/report.js";
+import { betaNotice, categoryText, gradeCoverage } from "../src/lib/report.js";
 import { coverageView } from "../src/lib/coverage.js";
 import { healthLines } from "../src/lib/health.js";
 
@@ -91,4 +91,17 @@ test("the grade says which areas it covers and never counts an area we could not
   assert.match(text, /without logging in/);
   assert.equal(gradeCoverage({ score: null, not_scored: "x", categories: cats }), "");
   assert.equal(gradeCoverage({ score: 80, categories: [] }), "");
+});
+
+test("the beta notice names the last day and what applies after it, and is empty outside the beta", () => {
+  const plan = { label: "Pro trial (beta)", beta: { until: "2027-04-01T00:00:00+00:00", own_plan: "Free" } };
+  assert.match(betaNotice(plan), /until 31 March 2027\. After that your Free plan applies again/);
+  assert.equal(betaNotice({ label: "Free" }), "");
+  assert.equal(betaNotice(null), "");
+  assert.equal(betaNotice({ beta: { until: "not a date", own_plan: "Free" } }), "");
+});
+
+test("the Beta tag sits next to the name in the app and on the site", () => {
+  assert.match(read("Logo.jsx"), /IS_BETA && <span className="sw-beta-tag"/);
+  assert.match(read("Console.jsx"), /betaNotice\(plan\) && <div/);
 });
