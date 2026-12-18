@@ -77,4 +77,7 @@ a customer scan really gets; runs with an unlimited cap are optional later, on t
 | Connection cap | 60,000 (unchanged) | the real customer budget |
 
 Every value is read back from ZAP and must match, or the scan stops. These are **provisional**: the reduced study (cross-site scripting, SQL injection
-and command injection rules only; strength MEDIUM and HIGH; cap 60,000) decides whether they stay.
+and command injection rules only; strength MEDIUM, ZAP's normal order against the round-based order; cap 60,000) decides whether they stay.
+
+**URL path (16) excluded; 0/25 in a partial run; to be re-tested later on the VPS.** (Owner decision, 18 Dec 2026: keep reach 47 for the product and for the reduced study.)
+The A2 gain in command injection (7/20 to 13/20) came from seeding every way in (`vectors=all`), not from URL path: A2 used ZAP's default reach 35, which has no URL path bit.
