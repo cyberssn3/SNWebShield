@@ -37,6 +37,15 @@
       {"where": "header", "name": "x-generator", "pattern": "Drupal", "version": "Drupal (\\d[\\d.]*)"},
       {"where": "header", "name": "x-drupal-cache", "pattern": "."},
       {"where": "html", "pattern": "/sites/default/files/|Drupal\\.settings"}]},
+    {"name": "Handlebars", "category": "JavaScript library", "rules": [
+      {"where": "script", "pattern": "handlebars", "version": "handlebars(?:\\.runtime)?[-.@/v]+(\\d+\\.\\d+(?:\\.\\d+)?)"}]},
+    {"name": "DOMPurify", "category": "JavaScript library", "rules": [
+      {"where": "script", "pattern": "dompurify|purify(?:\\.min)?\\.js", "version": "(?:dompurify|purify)[-.@/v]+(\\d+\\.\\d+(?:\\.\\d+)?)"}]},
+    {"name": "Axios", "category": "JavaScript library", "rules": [
+      {"where": "script", "pattern": "axios", "version": "axios[-.@/v]+(\\d+\\.\\d+(?:\\.\\d+)?)"}]},
+    {"name": "Underscore", "category": "JavaScript library", "rules": [
+      {"where": "script", "pattern": "underscore(?:-min)?\\.js|underscore[@/]", "version": "underscore[-@/v]+(\\d+\\.\\d+(?:\\.\\d+)?)"}]},
+
     {"name": "GitHub Pages", "category": "Static hosting", "rules": [
       {"where": "header", "name": "x-github-request-id", "pattern": "."},
       {"where": "header", "name": "server", "pattern": "^GitHub\\.com$"}]},
