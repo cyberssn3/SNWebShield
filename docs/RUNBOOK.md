@@ -86,3 +86,12 @@ Create a new one as above, and ask customers to make a new Slack address (the ol
 - After restoring a backup, start the app. Within 10 minutes the monitor deletes again every account in that file. Check the log for "Account deletion failed".
 - Keep database backups no longer than 30 days.
 - Staff accounts cannot delete themselves; another administrator deactivates them.
+
+## Two tests that can fail under load
+`scripts\test-full.ps1` runs the backend suite in parallel. Under heavy load (6 workers while ZAP or other programs run) two tests failed once and passed
+alone and in the fresh-clone check:
+- `tests/test_findings_lifecycle.py::test_a_recheck_of_a_server_that_does_not_answer_is_never_fixed_even_on_a_well_known_port`
+- `tests/test_run_folder_scripts.py::test_a_wrong_password_stops_before_the_app_is_stopped_or_the_database_copied`
+
+If either fails, run it alone first (`pytest <the test id>`). If it fails again on its own, or fails a second time under load, it is a real problem to fix
+(owner rule, 18 Dec 2026): do not just re-run until green.

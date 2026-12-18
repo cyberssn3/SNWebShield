@@ -269,3 +269,7 @@ def test_a_pass_whose_fingerprint_cannot_be_made_is_not_a_pass(monkeypatch):
     result = st._finish({}, [])
     assert result["ok"] is False and "fingerprint" in result["failed"]
     st.reset()
+
+
+def test_the_active_check_needs_a_real_attack_not_almost_nothing():
+    assert st.MIN_ATTACK_REQUESTS >= 100

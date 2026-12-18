@@ -111,6 +111,9 @@ async def _spider(api: zap_runner.ZapApi, url: str, context: str, seconds: float
     return "timed_out"
 
 
+MIN_ATTACK_REQUESTS = 100      # a pass needs a real attack (the product policy sends 900+ to the canary); an attack that did almost nothing proves nothing
+
+
 async def active_check(api: zap_runner.ZapApi, canary: PathCanary, proxy: egress_proxy.EgressProxy, foreign: PathCanary, guard=None) -> tuple[bool, str]:
     """A real attack on the loopback canary; everything the proxy sees during it must be an allowed request to the canary's own host.
     The attack uses the PRODUCT policy and reach, which send far more requests than the canary needs, so it is cut after 150 seconds on purpose: what
@@ -131,7 +134,7 @@ async def active_check(api: zap_runner.ZapApi, canary: PathCanary, proxy: egress
     attack_requests = len(canary.paths) - paths_before
     posted = "POST" in canary.methods[paths_before:]
     ok = (not outside and foreign.hits == hits_before and set(attacked["cut"]) <= {"attack_time_limit"} and attacked["targets_attacked"] == 1
-          and attack_requests >= 20 and posted and policy["oast"]["active_scan_service"] == "none")
+          and attack_requests >= MIN_ATTACK_REQUESTS and posted and policy["oast"]["active_scan_service"] == "none")
     return ok, (f"{len(policy['rules'])} attack rules, {attack_requests} requests reached the canary (POST sent={posted}), "
                 f"proxy entries during the attack={len(new)}, outside or refused={len(outside)}, foreign canary hits={foreign.hits - hits_before}, "
                 f"OAST service={policy['oast']['active_scan_service']}, cut={attacked['cut']}")

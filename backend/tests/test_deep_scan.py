@@ -352,3 +352,10 @@ def test_only_an_administrator_is_told_that_the_engine_is_off(monkeypatch):
     monkeypatch.setattr(settings, "deep_scan_enabled", False)
     monkeypatch.setattr(settings, "environment", "production")
     assert deep_scan.status_for(None, plan, admin, site, None)["engine_off"] is False
+
+
+def test_every_bit_of_the_product_reach_is_a_named_zap_setting():
+    names = zap_deep.REACH_BITS
+    assert zap_deep.PRODUCT_REACH["targets"] == 47 == names["query string"] + names["form body"] + names["cookies"] + names["headers"] + names["plain body"]
+    assert names["URL path"] & zap_deep.PRODUCT_REACH["targets"] == 0        # left out on purpose
+    assert sum(names.values()) == 63 and 47 | 16 == 63                       # no bit is unnamed

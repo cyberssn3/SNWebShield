@@ -21,9 +21,12 @@ DELAY_MS = 150
 THREADS_PER_HOST = 1       # the dev-only study tool may raise these two for a practice target on this computer; a product scan never does
 POLICY_OVERRIDE: dict = {}  # LAB ONLY (the tuning study): {"attack_strength": ..., "alert_threshold": ...}. Empty in the product: the policy file decides.
 INJECTABLE: dict = {}       # LAB ONLY: {"targets": int, "headers_all": bool} replaces PRODUCT_REACH for a study run. Empty in the product.
-# PROVISIONAL default reach (owner decision 18 Dec 2026): ZAP's own default (35 = query, form body and the kinds we have not named) plus cookies (4)
-# and headers (8), and headers on every request. The value ZAP reports back must equal this exactly, or the scan stops.
-PRODUCT_REACH = {"targets": 47, "headers_all": True}
+# PROVISIONAL default reach (owner decision 18 Dec 2026). Every bit is named in ZAP 2.17.1's own source (org.parosproxy.paros.core.scanner.ScannerParam):
+#   1 TARGET_QUERYSTRING  2 TARGET_POSTDATA (form body)  4 TARGET_COOKIE  8 TARGET_HTTPHEADERS  16 TARGET_URLPATH  32 TARGET_PLAINBODY (a body that is not a form)
+# ZAP's own default is 35 (1 + 2 + 32). We add cookies (4) and headers (8) = 47, with headers on every request. URL-path attacks (16) are left out: they
+# multiply requests for little gain. The value ZAP reports back must equal this exactly, or the scan stops.
+REACH_BITS = {"query string": 1, "form body": 2, "cookies": 4, "headers": 8, "URL path": 16, "plain body": 32}
+PRODUCT_REACH = {"targets": 1 | 2 | 4 | 8 | 32, "headers_all": True}
 RULES_ONLY: set = set()    # LAB ONLY (the tuning study): attack-rule classes to keep, e.g. {"xss", "sql_injection"}. Empty in the product: every allowed rule.
 STRENGTHS = ("LOW", "MEDIUM", "HIGH", "INSANE")
 THRESHOLDS = ("LOW", "MEDIUM", "HIGH")
