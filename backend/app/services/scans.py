@@ -733,7 +733,7 @@ def execute(scan_id: str, token: str, *, resolve=ip_policy.resolve_public, verif
                 return "incomplete"
             override = website.hosting_override
             ready = (website.id, website.domain, addresses[0], scan.scan_type,
-                     {"ownership": reason, "all_addresses": addresses[:8]})
+                     {"ownership": reason, "all_addresses": addresses[:8]}, ownership.proven_by_record(db, website))
         except Exception as error:
             db.rollback()
             failure_log.record("scan-worker", "prepare_scan", error, scan_id=scan_id)
@@ -744,7 +744,7 @@ def execute(scan_id: str, token: str, *, resolve=ip_policy.resolve_public, verif
                 failure_log.record("scan-worker", "finish_scan", second, scan_id=scan_id)
             return "incomplete"
 
-    website_id, domain, ip, scan_type, meta = ready
+    website_id, domain, ip, scan_type, meta, proven = ready
     if detect is None:
         if scan_type == "recheck":
             from app.services import recheck
@@ -753,7 +753,7 @@ def execute(scan_id: str, token: str, *, resolve=ip_policy.resolve_public, verif
             detect = detect_runner.run
     state = detect_runner.ScanState(began=began)
     state.timings["prepare"] = {"start": 0.0, "seconds": round(time.monotonic() - began, 1)}      # ownership check and address look-up
-    ctx = detect_runner.ScanContext(scan_id=scan_id, domain=domain, ip=ip, scan_type=scan_type, hosting_override=override,
+    ctx = detect_runner.ScanContext(scan_id=scan_id, domain=domain, ip=ip, scan_type=scan_type, hosting_override=override, nuclei_allowed=proven,
                                     progress=lambda step, message: _write_progress(scan_id, token, step, message), resolve=resolve)
     guard = ScanGuard(scan_id, token, deadline)
     try:

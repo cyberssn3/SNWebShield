@@ -345,6 +345,10 @@ class NucleiEngine(engines.Engine):
     async def run(self, ctx, state, guard) -> engines.EngineResult:
         if not settings.nuclei_enabled:
             return engines.EngineResult("skipped", [], {"reason": "disabled"})
+        if not getattr(ctx, "nuclei_allowed", False):
+            # SECURITY RULE (owner decision 18 Dec 2026): Nuclei runs only on websites verified by a DNS TXT record, a file or a meta tag. A website an
+            # administrator verified by hand (24 hours, development only) gets the standard scan without it, and the report says so.
+            return engines.EngineResult("skipped", [], {"reason": "not_proven_by_record"})
         if ctx.domain in settings.approved_test_targets or settings.test_target_disabled(ctx.domain):
             # The public test targets (scanme.nmap.org, ...) only permit port scanners. Template checks never run on them; verified customer websites keep them.
             return engines.EngineResult("skipped", [], {"reason": "test_target"})

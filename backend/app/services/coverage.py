@@ -25,6 +25,7 @@ REASONS = {
     "not_wordpress": "this is not a WordPress site",
     "disabled": "this extra check is switched off",
     "test_target": "extra template checks are not run on test targets",
+    "not_proven_by_record": "extra template checks only run on websites verified by a DNS record, a file or a meta tag, and this one was verified by hand",
     "not_installed": "this extra check is not installed",
     "selftest_starting": "this extra check was still testing itself when the scan ran",
     "selftest_failed": "this extra check failed its self-test, so it was not used",

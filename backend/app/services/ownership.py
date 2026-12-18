@@ -361,6 +361,23 @@ def covering_website(db, website: Website) -> Website | None:
     return None
 
 
+PROVEN_METHODS = ("dns", "file", "meta")
+
+
+def proven_by_record(db, website: Website) -> bool:
+    """True only when ownership was proven by a DNS TXT record, a file or a meta tag (not by an administrator by hand, not a test target). A website that is
+    covered by a verified parent counts only when the parent itself was proven that way. Anything unknown is False (fail closed). Used to decide whether the
+    Nuclei template checks may run."""
+    if website.verification_status != "verified":
+        return False
+    if website.verification_method in PROVEN_METHODS:
+        return True
+    if website.verification_method == "parent":
+        parent = covering_website(db, website)
+        return bool(parent is not None and parent.verification_method in PROVEN_METHODS)
+    return False
+
+
 def record(website: Website, result: CheckResult, now=None) -> None:
     now = now or utc_now()
     website.verification_result = {**result.as_dict(), "checked_at": now.isoformat()}
