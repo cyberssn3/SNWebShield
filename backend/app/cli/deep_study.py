@@ -139,7 +139,8 @@ def audit(name: str, action: str, detail: dict) -> None:
         db.commit()
 
 
-DEFAULT_OPTIONS = {"vectors": "forms", "strength": None, "threshold": None, "reach": "default", "cap": "product", "heap": None, "tag": ""}
+DEFAULT_OPTIONS = {"vectors": "forms", "strength": None, "threshold": None, "reach": "default", "cap": "product", "heap": None, "rules": "all", "tag": ""}
+CORE3 = {"xss", "sql_injection", "command_injection"}
 LAB_MAX_CONNECTIONS = 400_000      # LAB ONLY (127.0.0.1): the product keeps egress_proxy.DEEP_MAX_CONNECTIONS (60,000)
 ALL_REACH = {"targets": 31, "headers_all": True}      # query, form body, cookies, headers, URL path (the five input kinds ZAP can attack)
 
@@ -147,7 +148,7 @@ ALL_REACH = {"targets": 31, "headers_all": True}      # query, form body, cookie
 def parse_options(args: list[str]) -> dict | None:
     """Only these fixed options, each with a fixed set of values. Anything else: None (refused)."""
     options, i = dict(DEFAULT_OPTIONS), 0
-    allowed = {"--vectors": ("forms", "all"), "--strength": zap_deep.STRENGTHS, "--threshold": zap_deep.THRESHOLDS, "--reach": ("default", "all"), "--cap": ("product", "lab"), "--heap": ("2048", "3072")}
+    allowed = {"--vectors": ("forms", "all"), "--strength": zap_deep.STRENGTHS, "--threshold": zap_deep.THRESHOLDS, "--reach": ("default", "all"), "--cap": ("product", "lab"), "--heap": ("2048", "3072"), "--rules": ("all", "core3")}
     while i < len(args):
         key = args[i]
         if i + 1 >= len(args):
@@ -181,6 +182,7 @@ async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None =
             zap_deep.POLICY_OVERRIDE["attack_strength"] = options["strength"]
         if options["threshold"]:
             zap_deep.POLICY_OVERRIDE["alert_threshold"] = options["threshold"]
+        zap_deep.RULES_ONLY.clear()
         zap_deep.INJECTABLE.clear()      # the wider reach is switched on only AFTER the self-test (its 3-minute attack check is sized for the default reach)
         return await _study(name, report_dir, options)
     finally:
@@ -190,6 +192,7 @@ async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None =
         zap_deep.POLICY_OVERRIDE.update(saved[5])
         zap_deep.INJECTABLE.clear()
         zap_deep.INJECTABLE.update(saved[6])
+        zap_deep.RULES_ONLY.clear()
         egress_proxy.DEEP_MAX_CONNECTIONS, zap_deep.attack, settings.zap_heap_mb = saved[7], saved[8], saved[9]
         PLUGIN_REQUESTS.clear()
 
@@ -322,6 +325,8 @@ async def _study(name: str, report_dir: Path, options: dict) -> Path:
             raise zap_study.Refused(f"the ZAP self-test failed: {check['failed']}")
         if options["reach"] == "all":
             zap_deep.INJECTABLE.update(ALL_REACH)
+        if options["rules"] == "core3":      # the reduced study: only cross-site scripting, SQL injection and command injection rules attack
+            zap_deep.RULES_ONLY.update(CORE3)
         scan_id = f"deepstudy-{uuid4().hex[:12]}"
         audit(name, "deep_study_started", {"study_id": scan_id, "port": target["port"], "attack_rules": zap_deep.rule_ids()})
         truth = load_truth(name)
@@ -368,7 +373,7 @@ def main(argv=None) -> int:
     options = parse_options(args[1:]) if args else None
     if not args or args[0] not in TARGETS or options is None:
         print(f"deep_study takes one target name, one of: {', '.join(TARGETS)} (the targets are fixed), then only these options: "
-              "--vectors forms|all, --strength LOW|MEDIUM|HIGH|INSANE, --threshold LOW|MEDIUM|HIGH, --reach default|all, --cap product|lab, --heap 2048|3072, --tag <word>.")
+              "--vectors forms|all, --strength LOW|MEDIUM|HIGH|INSANE, --threshold LOW|MEDIUM|HIGH, --reach default|all, --cap product|lab, --heap 2048|3072, --rules all|core3, --tag <word>.")
         return 2
     try:
         path = asyncio.run(study(args[0], REPORT_DIR, options))

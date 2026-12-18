@@ -66,3 +66,15 @@ slept or froze during the run"); (3) the study runs from here use the **product 
 a customer scan really gets; runs with an unlimited cap are optional later, on the launch server.
 
 (Results of B3 = strength LOW / threshold MEDIUM, C3 = strength MEDIUM, D3 = strength HIGH, E3 = threshold LOW follow when they finish.)
+
+## Provisional default for the Deep scan (owner decision, 18 Dec 2026; the customer switch stays OFF)
+
+| Setting | Value | Why |
+|---|---|---|
+| Attack strength | MEDIUM | the study's A2 and B runs used LOW; the reduced study compares MEDIUM and HIGH |
+| Alert threshold | MEDIUM | zero false positives so far at MEDIUM |
+| Reach | **47** = ZAP's default 35 (query string 1 + form body 2 + plain body 32) plus cookies 4 and headers 8, with headers on every request; URL path (16) left out | Bits named from ZAP 2.17.1's own `ScannerParam` class. A2 showed ZAP's default does not attack cookies or headers (0/14 and 0/26); a wider reach reached them in run B (cookie 4/14, header 6/26; B used 31 = 1+2+4+8+16, which has the URL path but not the plain body). 47 itself has not been run yet; the reduced study runs it |
+| Connection cap | 60,000 (unchanged) | the real customer budget |
+
+Every value is read back from ZAP and must match, or the scan stops. These are **provisional**: the reduced study (cross-site scripting, SQL injection
+and command injection rules only; strength MEDIUM and HIGH; cap 60,000) decides whether they stay.

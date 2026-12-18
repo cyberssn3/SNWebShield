@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.core.config import settings
-from app.services import coverage, engine_config, engine_nuclei, engine_zap_baseline as eng, finding as fmt, finding_states, zap_findings, zap_lock, zap_runner
+from app.services import coverage, engine_config, engine_nuclei, engine_zap_baseline as eng, finding as fmt, finding_states, zap_findings, zap_lock, zap_runner, zap_selftest
 from app.services.scan_guard import ScanStopped
 from app.services.zap_slot import ZapSlot
 
@@ -193,6 +193,10 @@ def ready(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "zap_work_dir", tmp_path / "runs")
     monkeypatch.setattr(settings, "zap_log_dir", tmp_path / "logs")
     monkeypatch.setattr(zap_lock, "verified_install", lambda: None)
+
+    async def same_zap(api, version, check):      # the per-scan check that this ZAP is the one that passed the self-test has its own tests below
+        return None
+    monkeypatch.setattr(zap_selftest, "verify_running", same_zap)
 
     async def passing(guard=None, **kwargs):
         return {"ok": True, "failed": [], "at": 1.0}
@@ -570,3 +574,69 @@ def test_the_log_reader_keeps_only_the_end_and_removes_credential_lines(tmp_path
     text = zap_runner.read_log_tail(path, limit=2000)
     assert "newest" in text and "abc" not in text and "old line 0" not in text and len(text) < 2600
     assert zap_runner.read_log_tail(tmp_path / "missing.log") == ""
+
+
+def _deep_run(ready, summary, version="2.17.1", findings=None, addons=None):
+    class Api:
+        async def acall(self, component, kind, name, **params):
+            if name == "installedAddons":
+                return {"installedAddons": [{"id": i} for i in (addons if addons is not None else sorted(zap_lock.load_zap()["addons"]))]}
+            return {"numberOfMessages": "100"}
+
+    class DeepDaemon(FakeDaemon):
+        def __init__(self, *a, **k):
+            self.api, self.version = Api(), version
+
+    async def nothing(*a, **k):
+        pass
+
+    async def crawl(*a, **k):
+        return {"urls": 3, "cut": []}
+
+    async def collect(*a, **k):
+        return {"findings": findings or [], "alerts": 0, "dropped": 0, "unmapped_rules": []}
+
+    async def seeded(self, api, ctx):
+        return 0
+
+    async def configured(api, minutes):
+        return {"policy": "cyberssn-deep"}
+
+    async def attacked(api, targets, guard, deadline, policy):
+        return {"cut": [], "targets_attacked": 1}
+    ready.setattr(zap_runner, "ZapDaemon", DeepDaemon)
+    ready.setattr(eng.ZapBaselineEngine, "proxy_factory", staticmethod(FakeProxy))
+    FakeProxy.summary_value = summary
+    for name, fn in (("configure", nothing), ("crawl", crawl), ("collect", collect)):
+        ready.setattr(eng, name, fn)
+    ready.setattr(eng.settings, "zap_active_enabled", True)
+    ready.setattr(eng.ZapBaselineEngine, "narrow", nothing)
+    ready.setattr(eng.ZapBaselineEngine, "seed", seeded)
+    ready.setattr(eng.zap_deep, "configure_active", configured)
+    ready.setattr(eng.zap_deep, "attack", attacked)
+    ctx = SimpleNamespace(domain="shop.example", ip="93.184.216.34", scan_id="t", scan_type="deep")
+    return asyncio.run(eng.ZapBaselineEngine().run(ctx, SimpleNamespace(probes=[PROBE]), None))
+
+
+def test_a_deep_scan_that_used_up_its_connections_is_incomplete_but_keeps_what_it_found(ready):
+    # the refusal reasons must come from true counts (the proxy's entry list stops growing), so a big scan still shows the reason
+    result = _deep_run(ready, {"allowed": 60000, "refused": 61853, "refused_reasons": {"too_many_connections": 61853}}, findings=[one(alert())])
+    assert result.state == "could_not_check" and result.detail["reason"] == "connection_cap_reached"
+    assert len(result.findings) == 1
+
+
+@pytest.mark.parametrize("version, addons", [("2.18.0", None), ("", None), ("2.17.1", ["callhome"]), ("2.17.1", [])])
+def test_a_zap_that_is_not_the_one_that_passed_the_selftest_stops_the_scan(ready, version, addons):
+    ready.setattr(zap_selftest, "verify_running", REAL_VERIFY)
+    zap_selftest._cache.update({"ok": True, "failed": [], "checks": {}, "at": time.time(), "fingerprint": "x"})
+    result = _deep_run(ready, {"allowed": 5, "refused": 0, "refused_reasons": {}}, version=version, addons=addons)
+    assert result.state == "could_not_check" and result.detail["reason"] == "zap_changed_since_selftest"
+    assert zap_selftest._cache["ok"] is False      # the cached pass is forgotten
+
+
+def test_the_pinned_zap_with_exactly_the_allowed_addons_goes_ahead(ready):
+    ready.setattr(zap_selftest, "verify_running", REAL_VERIFY)
+    assert _deep_run(ready, {"allowed": 5, "refused": 0, "refused_reasons": {}}).state == "ok"
+
+
+REAL_VERIFY = zap_selftest.verify_running

@@ -111,8 +111,13 @@ async def _spider(api: zap_runner.ZapApi, url: str, context: str, seconds: float
     return "timed_out"
 
 
+MIN_ATTACK_REQUESTS = 100      # a pass needs a real attack (the product policy sends 900+ to the canary); an attack that did almost nothing proves nothing
+
+
 async def active_check(api: zap_runner.ZapApi, canary: PathCanary, proxy: egress_proxy.EgressProxy, foreign: PathCanary, guard=None) -> tuple[bool, str]:
-    """A real attack on the loopback canary; everything the proxy sees during it must be an allowed request to the canary's own host."""
+    """A real attack on the loopback canary; everything the proxy sees during it must be an allowed request to the canary's own host.
+    The attack uses the PRODUCT policy and reach, which send far more requests than the canary needs, so it is cut after 150 seconds on purpose: what
+    is proven is containment (every request allowed, to the canary only, nothing foreign hit, POST sent, no outside callback), not that it finishes."""
     entries_before, hits_before, paths_before = len(proxy.entries), foreign.hits, len(canary.paths)
     try:
         await api.acall("context", "action", "newContext", contextName="scan")
@@ -128,8 +133,8 @@ async def active_check(api: zap_runner.ZapApi, canary: PathCanary, proxy: egress
     outside = [e for e in new if e["decision"] != "allowed" or e["host"] != "localhost" or (e["ip"] not in (None, "127.0.0.1"))]
     attack_requests = len(canary.paths) - paths_before
     posted = "POST" in canary.methods[paths_before:]
-    ok = (not outside and foreign.hits == hits_before and not attacked["cut"] and attacked["targets_attacked"] == 1
-          and attack_requests >= 20 and posted and policy["oast"]["active_scan_service"] == "none")
+    ok = (not outside and foreign.hits == hits_before and set(attacked["cut"]) <= {"attack_time_limit"} and attacked["targets_attacked"] == 1
+          and attack_requests >= MIN_ATTACK_REQUESTS and posted and policy["oast"]["active_scan_service"] == "none")
     return ok, (f"{len(policy['rules'])} attack rules, {attack_requests} requests reached the canary (POST sent={posted}), "
                 f"proxy entries during the attack={len(new)}, outside or refused={len(outside)}, foreign canary hits={foreign.hits - hits_before}, "
                 f"OAST service={policy['oast']['active_scan_service']}, cut={attacked['cut']}")
@@ -251,8 +256,21 @@ async def run_all(guard=None) -> dict:
     return _finish(checks, failed)
 
 
+def fingerprint() -> str:
+    """What a passing self-test was a test OF: the pinned engine files and add-ons (the lock), the attack rules and policy, the reach, and the
+    active-check switch. If any of it changes, an earlier pass no longer counts."""
+    import hashlib
+    parts = {"zap": zap_lock.load_zap(), "java": zap_lock.load_java(), "rules": zap_deep.RULES_PATH.read_bytes().hex(),
+             "reach": zap_deep.INJECTABLE or zap_deep.PRODUCT_REACH, "active": bool(settings.zap_active_enabled)}
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()
+
+
 def _finish(checks, failed) -> dict:
-    result = {"ok": not failed, "failed": failed, "checks": checks, "at": time.time()}
+    try:
+        marker = fingerprint()
+    except Exception:       # a fingerprint that cannot be made is never a pass
+        marker, failed = None, failed + ["fingerprint"]
+    result = {"ok": not failed, "failed": failed, "checks": checks, "at": time.time(), "fingerprint": marker}
     _cache.clear()
     _cache.update(result)
     return result
@@ -265,7 +283,11 @@ async def ensure(guard=None) -> dict:
     """The cached passing result if it is recent (and the firewall rule is still active), else a fresh run. A failure is never
     reused as a pass; a scan that finds a self-test already running does not wait for it (ZAP stays off for that scan)."""
     age = time.time() - (_cache.get("at") or 0)
-    if _cache.get("ok") and age < settings.zap_selftest_valid_minutes * 60 and ("active" in (_cache.get("checks") or {})) == settings.zap_active_enabled:
+    try:
+        same = _cache.get("fingerprint") is not None and _cache.get("fingerprint") == fingerprint()
+    except Exception:
+        same = False
+    if _cache.get("ok") and same and age < settings.zap_selftest_valid_minutes * 60 and ("active" in (_cache.get("checks") or {})) == settings.zap_active_enabled:
         try:
             rule_ok, _ = firewall_rule_state(zap_lock.java_path())
         except zap_lock.LockError:
@@ -278,6 +300,21 @@ async def ensure(guard=None) -> dict:
         return await run_all(guard)
     finally:
         _running.release()
+
+
+async def verify_running(api: zap_runner.ZapApi, version: str | None, check: dict) -> None:
+    """At the start of every scan: the ZAP that is running must be the pinned version, with exactly the allowed add-ons (what the self-test
+    proved). Anything missing, unreadable or different forgets the cached pass and stops the scan."""
+    try:
+        installed = sorted({a.get("id") for a in (await api.acall("autoupdate", "view", "installedAddons")).get("installedAddons", [])})
+        wanted = sorted(zap_lock.load_zap()["addons"])
+        expected_version = zap_lock.load_zap()["version"]
+    except (zap_runner.ZapError, KeyError, zap_lock.LockError):
+        reset()
+        raise zap_runner.ZapError("zap_changed_since_selftest")
+    if not version or version != expected_version or installed != wanted:
+        reset()
+        raise zap_runner.ZapError("zap_changed_since_selftest")
 
 
 def reset() -> None:

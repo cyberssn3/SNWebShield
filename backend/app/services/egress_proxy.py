@@ -56,6 +56,7 @@ class EgressProxy:
         self.entries: list[dict] = []
         self.max_connections = max_connections
         self.totals = {"allowed": 0, "refused": 0}      # true counts: `entries` stops growing at MAX_LOG_ENTRIES
+        self.reason_totals: dict = {}                   # true counts of each refusal reason (the entries list is capped, so it cannot be used for this)
         self.connections = 0
         self.bytes_total = 0
         self.port = 0
@@ -103,6 +104,8 @@ class EgressProxy:
         entry = {"time": datetime.now(timezone.utc).isoformat(timespec="milliseconds"), "scan": self.scan_id,
                  "method": method[:12], "host": host[:120], "port": port, "decision": decision, "reason": reason, "ip": ip}
         self.totals[decision] = self.totals.get(decision, 0) + 1
+        if decision == "refused":
+            self.reason_totals[reason] = self.reason_totals.get(reason, 0) + 1
         if len(self.entries) < MAX_LOG_ENTRIES:
             self.entries.append(entry)
         if self._log_file is not None:
@@ -111,10 +114,7 @@ class EgressProxy:
 
     def summary(self) -> dict:
         allowed = [e for e in self.entries if e["decision"] == "allowed"]
-        refused = [e for e in self.entries if e["decision"] == "refused"]
-        reasons: dict = {}
-        for e in refused:
-            reasons[e["reason"]] = reasons.get(e["reason"], 0) + 1
+        reasons = dict(self.reason_totals)
         return {"allowed": self.totals["allowed"], "refused": self.totals["refused"], "refused_reasons": reasons,
                 "ips_contacted": sorted({e["ip"] for e in allowed if e["ip"]}), "hosts_allowed": sorted({e["host"] for e in allowed}),
                 "bytes": self.bytes_total}
