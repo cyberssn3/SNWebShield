@@ -52,6 +52,20 @@ Daily after that: `sudo bash /opt/cyberssn/deploy/ec2/update.sh` updates to the 
 - **ZAP stays OFF on Linux:** its own Java has only a Windows pin. A Linux pin is added only when Deep scan is planned (`ROADMAP.md`).
 - Both engines stay behind the per-scan egress proxy, whatever the OS.
 
+### Launch-day test of the engine egress check (we run it together on the instance)
+
+Needs Nuclei installed (pinned) and `egress.sh` applied. "Self-test" below means (as the service user, from `/opt/cyberssn/backend`):
+`sudo -u cyberssn HOME=/var/lib/cyberssn .venv/bin/python -m app.services.nuclei_selftest` (its `firewall` line is the one that matters). A real scan also re-reads the firewall part every time, so a refused Nuclei shows up as "could not check", never as clean.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | `sudo bash /opt/cyberssn/deploy/ec2/verify-egress.sh; cat /run/cyberssn/egress-state` | a line `nuclei ok <seconds> active`, a `ruleset_sha256` line, the file owned by root (`ls -l /run/cyberssn`). `sudo -u cyberssn touch /run/cyberssn/x` must say **Permission denied**. The self-test's `firewall` check is **ok** and Nuclei shows as available. |
+| 2 | Remove the rule: `sudo nft delete table inet cyberssn_egress` | Within 90 seconds (the verifier runs every 30) the file says `nuclei fail <seconds> rule_missing` (or `ruleset_changed`). The self-test's `firewall` check **fails** and Nuclei is refused. |
+| 3 | Put the rule back (`sudo bash /opt/cyberssn/deploy/ec2/egress.sh`), confirm step 1 again, then stop the verifier: `sudo systemctl stop cyberssn-egress-verify.timer` and wait **100 seconds** | The file's time stamp is now more than 90 seconds old. The self-test's `firewall` check **fails** (old file) and Nuclei is refused, although the rule itself is still in place. |
+| 4 | Restore everything: `sudo bash /opt/cyberssn/deploy/ec2/egress.sh && sudo systemctl start cyberssn-egress-verify.timer && sudo bash /opt/cyberssn/deploy/ec2/verify-egress.sh` | `nuclei ok ... active` again, the self-test's `firewall` check is **ok**, Nuclei available. |
+
+If any step does not behave as written, stop and send me the output (no `.env` contents): the check is meant to fail closed, so a surprise in the "ok" direction is the serious one.
+
 ## 5. Not yet done (later)
 
 - A full script/style Content-Security-Policy (needs a browser test: the landing page has small inline scripts). Today Nginx sends `frame-ancestors`, `base-uri`, `form-action`, `object-src`, HSTS and the other headers.
