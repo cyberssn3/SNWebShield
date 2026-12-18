@@ -139,7 +139,7 @@ def audit(name: str, action: str, detail: dict) -> None:
         db.commit()
 
 
-DEFAULT_OPTIONS = {"vectors": "forms", "strength": None, "threshold": None, "reach": "default", "cap": "product", "heap": None, "rules": "all", "tag": ""}
+DEFAULT_OPTIONS = {"vectors": "forms", "strength": None, "threshold": None, "reach": "default", "cap": "product", "heap": None, "rules": "all", "order": "normal", "tag": ""}
 CORE3 = {"xss", "sql_injection", "command_injection"}
 LAB_MAX_CONNECTIONS = 400_000      # LAB ONLY (127.0.0.1): the product keeps egress_proxy.DEEP_MAX_CONNECTIONS (60,000)
 ALL_REACH = {"targets": 31, "headers_all": True}      # query, form body, cookies, headers, URL path (the five input kinds ZAP can attack)
@@ -148,7 +148,7 @@ ALL_REACH = {"targets": 31, "headers_all": True}      # query, form body, cookie
 def parse_options(args: list[str]) -> dict | None:
     """Only these fixed options, each with a fixed set of values. Anything else: None (refused)."""
     options, i = dict(DEFAULT_OPTIONS), 0
-    allowed = {"--vectors": ("forms", "all"), "--strength": zap_deep.STRENGTHS, "--threshold": zap_deep.THRESHOLDS, "--reach": ("default", "all"), "--cap": ("product", "lab"), "--heap": ("2048", "3072"), "--rules": ("all", "core3")}
+    allowed = {"--vectors": ("forms", "all"), "--strength": zap_deep.STRENGTHS, "--threshold": zap_deep.THRESHOLDS, "--reach": ("default", "all"), "--cap": ("product", "lab"), "--heap": ("2048", "3072"), "--rules": ("all", "core3"), "--order": ("normal", "rounds")}
     while i < len(args):
         key = args[i]
         if i + 1 >= len(args):
@@ -176,7 +176,7 @@ async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None =
             settings.zap_heap_mb = int(options["heap"])      # this process only; the product keeps its own setting
         if options["cap"] == "lab":
             egress_proxy.DEEP_MAX_CONNECTIONS = LAB_MAX_CONNECTIONS
-        zap_deep.attack = _attack_with_counts(saved[8])
+        zap_deep.attack = _attack_with_counts(_attack_in_rounds(saved[8]) if options["order"] == "rounds" else saved[8])
         zap_deep.POLICY_OVERRIDE.clear()
         if options["strength"]:
             zap_deep.POLICY_OVERRIDE["attack_strength"] = options["strength"]
@@ -195,6 +195,7 @@ async def study(name: str, report_dir: Path = REPORT_DIR, options: dict | None =
         zap_deep.RULES_ONLY.clear()
         egress_proxy.DEEP_MAX_CONNECTIONS, zap_deep.attack, settings.zap_heap_mb = saved[7], saved[8], saved[9]
         PLUGIN_REQUESTS.clear()
+        ROUNDS_LOG.clear()
 
 
 MACHINE: dict = {}              # heap and RAM facts for the report (study only)
@@ -351,7 +352,7 @@ async def _study(name: str, report_dir: Path, options: dict) -> Path:
     report = {"target": target["title"], "study_id": scan_id, "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
               "state": result.state, "detail": {k: v for k, v in result.detail.items() if k != "proxy_log"},
               "alerts_by_rule": _count_rules(engine.raw), "score": score(engine.raw, truth), "lab_seeding": bool((truth or {}).get("seed_requests")), "options": {**options, "max_connections": egress_proxy.DEEP_MAX_CONNECTIONS}, "machine": dict(MACHINE), "completeness": completeness(result.state, result.detail, egress_proxy.DEEP_MAX_CONNECTIONS), "by_way_in": by_way_in((score(engine.raw, truth) or {}).get("classes", {}), truth),
-              "requests_by_rule": dict(PLUGIN_REQUESTS), "requests_by_class": requests_by_class(), "alerts": engine.raw}
+              "requests_by_rule": dict(PLUGIN_REQUESTS), "rounds": list(ROUNDS_LOG), "requests_by_class": requests_by_class(), "alerts": engine.raw}
     report_dir.mkdir(parents=True, exist_ok=True)
     path = report_dir / f"{datetime.now(UTC).date().isoformat()}-deep-{name}{'-' + options['tag'] if options['tag'] else ''}.json"
     path.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -373,7 +374,7 @@ def main(argv=None) -> int:
     options = parse_options(args[1:]) if args else None
     if not args or args[0] not in TARGETS or options is None:
         print(f"deep_study takes one target name, one of: {', '.join(TARGETS)} (the targets are fixed), then only these options: "
-              "--vectors forms|all, --strength LOW|MEDIUM|HIGH|INSANE, --threshold LOW|MEDIUM|HIGH, --reach default|all, --cap product|lab, --heap 2048|3072, --rules all|core3, --tag <word>.")
+              "--vectors forms|all, --strength LOW|MEDIUM|HIGH|INSANE, --threshold LOW|MEDIUM|HIGH, --reach default|all, --cap product|lab, --heap 2048|3072, --rules all|core3, --order normal|rounds, --tag <word>.")
         return 2
     try:
         path = asyncio.run(study(args[0], REPORT_DIR, options))
@@ -386,3 +387,41 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# The round-based order (STUDY ONLY, the product is unchanged): the best rule of each class first, then the rest, so a small budget is not all spent on the first rules ZAP happens to run.
+ROUNDS = (
+    ("round 1: the main rule of each class", ("40012", "40018", "90020")),                       # reflected cross-site scripting, SQL injection, OS command injection
+    ("round 2: stored cross-site scripting and command injection (timing)", ("40014", "40016", "40017", "90037")),
+    ("round 3: database-specific SQL injection", ("40019", "40020", "40021", "40022", "40027")),
+)
+ROUNDS_LOG: list = []      # per round: the rules, requests ZAP says they sent, and how it ended (study only)
+
+
+def split_rounds(enabled: list[str]) -> list[tuple[str, list[str]]]:
+    """The rounds with only the rules that are switched on in the policy; any enabled rule not named above goes last, so nothing is dropped."""
+    named = {r for _, ids in ROUNDS for r in ids}
+    out = [(name, [r for r in ids if r in enabled]) for name, ids in ROUNDS]
+    rest = [r for r in enabled if r not in named]
+    if rest:
+        out.append(("last round: all other enabled rules", rest))
+    return [(n, ids) for n, ids in out if ids]
+
+
+def _attack_in_rounds(real):
+    """Study only: runs the real attack once per round, with only that round's rules switched on in the policy. Each round is a short scan."""
+    async def wrapper(api, targets, guard, deadline, policy):
+        scanners = (await api.acall("ascan", "view", "scanners", scanPolicyName=policy)).get("scanners") or []
+        enabled = [str(x.get("id")) for x in scanners if str(x.get("enabled")).lower() == "true"]
+        ran, cut = 0, set()
+        for name, ids in split_rounds(enabled):
+            await api.acall("ascan", "action", "disableAllScanners", scanPolicyName=policy)
+            await api.acall("ascan", "action", "enableScanners", ids=",".join(ids), scanPolicyName=policy)
+            result = await real(api, targets, guard, deadline, policy)
+            ran = max(ran, result["targets_attacked"])
+            cut |= set(result["cut"])
+            ROUNDS_LOG.append({"round": name, "rules": ids, "requests": {r: PLUGIN_REQUESTS.get(r, 0) for r in ids}, "cut": result["cut"]})
+            if cut:      # the time ran out or the run was stopped: later rounds would not get a fair share either
+                break
+        return {"targets_attacked": ran, "cut": sorted(cut)}
+    return wrapper

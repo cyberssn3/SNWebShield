@@ -159,7 +159,7 @@ def test_seeding_exists_only_in_the_study_tool_and_sends_through_the_same_proxy(
 def test_study_options_are_a_fixed_short_list_and_nothing_else_is_accepted(monkeypatch):
     monkeypatch.setattr(deep_study, "study", lambda *a: pytest.fail("it must not run"))
     assert deep_study.parse_options(["--vectors", "all", "--strength", "HIGH", "--threshold", "LOW", "--reach", "all", "--tag", "runB"]) == {
-        "vectors": "all", "strength": "HIGH", "threshold": "LOW", "reach": "all", "cap": "product", "heap": None, "rules": "all", "tag": "runB"}
+        "vectors": "all", "strength": "HIGH", "threshold": "LOW", "reach": "all", "cap": "product", "heap": None, "rules": "all", "order": "normal", "tag": "runB"}
     assert deep_study.parse_options([]) == deep_study.DEFAULT_OPTIONS
     for bad in (["--host", "example.com"], ["--vectors"], ["--strength", "EXTREME"], ["--tag", "../x"], ["--tag", "a b"], ["--reach", "everything"]):
         assert deep_study.parse_options(bad) is None
@@ -312,3 +312,38 @@ def test_core3_keeps_only_xss_sql_and_command_injection_rules_and_is_lab_only(mo
     except Exception:
         pass      # the fake answers nothing back: only what was switched on matters here
     assert api.ids and {zap_deep.rule_class(i) for i in api.ids} == {"xss", "sql_injection", "command_injection"}
+
+
+def test_the_order_option_accepts_only_normal_or_rounds():
+    assert deep_study.parse_options(["--order", "rounds"])["order"] == "rounds"
+    assert deep_study.parse_options([])["order"] == "normal"
+    assert deep_study.parse_options(["--order", "random"]) is None
+
+
+def test_rounds_put_the_main_rule_of_each_class_first_and_drop_nothing():
+    enabled = ["40012", "40014", "40016", "40017", "40018", "40019", "40020", "40021", "40022", "40027", "90020", "90037", "99999"]
+    rounds = deep_study.split_rounds(enabled)
+    assert rounds[0][1] == ["40012", "40018", "90020"]
+    assert [r for _, ids in rounds for r in ids].count("99999") == 1 and sorted(r for _, ids in rounds for r in ids) == sorted(enabled)
+    assert deep_study.split_rounds(["40018"]) == [(deep_study.ROUNDS[0][0], ["40018"])]
+
+
+def test_the_round_wrapper_switches_only_each_rounds_rules_on_and_stops_after_a_cut():
+    import asyncio
+    calls, seen = [], []
+
+    class Api:
+        async def acall(self, kind, mode, name, **kw):
+            calls.append((name, kw.get("ids")))
+            if name == "scanners":
+                return {"scanners": [{"id": i, "enabled": "true"} for i in ("40012", "40018", "90020", "40014", "40019")]}
+            return {}
+
+    async def real(api, targets, guard, deadline, policy):
+        seen.append([c[1] for c in calls if c[0] == "enableScanners"][-1])
+        return {"targets_attacked": 1, "cut": ["attack_time_limit"] if len(seen) == 2 else []}
+
+    deep_study.ROUNDS_LOG.clear()
+    out = asyncio.run(deep_study._attack_in_rounds(real)(Api(), ["http://x"], None, 0, "p"))
+    assert seen == ["40012,40018,90020", "40014"] and out["cut"] == ["attack_time_limit"] and len(deep_study.ROUNDS_LOG) == 2
+    deep_study.ROUNDS_LOG.clear()
