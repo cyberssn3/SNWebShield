@@ -12,3 +12,5 @@ backend/app/data/zap/** -text
 deploy/ec2/*.service text eol=lf
 deploy/ec2/*.timer text eol=lf
 deploy/ec2/*.conf text eol=lf
+
+.env.production.example text eol=lf
