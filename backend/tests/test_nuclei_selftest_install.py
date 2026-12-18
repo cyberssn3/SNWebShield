@@ -65,12 +65,72 @@ def test_an_unreadable_firewall_fails_closed(monkeypatch):
     assert st.firewall_rule_state(BINARY) == (False, "firewall_unreadable")
 
 
-def test_on_linux_the_marker_rule_is_required_and_its_absence_fails(monkeypatch):
-    monkeypatch.setattr(st.shutil, "which", lambda name: "/usr/sbin/" + name)
-    netsh(monkeypatch, "table inet filter { chain output { } }", platform="linux")
-    assert st.firewall_rule_state(BINARY) == (False, "rule_missing")
-    netsh(monkeypatch, f'table inet filter {{ chain output {{ meta skuid 998 oif != "lo" drop comment "{st.LINUX_MARKER}" }} }}', platform="linux")
+NOW = 1_800_000_000
+HASH = "a" * 64
+
+
+def state_text(verdict="ok", reason="active", stamp=NOW - 10, engine="nuclei", digest=HASH):
+    return f"# cyberssn-egress-state v1\nruleset_sha256 {digest}\n{engine} {verdict} {stamp} {reason}\nzap fail {stamp} not_installed\n"
+
+
+def facts(**over):
+    base = {"file_uid": 0, "folder_uid": 0, "file_mode": 0o100644, "folder_mode": 0o040755, "we_can_write": False, "text": state_text()}
+    base.update(over)
+    return base
+
+
+def test_on_linux_a_fresh_root_owned_ok_line_with_a_ruleset_hash_passes():
+    assert st.judge_egress_state(facts(), "nuclei", NOW) == (True, "active")
+
+
+@pytest.mark.parametrize("problem", [
+    None,                                                          # missing or unreadable
+    facts(file_uid=998), facts(folder_uid=998),                    # not owned by root (the service user's own file is never trusted)
+    facts(file_mode=0o100664), facts(file_mode=0o100646),          # writable by a group or by anyone
+    facts(folder_mode=0o040775), facts(folder_mode=0o040757),
+    facts(we_can_write=True),                                      # this user could change it
+    facts(text=state_text(stamp=NOW - 91)),                        # older than 90 seconds
+    facts(text=state_text(stamp=NOW - 3600)),
+    facts(text=state_text(stamp=NOW + 600)),                       # from the future
+    facts(text=state_text(digest="")), facts(text=state_text(digest="zz" * 32)), facts(text=state_text(digest="a" * 63)),     # no or bad ruleset hash
+    facts(text=state_text().replace("# cyberssn-egress-state v1", "# something else")),
+    facts(text=""), facts(text="nuclei ok 1800000000 active\n"),
+    facts(text=state_text() + state_text().splitlines()[2] + "\n"),   # two lines for the same engine
+    facts(text=state_text(engine="zap")),                          # there is no line for nuclei that says ok
+])
+def test_on_linux_anything_doubtful_about_the_result_file_is_rule_missing(problem):
+    ok, detail = st.judge_egress_state(problem, "nuclei", NOW)
+    assert ok is False and detail in ("rule_missing", "not_installed")
+
+
+def test_on_linux_a_trusted_file_that_says_fail_gives_the_verifiers_reason_and_fresh_means_90_seconds_or_less():
+    assert st.judge_egress_state(facts(text=state_text("fail", "direct_access_not_blocked")), "nuclei", NOW) == (False, "direct_access_not_blocked")
+    assert st.judge_egress_state(facts(text=state_text(stamp=NOW - 90)), "nuclei", NOW) == (True, "active")
+    assert st.judge_egress_state(facts(text=state_text(stamp=NOW - 91)), "nuclei", NOW) == (False, "rule_missing")
+    assert st.judge_egress_state(facts(text=state_text("fail", "not_installed")), "zap", NOW)[0] is False
+
+
+def test_on_linux_the_engine_is_taken_from_its_marker_and_an_unknown_marker_is_rule_missing(monkeypatch):
+    monkeypatch.setattr(st.sys, "platform", "linux")
+    monkeypatch.setattr(st, "_read_egress_state", lambda: facts(text=state_text(stamp=int(__import__("time").time()) - 5)))
     assert st.firewall_rule_state(BINARY) == (True, "active")
+    assert st.firewall_rule_state(BINARY, linux_marker="snwebshield-zap-egress") == (False, "not_installed")      # the zap line says fail not_installed
+    assert st.firewall_rule_state(BINARY, linux_marker="something-else") == (False, "rule_missing")
+    monkeypatch.setattr(st, "_read_egress_state", lambda: None)
+    assert st.firewall_rule_state(BINARY) == (False, "rule_missing")
+
+
+def test_on_linux_a_missing_file_a_folder_and_a_binary_file_are_read_as_nothing(monkeypatch, tmp_path):
+    monkeypatch.setattr(st, "EGRESS_STATE_PATH", tmp_path / "egress-state")
+    assert st._read_egress_state() is None                                  # missing
+    (tmp_path / "egress-state").mkdir()
+    assert st._read_egress_state() is None                                  # a folder
+    (tmp_path / "egress-state").rmdir()
+    (tmp_path / "egress-state").write_bytes(b"\xff\xfe\x00binary")
+    assert st._read_egress_state() is None                                  # not ASCII text
+    (tmp_path / "egress-state").write_bytes(b"x" * 5000)
+    assert st._read_egress_state() is None                                  # too big
+    assert st.EGRESS_STATE_MAX_AGE_SECONDS == 90
 
 
 # --- caching ----------------------------------------------------------------------------------------------------------------------------------------

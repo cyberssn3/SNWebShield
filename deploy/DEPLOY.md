@@ -48,8 +48,8 @@ Daily after that: `sudo bash /opt/cyberssn/deploy/ec2/update.sh` updates to the 
 ## 4. Engines (Nuclei, ZAP) on Linux: not switched on yet
 
 - **Nuclei** has a Linux pin. To use it: install the pinned binary, run `sudo bash /opt/cyberssn/deploy/ec2/egress.sh` (the Linux egress rules), then `sudo bash /opt/cyberssn/deploy/ec2/verify-egress.sh`: it tests that the engine really cannot reach anything but this computer. Only then set `NUCLEI_ENABLED=true`. The engine's own self-test still decides whether it runs.
-- **Open point 1, needs the owner's decision (security rule):** the app's Linux firewall check (`nuclei_selftest.firewall_rule_state`) runs `nft list ruleset` as the service user, who has no network-admin rights and must not get any. It cannot read the rules, so the engine would stay OFF. The kit therefore has a root-owned verifier (`verify-egress.sh`, every 30 seconds) that tests the block for real and writes `/run/cyberssn/egress-state`. Making the app's check read that file (and treat a missing or old file as "rule missing") is a small code change to the security check. It is **not made** until you approve it.
-- **Open point 2:** ZAP's own Java has only a Windows pin. ZAP stays OFF on Linux until a Linux Java pin is added (a new pinned download: needs your approval).
+- **How the app knows the block is real (owner-approved, 18 Dec 2026):** the app's Linux firewall check cannot read nftables (the service user has no network-admin rights and must not get any). So `verify-egress.sh`, run by root every 30 seconds, tests that the engine's direct access really fails, compares the live rules with the ones `egress.sh` loaded, and writes `/run/cyberssn/egress-state`. The app (`nuclei_selftest.judge_egress_state`) trusts the file only if it is **owned by root, not writable by anyone else or by the service user, under 90 seconds old, and holds a ruleset hash**. A missing, old, unreadable, wrong-owner or badly formed file counts as "rule missing": the engine stays OFF.
+- **ZAP stays OFF on Linux:** its own Java has only a Windows pin. A Linux pin is added only when Deep scan is planned (`ROADMAP.md`).
 - Both engines stay behind the per-scan egress proxy, whatever the OS.
 
 ## 5. Not yet done (later)
@@ -61,3 +61,33 @@ Daily after that: `sudo bash /opt/cyberssn/deploy/ec2/update.sh` updates to the 
 ## 6. Files in `deploy/ec2/`
 
 `setup.sh` · `first-install.sh` · `update.sh` · `backup.sh` · `enable-https.sh` · `egress.sh` · `verify-egress.sh` · `cyberssn.service` · `cyberssn-backup.service` / `.timer` · `cyberssn-egress-verify.service` / `.timer` · `nginx-http.conf` · `nginx-cyberssn.conf` · `.env.production.example`
+
+## 7. Email records for cyberssn.com (Hostinger mail): your checklist
+
+Mail for `support@cyberssn.com` lives at Hostinger. These records must exist **in the place where the domain's DNS is hosted** (hPanel → Domains → DNS / Nameservers shows where). **Copy the exact values from hPanel (Emails → your domain → DNS records / "Connect domain")**: the values below are the ones Hostinger's help pages give today ([manual setup](https://www.hostinger.com/support/8671319-set-up-a-domain-for-hostinger-email-manually/), [SPF](https://www.hostinger.com/support/1583673-what-is-the-spf-record-for-hostinger-email/), [DMARC](https://www.hostinger.com/support/8412851-how-to-add-a-dmarc-record-for-hostinger-email/)), but your panel is the source of truth. Changing the `A` record for the website must **not** remove any of them.
+
+| ☐ | Type | Host | Value | Notes |
+|---|---|---|---|---|
+| ☐ | MX | `@` | `mx1.hostinger.com`, priority **5** | incoming mail |
+| ☐ | MX | `@` | `mx2.hostinger.com`, priority **10** | backup |
+| ☐ | TXT (SPF) | `@` | `v=spf1 include:_spf.mail.hostinger.com ~all` | **one** SPF record only: if another exists, merge the `include:` parts into it |
+| ☐ | CNAME (DKIM) | `hostingermail-a._domainkey` | `hostingermail-a.dkim.mail.hostinger.com` | a CNAME, never a TXT. Enter only the short host name if your DNS adds the domain itself |
+| ☐ | CNAME (DKIM) | `hostingermail-b._domainkey` | `hostingermail-b.dkim.mail.hostinger.com` | |
+| ☐ | CNAME (DKIM) | `hostingermail-c._domainkey` | `hostingermail-c.dkim.mail.hostinger.com` | |
+| ☐ | TXT (DMARC) | `_dmarc` | `v=DMARC1; p=none; rua=mailto:support@cyberssn.com` | start with `p=none` (only reports); move to `quarantine` after a few weeks of clean reports |
+| ☐ | A | `@` | the Elastic IP | the website (step 5 above) |
+| ☐ | Remove | `@` / `www` | any old Hostinger website-builder or parking `A`/`CNAME` | otherwise the site and the old page compete |
+
+The app sends its emails through the same mailbox over SMTP (port 465, `NOTIFICATION_CHANNEL=smtp` and the `SMTP_` lines in `.env`; AWS slows outbound port 25, so use 465). Because it sends **as** `support@cyberssn.com` through Hostinger's servers, the SPF record above is enough: **no** AWS address goes in it.
+
+### How to check them (PowerShell on your computer; nothing is changed)
+
+```powershell
+Resolve-DnsName cyberssn.com -Type MX                                    # expect mx1 (5) and mx2 (10) .hostinger.com
+Resolve-DnsName cyberssn.com -Type TXT                                   # expect exactly ONE v=spf1 ... line
+Resolve-DnsName hostingermail-a._domainkey.cyberssn.com -Type CNAME      # same for -b and -c
+Resolve-DnsName _dmarc.cyberssn.com -Type TXT                            # expect v=DMARC1; p=none; ...
+Resolve-DnsName cyberssn.com -Type A                                     # expect the Elastic IP
+```
+
+New records can take minutes to a few hours to show. Then the real test: send a mail from `support@cyberssn.com` to a Gmail address, open it, **Show original**, and look for `SPF: PASS`, `DKIM: PASS` and `DMARC: PASS`. Send one back and check it arrives. Do the same after the app sends its first alert email.

@@ -32,7 +32,7 @@ PY
 if [ "${1:-}" = "--undo" ]; then
   say "Removing the egress rules"
   nft delete table inet cyberssn_egress 2>/dev/null || true
-  rm -f "$RULES"
+  rm -f "$RULES" /etc/cyberssn/egress-rules.sha256 /run/cyberssn/egress-state
   sed -i '\#include "/etc/cyberssn-egress.nft"#d' /etc/nftables.conf
   for engine in nuclei zap; do
     file="$(engine_path "$engine")"
@@ -61,17 +61,21 @@ delete table inet cyberssn_egress
 table inet cyberssn_egress {
   chain output {
     type filter hook output priority 0; policy accept;
-    meta skuid cyberssn ip daddr 169.254.169.254 counter reject comment "cyberssn-metadata-block"
+    meta skuid cyberssn ip daddr 169.254.169.254 reject comment "cyberssn-metadata-block"
     meta skgid cyberssn-nuclei oifname "lo" accept comment "snwebshield-nuclei-egress loopback allowed"
-    meta skgid cyberssn-nuclei counter reject comment "snwebshield-nuclei-egress"
+    meta skgid cyberssn-nuclei reject comment "snwebshield-nuclei-egress"
     meta skgid cyberssn-zap oifname "lo" accept comment "snwebshield-zap-egress loopback allowed"
-    meta skgid cyberssn-zap counter reject comment "snwebshield-zap-egress"
+    meta skgid cyberssn-zap reject comment "snwebshield-zap-egress"
   }
 }
 NFT
 chmod 0644 "$RULES"
 nft -c -f "$RULES"        # check first, then load
 nft -f "$RULES"
+# The fingerprint of the loaded rules (no counters in them, so it stays the same). verify-egress.sh compares the live rules with it every 30 seconds.
+install -d -m 0755 /etc/cyberssn
+nft list table inet cyberssn_egress | sha256sum | cut -d' ' -f1 > /etc/cyberssn/egress-rules.sha256
+chmod 0644 /etc/cyberssn/egress-rules.sha256
 grep -qF "include \"$RULES\"" /etc/nftables.conf || printf '\ninclude "%s"\n' "$RULES" >> /etc/nftables.conf     # loaded again at every boot
 systemctl enable nftables >/dev/null
 install -m 0644 "$APP_DIR/deploy/ec2/cyberssn-egress-verify.service" /etc/systemd/system/

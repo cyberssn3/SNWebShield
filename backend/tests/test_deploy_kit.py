@@ -48,7 +48,7 @@ def test_the_egress_rules_carry_the_names_the_app_looks_for_and_only_allow_loopb
     assert nuclei_selftest.LINUX_MARKER in rules and zap_selftest.LINUX_MARKER in rules
     for engine in ("nuclei", "zap"):
         assert f'meta skgid cyberssn-{engine} oifname "lo" accept' in rules
-        assert f'meta skgid cyberssn-{engine} counter reject comment "snwebshield-{engine}-egress"' in rules
+        assert f'meta skgid cyberssn-{engine} reject comment "snwebshield-{engine}-egress"' in rules
     assert "169.254.169.254" in rules
 
 
