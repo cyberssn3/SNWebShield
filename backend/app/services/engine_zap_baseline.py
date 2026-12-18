@@ -252,6 +252,7 @@ class ZapBaselineEngine(engines.Engine):
             try:
                 async with zap_runner.ZapDaemon(proxy.url, guard) as zap:
                     detail["zap_version"] = zap.version
+                    await zap_selftest.verify_running(zap.api, zap.version, check)      # the ZAP that runs now is the one that passed the self-test
                     spider_seconds = min(settings.zap_spider_minutes * 60,
                                          max(30, deadline - time.monotonic() - settings.zap_passive_seconds - attack_seconds)) / len(targets)
                     # ZAP's own limit is in whole minutes: rounded UP, so that our timer is the one that cuts and the cut is never missed
@@ -298,7 +299,7 @@ class ZapBaselineEngine(engines.Engine):
         elif not summary["allowed"] or not crawled["urls"]:
             reason = "no_answer"
         elif refused.get("too_many_connections"):
-            reason = "crawl_connection_limit"
+            reason = "connection_cap_reached" if deep else "crawl_connection_limit"      # a Deep scan that used up its connections is incomplete; what it found is still kept
         elif refused.get("upstream_unreachable"):
             reason = "site_stopped_answering"
         elif deep and "attack_time_limit" in crawled["cut"]:

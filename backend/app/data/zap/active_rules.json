@@ -3,7 +3,7 @@
  "policy": {
   "name": "cyberssn-deep",
   "alert_threshold": "MEDIUM",
-  "attack_strength": "LOW"
+  "attack_strength": "MEDIUM"
  },
  "rules": {
   "40018": {

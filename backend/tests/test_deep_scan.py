@@ -215,28 +215,76 @@ def test_the_attack_rule_list_has_no_outside_callback_and_no_crash_rules():
     assert {"sql_injection", "xss", "command_injection", "xxe", "path_traversal"} <= classes
 
 
-def test_a_policy_that_did_not_apply_stops_the_scan():
-    class Api:
-        def __init__(self, enabled, service=""):
-            self.enabled, self.service = enabled, service
+class PolicyApi:
+    """A stand-in for ZAP that remembers what it was told and answers the read-backs; `fault` breaks exactly one answer."""
 
-        async def acall(self, component, kind, name, **params):
-            if name == "getActiveScanService":
-                return {"getActiveScanService": self.service}
-            if name == "getCallbackOptions":
-                return {"port": "0"}
-            if name == "scanners":
-                return {"scanners": [{"id": i, "enabled": "true"} for i in self.enabled]}
-            return {}
+    def __init__(self, enabled=None, fault=None):
+        self.enabled, self.fault = enabled if enabled is not None else zap_deep.rule_ids(), fault
+        self.strength, self.threshold, self.targets, self.headers = "DEFAULT", "DEFAULT", None, None
 
-    good = asyncio.run(zap_deep.configure_active(Api(zap_deep.rule_ids()), 30))
-    assert good["rules"] == zap_deep.rule_ids() and good["strength"] == "LOW"
-    with pytest.raises(Exception) as caught:
-        asyncio.run(zap_deep.configure_active(Api(zap_deep.rule_ids() + ["40043"]), 30))
-    assert "attack_rules_not_applied" in str(caught.value) or getattr(caught.value, "code", "") == "attack_rules_not_applied"
-    with pytest.raises(Exception) as callback:       # an OAST service switched on for active scans: nothing is sent
-        asyncio.run(zap_deep.configure_active(Api(zap_deep.rule_ids(), service="Interactsh"), 30))
-    assert "oast_callback_configured" in str(callback.value)
+    async def acall(self, component, kind, name, **params):
+        fault = self.fault
+        if name == "addScanPolicy":
+            self.strength, self.threshold = params["attackStrength"], params["alertThreshold"]
+        elif name == "setOptionTargetParamsInjectable":
+            self.targets = params["Integer"]
+        elif name == "setOptionScanHeadersAllRequests":
+            self.headers = params["Boolean"]
+        elif name == "optionTargetParamsInjectable":
+            if fault == "reach_error":
+                raise zap_deep.zap_runner.ZapError("api_unreachable")
+            return {} if fault == "reach_missing" else {"TargetParamsInjectable": str(self.targets + (1 if fault == "reach_wrong" else 0))}
+        elif name == "optionScanHeadersAllRequests":
+            return {"ScanHeadersAllRequests": "false" if fault == "headers_wrong" else self.headers}
+        elif name == "getActiveScanService":
+            return {} if fault == "service_missing" else {"getActiveScanService": "Interactsh" if fault == "service_on" else ""}
+        elif name == "getCallbackOptions":
+            return {} if fault == "callback_missing" else {"port": "0"}
+        elif name == "scanners":
+            if fault == "scanners_empty":
+                return {}
+            row = {"enabled": "true", "attackStrength": {"strength_default": "DEFAULT", "strength_wrong": "HIGH"}.get(fault, "MEDIUM"),
+                   "alertThreshold": {"threshold_missing": None, "threshold_wrong": "LOW"}.get(fault, "MEDIUM")}
+            if fault == "strength_missing":
+                row.pop("attackStrength")
+            return {"scanners": [{"id": i, **row} for i in self.enabled]}
+        return {}
+
+
+def test_a_policy_that_applied_passes_and_records_what_ZAP_said():
+    good = asyncio.run(zap_deep.configure_active(PolicyApi(), 30))
+    assert good["rules"] == zap_deep.rule_ids() and good["strength"] == "MEDIUM" and good["threshold"] == "MEDIUM"
+    assert good["reach"] == {"targets": 47, "headers_all": True} == zap_deep.PRODUCT_REACH
+
+
+@pytest.mark.parametrize("fault, code", [
+    (None, None),
+    ("reach_missing", "attack_reach_not_applied"), ("reach_wrong", "attack_reach_not_applied"), ("headers_wrong", "attack_reach_not_applied"),
+    ("reach_error", "attack_reach_unreadable"),
+    ("strength_missing", "attack_policy_not_applied"), ("strength_default", "attack_policy_not_applied"), ("strength_wrong", "attack_policy_not_applied"),
+    ("threshold_missing", "attack_policy_not_applied"), ("threshold_wrong", "attack_policy_not_applied"),
+    ("scanners_empty", "attack_rules_not_applied"),
+    ("service_missing", "oast_callback_configured"), ("service_on", "oast_callback_configured"), ("callback_missing", "oast_callback_configured"),
+])
+def test_a_missing_unreadable_or_different_value_stops_the_scan(fault, code):
+    if code is None:
+        assert asyncio.run(zap_deep.configure_active(PolicyApi(fault=fault), 30))
+        return
+    with pytest.raises(zap_deep.zap_runner.ZapError) as caught:
+        asyncio.run(zap_deep.configure_active(PolicyApi(fault=fault), 30))
+    assert caught.value.code == code
+
+
+def test_an_extra_rule_switched_on_stops_the_scan():
+    with pytest.raises(zap_deep.zap_runner.ZapError) as caught:
+        asyncio.run(zap_deep.configure_active(PolicyApi(enabled=zap_deep.rule_ids() + ["40043"]), 30))
+    assert caught.value.code == "attack_rules_not_applied"
+
+
+def test_the_lab_reach_override_is_what_is_set_and_read_back_in_a_study(monkeypatch):
+    monkeypatch.setitem(zap_deep.INJECTABLE, "targets", 31)
+    monkeypatch.setitem(zap_deep.INJECTABLE, "headers_all", True)
+    assert asyncio.run(zap_deep.configure_active(PolicyApi(), 30))["reach"] == {"targets": 31, "headers_all": True}
 
 
 def test_removing_a_website_with_a_queued_deep_scan_deletes_the_scan_and_its_consent_row(client, switched_on):
@@ -275,3 +323,14 @@ def test_a_paying_customer_is_refused_while_the_customer_switch_is_off(client, m
     site = add_verified(client, headers)
     refused = press(client, headers, site, scan_type="deep", consent_version=CONSENT)
     assert refused.status_code == 403 and refused.json()["detail"]["code"] == "deep_scan_unavailable"
+
+
+def test_the_proxy_counts_every_refusal_reason_even_after_its_entry_list_is_full():
+    from app.services import egress_proxy
+    proxy = egress_proxy.EgressProxy(host="example.com", ip="93.184.216.34", scan_id="t")
+    for _ in range(egress_proxy.MAX_LOG_ENTRIES + 50):
+        proxy._log("GET", "example.com", 80, "refused", "too_many_connections")
+    proxy._log("GET", "example.com", 80, "refused", "upstream_unreachable")
+    summary = proxy.summary()
+    assert summary["refused"] == egress_proxy.MAX_LOG_ENTRIES + 51
+    assert summary["refused_reasons"] == {"too_many_connections": egress_proxy.MAX_LOG_ENTRIES + 50, "upstream_unreachable": 1}

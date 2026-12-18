@@ -159,7 +159,7 @@ def test_seeding_exists_only_in_the_study_tool_and_sends_through_the_same_proxy(
 def test_study_options_are_a_fixed_short_list_and_nothing_else_is_accepted(monkeypatch):
     monkeypatch.setattr(deep_study, "study", lambda *a: pytest.fail("it must not run"))
     assert deep_study.parse_options(["--vectors", "all", "--strength", "HIGH", "--threshold", "LOW", "--reach", "all", "--tag", "runB"]) == {
-        "vectors": "all", "strength": "HIGH", "threshold": "LOW", "reach": "all", "cap": "product", "heap": None, "tag": "runB"}
+        "vectors": "all", "strength": "HIGH", "threshold": "LOW", "reach": "all", "cap": "product", "heap": None, "rules": "all", "tag": "runB"}
     assert deep_study.parse_options([]) == deep_study.DEFAULT_OPTIONS
     for bad in (["--host", "example.com"], ["--vectors"], ["--strength", "EXTREME"], ["--tag", "../x"], ["--tag", "a b"], ["--reach", "everything"]):
         assert deep_study.parse_options(bad) is None
@@ -292,3 +292,23 @@ def test_a_sleep_gap_is_recorded_as_a_clock_jump(monkeypatch):
     asyncio.run(deep_study._attack_with_counts(attack)(Api(), ["x"], None, 0, "p"))
     assert deep_study.MACHINE["clock_jumps_s"][0] == 5400
     deep_study.MACHINE.clear()
+
+
+def test_core3_keeps_only_xss_sql_and_command_injection_rules_and_is_lab_only(monkeypatch):
+    from app.services import zap_deep
+    assert deep_study.parse_options(["--rules", "core3"])["rules"] == "core3"
+    assert deep_study.parse_options(["--rules", "everything"]) is None
+    assert zap_deep.RULES_ONLY == set()      # the product attacks with every allowed rule
+    monkeypatch.setattr(zap_deep, "RULES_ONLY", {"xss", "sql_injection", "command_injection"})
+
+    class Api:
+        async def acall(self, component, kind, name, **params):
+            if name == "enableScanners":
+                self.ids = params["ids"].split(",")
+            return {}
+    api = Api()
+    try:
+        asyncio.run(zap_deep.configure_active(api, 5))
+    except Exception:
+        pass      # the fake answers nothing back: only what was switched on matters here
+    assert api.ids and {zap_deep.rule_class(i) for i in api.ids} == {"xss", "sql_injection", "command_injection"}

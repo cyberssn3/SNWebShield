@@ -231,3 +231,41 @@ def test_a_failure_is_never_reused_as_a_pass(counting, monkeypatch):
 
 def test_the_test_run_never_starts_a_real_zap_by_accident():
     assert settings.zap_enabled is False      # conftest sets ZAP_ENABLED=false
+
+
+def test_a_pass_is_not_reused_when_the_rules_reach_or_pins_change(counting, monkeypatch, tmp_path):
+    from app.services import zap_deep
+    runs, _ = counting
+    monkeypatch.setattr(st, "firewall_rule_state", lambda java: (True, "active"))
+    asyncio.run(st.ensure())
+    asyncio.run(st.ensure())
+    assert len(runs) == 1
+    monkeypatch.setattr(zap_deep, "PRODUCT_REACH", {"targets": 35, "headers_all": False})       # the attack reach changed
+    asyncio.run(st.ensure())
+    assert len(runs) == 2
+    other = tmp_path / "rules.json"
+    other.write_bytes(zap_deep.RULES_PATH.read_bytes() + b" ")      # the attack rules or policy changed
+    monkeypatch.setattr(zap_deep, "RULES_PATH", other)
+    asyncio.run(st.ensure())
+    assert len(runs) == 3
+    changed = dict(zap_lock.load_zap(), addons=["only-one"])        # the allowed add-ons or the pinned files changed
+    monkeypatch.setattr(zap_lock, "load_zap", lambda lock=None: changed)
+    asyncio.run(st.ensure())
+    assert len(runs) == 4
+
+
+def test_the_self_test_cache_period_is_240_minutes_by_default_and_an_old_pass_is_not_reused(counting, monkeypatch):
+    runs, _ = counting
+    assert settings.zap_selftest_valid_minutes == 240
+    monkeypatch.setattr(st, "firewall_rule_state", lambda java: (True, "active"))
+    asyncio.run(st.ensure())
+    st._cache["at"] -= 241 * 60
+    asyncio.run(st.ensure())
+    assert len(runs) == 2
+
+
+def test_a_pass_whose_fingerprint_cannot_be_made_is_not_a_pass(monkeypatch):
+    monkeypatch.setattr(st, "fingerprint", lambda: (_ for _ in ()).throw(OSError("no rules file")))
+    result = st._finish({}, [])
+    assert result["ok"] is False and "fingerprint" in result["failed"]
+    st.reset()
