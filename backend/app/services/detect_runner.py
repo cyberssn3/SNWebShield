@@ -21,7 +21,7 @@ from app.core.config import settings
 from app.data.ports import SERVICE_NAMES, ports_for
 from app.services import zap_findings
 from app.services import scan_pace
-from app.services import (cdn as cdn_module, scan_notes, detect_dns, detect_exposed, detect_ports, detect_secrets, detect_subdomains, detect_tech, detect_versions, engines,
+from app.services import (cdn as cdn_module, scan_notes, detect_dns, detect_exposed, detect_jslibs, detect_ports, detect_secrets, detect_subdomains, detect_tech, detect_versions, engines,
                           netio, pacer as pacing, shared_hosting, web_page,
                           finding as finding_format, identify)
 from app.services.scan_guard import ScanStopped
@@ -383,8 +383,15 @@ async def run(ctx: ScanContext, state: ScanState, guard) -> None:
         pages_html = [p.web.body for p in state.probes if getattr(p, "web", None) and p.web.status and 200 <= p.web.status < 300 and p.web.body]
         script_fetch = state.pacer.wrap(scan_pace.sampled(detect_exposed.make_fetcher(*endpoint, timeout=settings.scan_http_request_timeout_seconds,
                                                                                       read_limit=detect_secrets.SCRIPT_LIMIT), state.answer_times))
-        scripts = await detect_secrets.check_scripts(script_fetch, pages_html, ctx.domain, guard=guard)
+        script_libs: list[dict] = []
+        scripts = await detect_secrets.check_scripts(script_fetch, pages_html, ctx.domain, guard=guard,
+                                                     on_text=lambda path, text: script_libs.extend(detect_jslibs.technologies_from(path, text, endpoint[1])))
         result.observations.extend(scripts.observations)
+        if script_libs:      # versions read from the files themselves: they replace a version guessed from a file name, and feed the vulnerability step
+            state.technologies = detect_jslibs.merge(state.technologies, script_libs)
+            save_technologies(ctx, state.technologies)
+            state.steps["technologies"]["found"] = len(state.technologies)
+            state.steps["technologies"]["from_scripts"] = len(script_libs)
         save_observations(ctx, "exposed_file", result.observations)
         state.exposed_rows = list(result.observations)
         state.observations["exposed_file"] = len(result.observations)

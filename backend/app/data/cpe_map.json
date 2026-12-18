@@ -26,7 +26,11 @@
     "angular":    {"label": "Angular",    "names": [],                       "package": "@angular/core"},
     "vue":        {"label": "Vue",        "names": ["vue", "vue.js"],        "package": "vue"},
     "lodash":     {"label": "Lodash",     "names": ["lodash"],               "package": "lodash"},
-    "moment":     {"label": "Moment.js",  "names": ["moment", "moment.js"],  "package": "moment"}
+    "moment":     {"label": "Moment.js",  "names": ["moment", "moment.js"],  "package": "moment"},
+    "handlebars": {"label": "Handlebars", "names": ["handlebars"], "package": "handlebars"},
+    "dompurify":  {"label": "DOMPurify",  "names": ["dompurify"],  "package": "dompurify"},
+    "axios":      {"label": "Axios",      "names": ["axios"],      "package": "axios"},
+    "underscore": {"label": "Underscore", "names": ["underscore"], "package": "underscore"}
   },
   "angular_note": "The detector reports 'Angular' for both. Version 1.x is AngularJS (npm 'angular'); 2 and later is Angular (npm '@angular/core')."
 }

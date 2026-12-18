@@ -163,7 +163,7 @@ def _observation(path: str, signature: str, digests: list[str], status: int) -> 
             "data": {"kind": "exposed_file", "signature": signature, "http_status": status, "count": len(digests), "fingerprints": digests[:MAX_PER_SIGNATURE]}}
 
 
-async def check_scripts(fetch, pages_html, domain: str, *, guard=None, concurrency: int = 3, only_paths=None) -> ScriptResult:
+async def check_scripts(fetch, pages_html, domain: str, *, guard=None, concurrency: int = 3, only_paths=None, on_text=None) -> ScriptResult:
     """Read the page's inline scripts and its same-site scripts for secrets. `fetch` is the scan's own (pinned, paced) fetcher made with read_limit=SCRIPT_LIMIT."""
     result = ScriptResult()
     pages_html = [h for h in pages_html if h]
@@ -188,7 +188,10 @@ async def check_scripts(fetch, pages_html, domain: str, *, guard=None, concurren
             result.checked += 1
             if len(response.body) >= SCRIPT_LIMIT:
                 result.over_limit += 1
-            for signature, digests in scan_text(response.body.decode("utf-8", "replace")).items():
+            text = response.body.decode("utf-8", "replace")
+            if on_text is not None:
+                on_text(path, text)      # the library-version reader uses the same text: each script is fetched once
+            for signature, digests in scan_text(text).items():
                 result.observations.append(_observation(path, signature, digests, response.status))
 
     wanted = [p for p in result.paths if only_paths is None or p in only_paths]
