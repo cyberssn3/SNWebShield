@@ -7,7 +7,7 @@ import { vulnerabilitiesPillar } from "../src/lib/pillars.js";
 import { REASONS, checkSummaryLine, csvFileName, reportProblem, reportStatusView } from "../src/lib/reports.js";
 
 const f = (extra = {}) => ({ fingerprint: extra.title || Math.random().toString(36), title: "t", severity: "high", confidence: "possible", group: "needs_checking", cvss_score: 7, state: { status: "open" }, ...extra });
-const kev = (extra = {}) => ({ kev_status: "listed", kev: { name: "Apache flaw", due: "2024-01-23", ransomware: false }, epss_status: "available", epss: { score: 0.97 }, ...extra });
+const kev = (extra = {}) => ({ kev_status: "listed", kev: { name: "Apache flaw", added: "2024-01-09", due: "2024-01-23", ransomware: false }, epss_status: "available", epss: { score: 0.97 }, ...extra });
 const notListed = { kev_status: "not_listed", kev: null, epss_status: "available", epss: { score: 0.01 } };
 
 test("EPSS is shown as a plain percentage, 'less than 1%' for tiny values and nothing for bad data", () => {
@@ -23,6 +23,8 @@ test("a CISA-listed finding gets the label 'Actively exploited – fix first'; a
   assert.equal(confirmed.kev.ifApplies, false);
   assert.match(confirmed.kev.note, /used by attackers in the real world/);
   assert.match(confirmed.kev.due, /CISA asks to fix it by/);
+  assert.match(confirmed.kev.added, /CISA added it to its list on/);
+  assert.equal(possible_added(), "");
   const possible = intelInfo(f({ intel: kev({ kev: { due: null, ransomware: true } }) }));
   assert.equal(possible.kev.ifApplies, true);
   assert.match(possible.kev.note, /fix it first if it does/);
@@ -120,4 +122,11 @@ test("the Report a wrong result button is on every kind of finding card, and rep
     assert.ok(!/dangerouslySetInnerHTML/.test(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf-8")), file);
   }
   assert.match(readFileSync(new URL("../src/ReportWrong.jsx", import.meta.url), "utf-8"), /if \(!site\?\.scan_now\) return null/);   // owners only
+});
+
+function possible_added() { return intelInfo({ confidence: "possible", group: "needs_checking", intel: { kev_status: "listed", kev: { due: null, ransomware: false }, epss_status: "missing", epss: null } }).kev.added; }
+
+test("the Fix first list carries the date CISA added each issue", () => {
+  const items = fixFirst([{ fingerprint: "a", title: "PHP flaw", cve_id: "CVE-2026-1", severity: "high", confidence: "confirmed", group: "findings", intel: kev() }]);
+  assert.match(items[0].added, /2024/);
 });

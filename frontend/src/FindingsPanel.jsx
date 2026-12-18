@@ -54,7 +54,7 @@ function FindingCard({ finding, possible, site, onChanged, reportSite, report, o
       <dl className="sw-fd">
         {tier && <Detail label="Status">{tier}</Detail>}
         {setupInfo(finding) && <Detail label={setupInfo(finding).label}>{setupInfo(finding).text}</Detail>}
-        {intel?.kev && <Detail label={KEV_LABEL}>{intel.kev.note} {intel.kev.due} {intel.kev.ransomware ? "It has been used in ransomware attacks." : ""}</Detail>}
+        {intel?.kev && <Detail label={KEV_LABEL}>{intel.kev.note} {intel.kev.added} {intel.kev.due} {intel.kev.ransomware ? "It has been used in ransomware attacks." : ""}</Detail>}
         {intel?.epss && <Detail label="Chance of exploitation">{intel.epss.text.replace("Chance of exploitation in the next 30 days: ", "")} in the next 30 days (EPSS)</Detail>}
         {intel && intel.unavailable.length > 0 && <Detail label="Exploit data">{intel.unavailable.join(" ")}</Detail>}
         {distroData && <Detail label="Ubuntu security data"><b>{distroData.headline}.</b> {distroData.lines.join(" · ")} (Source: {distroData.source})</Detail>}
