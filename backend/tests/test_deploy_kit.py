@@ -92,6 +92,11 @@ def test_setup_accepts_ubuntu_24_04_and_26_04_and_picks_python_3_12_else_3_14_an
     assert "SCAN_MIN_FREE_MEMORY_MB=0" in runner and "SCAN_MAX_CONCURRENT=3" in runner and "-p no:cacheprovider" in runner and "nohup" in runner
 
 
+def test_first_install_clones_into_the_folder_setup_made_for_the_service_user_and_does_not_remove_it():
+    assert 'install -d -o "${APP_USER}" -g "${APP_USER}" -m 0755 "${APP_DIR}"' in text("setup.sh")      # /opt is root's: only this folder is the service user's
+    assert "rmdir" not in text("first-install.sh")                                                    # removing it would make the clone fail with "permission denied"
+
+
 def test_the_scripts_use_unix_line_endings_so_they_can_be_copied_to_the_server_as_they_are():
     for path in list(KIT.glob("*.sh")) + list(KIT.glob("*.service")) + list(KIT.glob("*.timer")) + list(KIT.glob("*.conf")):
         assert b"\r" not in path.read_bytes(), path.name

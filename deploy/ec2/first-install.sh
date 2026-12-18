@@ -19,7 +19,6 @@ as_app sh -c 'ssh-keyscan -t ed25519 github.com >> /var/lib/cyberssn/.ssh/known_
 
 say "Code"
 if [ ! -d "$APP_DIR/.git" ]; then
-  rmdir "$APP_DIR" 2>/dev/null || true
   as_app git clone --quiet "$REPO" "$APP_DIR"
 fi
 if [ ! -f "$APP_DIR/backend/.env" ]; then
