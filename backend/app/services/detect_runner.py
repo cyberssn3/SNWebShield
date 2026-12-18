@@ -21,7 +21,7 @@ from app.core.config import settings
 from app.data.ports import SERVICE_NAMES, ports_for
 from app.services import zap_findings
 from app.services import scan_pace
-from app.services import (cdn as cdn_module, scan_notes, detect_dns, detect_exposed, detect_ports, detect_subdomains, detect_tech, detect_versions, engines,
+from app.services import (cdn as cdn_module, scan_notes, detect_dns, detect_exposed, detect_ports, detect_secrets, detect_subdomains, detect_tech, detect_versions, engines,
                           netio, pacer as pacing, shared_hosting, web_page,
                           finding as finding_format, identify)
 from app.services.scan_guard import ScanStopped
@@ -379,6 +379,12 @@ async def run(ctx: ScanContext, state: ScanState, guard) -> None:
             return
         fetch = state.pacer.wrap(scan_pace.sampled(detect_exposed.make_fetcher(*endpoint, timeout=settings.scan_http_request_timeout_seconds), state.answer_times))
         result = await detect_exposed.check_exposed(fetch, guard=guard)
+        # secrets in the site's own public scripts: same pinned, paced connection, same website only, nothing stored but the kind and a fingerprint
+        pages_html = [p.web.body for p in state.probes if getattr(p, "web", None) and p.web.status and 200 <= p.web.status < 300 and p.web.body]
+        script_fetch = state.pacer.wrap(scan_pace.sampled(detect_exposed.make_fetcher(*endpoint, timeout=settings.scan_http_request_timeout_seconds,
+                                                                                      read_limit=detect_secrets.SCRIPT_LIMIT), state.answer_times))
+        scripts = await detect_secrets.check_scripts(script_fetch, pages_html, ctx.domain, guard=guard)
+        result.observations.extend(scripts.observations)
         save_observations(ctx, "exposed_file", result.observations)
         state.exposed_rows = list(result.observations)
         state.observations["exposed_file"] = len(result.observations)
@@ -386,7 +392,9 @@ async def run(ctx: ScanContext, state: ScanState, guard) -> None:
         state.steps["exposed"] = {"state": "could_not_check", "reason": reason} if reason else {"state": "ok"}
         state.steps["exposed"].update(checked=result.checked, failed=result.failed, exposed=len(result.observations), refused=result.refused,
                                       blocked=result.blocked, unavailable=result.unavailable,
-                                      not_seen=sorted(result.not_seen), refused_paths=sorted(result.refused_paths))
+                                      not_seen=sorted(result.not_seen + scripts.not_read), refused_paths=sorted(result.refused_paths),
+                                      scripts_read=scripts.checked, scripts_not_read=len(scripts.not_read), scripts_other_sites=scripts.other_sites,
+                                      scripts_over_limit=scripts.over_limit)
 
     if not ports_ok:
         state.steps["exposed"] = {"state": "skipped", "reason": "ports_not_checked"}
