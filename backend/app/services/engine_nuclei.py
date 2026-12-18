@@ -405,4 +405,10 @@ class NucleiEngine(engines.Engine):
             if tail:
                 detail["stderr_tail"] = tail
             return engines.EngineResult("could_not_check", found, detail)
+        unreachable = (summary.get("refused_reasons") or {}).get("upstream_unreachable", 0)
+        attempts = summary["allowed"] + summary["refused"]
+        if attempts and unreachable * 2 > attempts:
+            # The site stopped answering (or throttled us) for most of the run: "no findings" would mean nothing. What was found is kept.
+            detail["reason"] = "site_stopped_answering"
+            return engines.EngineResult("could_not_check", found, detail)
         return engines.EngineResult("ok", found, detail)

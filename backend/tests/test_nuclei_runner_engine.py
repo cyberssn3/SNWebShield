@@ -479,3 +479,25 @@ def test_nuclei_still_runs_for_a_verified_customer_website(monkeypatch):
     state.probes = [web_probe(443, True)]
     out = asyncio.run(engines.run_engine(en.NucleiEngine(), ScanContext(scan_id="s", domain="customer.example.com", ip="203.0.113.7"), state, Guard()))
     assert seen.get("asked") is True and out.detail["reason"] == "not_installed"
+
+
+def _with_summary(monkeypatch, allowed, refused, reasons):
+    real = egress_proxy.EgressProxy.summary
+
+    def summary(self):
+        return {**real(self), "allowed": allowed, "refused": refused, "refused_reasons": reasons}
+    monkeypatch.setattr(egress_proxy.EgressProxy, "summary", summary)
+
+
+def test_nuclei_is_incomplete_when_most_requests_found_the_site_unreachable(monkeypatch, tmp_path):
+    fake_run.results = [result("some-exposure", path="/a")]
+    _with_summary(monkeypatch, 122, 199, {"upstream_unreachable": 199})      # the numbers of a real scan: the host throttled or dropped us
+    out = engine_run(monkeypatch, [web_probe(443, True)], runner=fake_run, tmp_path=tmp_path)
+    assert out.state == "could_not_check" and out.detail["reason"] == "site_stopped_answering"
+    assert len(out.findings) == 1      # what it did find is kept
+
+
+def test_a_few_unreachable_requests_do_not_spoil_a_run(monkeypatch, tmp_path):
+    fake_run.results = []
+    _with_summary(monkeypatch, 300, 20, {"upstream_unreachable": 20})
+    assert engine_run(monkeypatch, [web_probe(443, True)], runner=fake_run, tmp_path=tmp_path).state == "ok"
