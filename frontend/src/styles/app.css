@@ -450,6 +450,7 @@ tbody tr:last-child td{border-bottom:0}
 .sw-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .sw-notes{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .sw-note-line{display:flex;gap:8px;align-items:flex-start;margin:6px 0;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.5;background:var(--info-bg);border:1px solid var(--info-border);color:var(--text-2)}
+.sw-note-line.good{background:var(--good-bg, var(--info-bg));border-color:var(--good-border, var(--info-border));color:var(--good-text)}
 .sw-note-line.warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-text)}
 .sw-ol{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:12px}
 .sw-ol li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text);line-height:1.5}
