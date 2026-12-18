@@ -75,6 +75,14 @@ def test_the_update_script_backs_up_before_changing_anything_and_has_a_way_back(
     assert "-ge 2097152" in script and "status --porcelain" in script       # 2 GB free, no hand-edited files
 
 
+def test_the_kit_fits_a_4_gb_server_one_scan_a_swap_file_a_memory_check_and_no_zap():
+    env = text(".env.production.example")
+    assert "SCAN_MAX_CONCURRENT=1" in env and re.search(r"^SCAN_MIN_FREE_MEMORY_MB=[1-9]\d+$", env, re.M) and "SERVER_PUBLIC_IPS=52.65.117.137" in env
+    setup = text("setup.sh")
+    assert "fallocate -l 4G" in setup and "vm.swappiness=10" in setup and "/etc/fstab" in setup and 'grep -q "^${SWAPFILE} " /etc/fstab ||' in setup
+    assert "swapon --show=NAME --noheadings | grep -qx" in setup          # a second run does not add a second swap file
+
+
 def test_the_scripts_use_unix_line_endings_so_they_can_be_copied_to_the_server_as_they_are():
     for path in list(KIT.glob("*.sh")) + list(KIT.glob("*.service")) + list(KIT.glob("*.timer")) + list(KIT.glob("*.conf")):
         assert b"\r" not in path.read_bytes(), path.name

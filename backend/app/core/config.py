@@ -90,6 +90,7 @@ class Settings(BaseSettings):
     ownership_cache_hours: int = Field(default=24, ge=1, le=168)
     ownership_http_timeout_seconds: float = Field(default=8.0, ge=1, le=30)
     scan_max_concurrent: int = Field(default=3, ge=1, le=20)
+    scan_min_free_memory_mb: int | None = Field(default=None, ge=0, le=16384)   # SCAN_MIN_FREE_MEMORY_MB: a new scan waits ("Server busy") below this much free memory. Not set: 512 in production, off in development
     dev_unlimited_scans: bool = False                   # DEV_UNLIMITED_SCANS: development only; skips the daily scan and re-check limits
     scan_max_per_website: Literal[1] = 1  # enforced by a unique index on active scans
     scan_time_limit_seconds: int = Field(default=900, ge=30, le=7200)            # standard scan: 15 minutes

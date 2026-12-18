@@ -3,7 +3,7 @@
 #
 #   sudo bash setup.sh
 #
-# What it does: the service user "cyberssn" (no password), folders, the firewall (ufw: 22, 80, 443 only), fail2ban, SSH hardening
+# What it does: a 4 GB swap file (the server has 4 GB RAM), the service user "cyberssn" (no password), folders, the firewall (ufw: 22, 80, 443 only), fail2ban, SSH hardening
 # (keys only, no root login), Python 3.12, Node 22, Nginx, certbot, nftables (for the engine egress rules, see egress.sh).
 # What it does NOT do: get the code (first-install.sh), create keys or the .env file, get the certificate (enable-https.sh).
 set -euo pipefail
@@ -49,6 +49,23 @@ install -d -o "${APP_USER}" -g "${APP_USER}" -m 0750 "${DATA_DIR}" "${DATA_DIR}/
 install -d -o "${APP_USER}" -g "${APP_USER}" -m 0755 "${APP_DIR}"
 install -d -o "${APP_USER}" -g "${APP_USER}" -m 0700 "${BACKUP_DIR}" "${DATA_DIR}/.ssh"
 install -d -m 0755 /var/www/certbot
+
+say "Swap file (4 GB) and swappiness 10: this server has only 4 GB of RAM"
+SWAPFILE=/swapfile
+if ! swapon --show=NAME --noheadings | grep -qx "${SWAPFILE}"; then
+  if [ ! -f "${SWAPFILE}" ]; then
+    free_gb="$(df --output=avail -BG / | tail -n 1 | tr -dc '0-9')"
+    [ "${free_gb:-0}" -ge 12 ] || { echo "Less than 12 GB free on the disk: not creating a 4 GB swap file. Nothing else was changed after this point." >&2; exit 1; }
+    fallocate -l 4G "${SWAPFILE}" || dd if=/dev/zero of="${SWAPFILE}" bs=1M count=4096 status=none
+    chmod 600 "${SWAPFILE}"
+    mkswap "${SWAPFILE}" >/dev/null
+  fi
+  swapon "${SWAPFILE}"
+fi
+grep -q "^${SWAPFILE} " /etc/fstab || echo "${SWAPFILE} none swap sw 0 0" >> /etc/fstab
+echo "vm.swappiness=10" > /etc/sysctl.d/99-cyberssn.conf
+sysctl -q -p /etc/sysctl.d/99-cyberssn.conf
+swapon --show | sed 's/^/    /'
 
 say "Firewall (ufw): inbound 22, 80, 443 only; outbound open (the scanner needs it)"
 ufw default deny incoming >/dev/null
