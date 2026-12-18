@@ -59,9 +59,34 @@ def certificate_findings(domain: str, port: int, cert: dict, now: datetime) -> l
     names = list(cert.get("san") or []) or ([cert["subject_cn"]] if cert.get("subject_cn") else [])
     if names and not any(_name_matches(name, domain) for name in names):
         found.append(build("tls:hostname-mismatch", where, port=port, evidence=f"Certificate names: {', '.join(names[:5])}",
-                           you_have=f"A certificate for {', '.join(names[:3])}"))
+                           you_have=f"A certificate for {', '.join(names[:3])}", details={"cert_names": names[:5]}))
     if cert.get("self_signed"):
         found.append(build("tls:self-signed", where, port=port, evidence=f"Issued by {cert.get('issuer_cn') or cert.get('issuer')}"))
+    return found
+
+
+CERTIFICATE_CHECKS = ("tls:hostname-mismatch", "tls:self-signed", "tls:certificate-expired", "tls:certificate-expires-7d", "tls:certificate-expires-30d")
+WEB_PORTS = (80, 443, 8080, 8443)
+
+
+def group_certificate_findings(domain: str, found: list[Finding]) -> list[Finding]:
+    """One problem, one action: the same certificate problem on several ports (a web port plus mail ports of one server, say) is ONE finding that lists the
+    ports. Its place is the website name, not one port, so it keeps its identity when a port is added or removed."""
+    groups: dict = {}
+    for item in found:
+        if item.check_id in CERTIFICATE_CHECKS and item.port:
+            groups.setdefault((item.check_id, item.evidence), []).append(item)
+    for (check_id, evidence), items in groups.items():
+        if len(items) < 2:
+            continue
+        ports = sorted({i.port for i in items})
+        first = items[0]
+        merged = build(check_id, domain, port=ports[0], evidence=f"{evidence}. The same certificate answered on ports {', '.join(str(p) for p in ports)}.",
+                       you_have=first.you_have, details={"ports": ports, "cert_names": (first.evidence or "").removeprefix("Certificate names: ").split(", ")})
+        if check_id == "tls:hostname-mismatch" and not set(ports) & set(WEB_PORTS):
+            merged.severity = "medium"      # only mail or other non-web ports: mail programs warn, browsers are not involved
+        found = [i for i in found if i not in items]
+        found.append(merged)
     return found
 
 
@@ -254,6 +279,7 @@ class ConfigurationEngine(engines.Engine):
             elif answer == probe_tls.LOCAL:
                 not_available.append("weak ciphers")
 
+        found = group_certificate_findings(ctx.domain, found)
         seen = getattr(state, "followed", None)
         if seen is not None and seen.hops and seen.host != ctx.domain and getattr(seen.page, "certificate", None):
             found += certificate_findings(seen.host, seen.port, seen.page.certificate, datetime.now(timezone.utc))      # the certificate visitors actually get
