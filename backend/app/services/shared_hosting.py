@@ -32,17 +32,24 @@ def providers() -> list[dict]:
 
 
 # Platforms that run the whole server. Only their own response headers count as evidence (a link to their files in a page does not).
-PLATFORMS = ("Shopify", "Wix", "Squarespace", "WordPress.com")
+PLATFORMS = ("Shopify", "Wix", "Squarespace", "WordPress.com", "GitHub Pages", "Netlify", "Vercel", "Cloudflare Pages")
 PLATFORM_MANAGED = ("port:", "cve:", "cve-more:", "cve-group:", "eol:", "header:", "cookie:", "cors:", "disclosure:")
+# Static hosts where the owner CAN set response headers (a _headers file, vercel.json): the server is the provider's, the headers stay the owner's and stay scored.
+HEADERS_EDITABLE = ("Netlify", "Vercel", "Cloudflare Pages")
+PLATFORM_SERVER_ONLY = ("port:", "cve:", "cve-more:", "cve-group:", "eol:", "disclosure:")
+ASK_NO_HEADERS = ("This host does not let you set response headers, so you cannot add this one here. It is listed, not scored. To get it, move the site to a host "
+                  "that lets you set headers, or put a proxy that can add them in front of the site.")
 
 
 def platform_of(technologies) -> str | None:
     return next((t["name"] for t in technologies or [] if t.get("name") in PLATFORMS and t.get("source") == "header"), None)
 
 
-def on_platform(hosting: dict | None, technologies) -> dict | None:
-    """Adds the hosted platform to the detection. The owner saying "my own server" still wins."""
+def on_platform(hosting: dict | None, technologies, domain: str | None = None) -> dict | None:
+    """Adds the hosted platform to the detection. The owner saying "my own server" still wins. A *.pages.dev name is Cloudflare Pages (no header of its own says so)."""
     name = platform_of(technologies)
+    if not name and str(domain or "").lower().rstrip(".").endswith(".pages.dev"):
+        name = "Cloudflare Pages"
     if not name or (hosting or {}).get("override") == "own_server":
         return hosting
     return {**(hosting or {"override": "auto"}), "shared": True, "provider": name, "platform": True, "evidence": [f"your website runs on {name}, which operates the server for you"]}
@@ -111,7 +118,9 @@ def apply(findings, hosting: dict | None) -> list:
     if not hosting or not hosting.get("shared"):
         return findings
     for finding in findings:
-        platform = hosting.get("platform") and finding.check_id.startswith(PLATFORM_MANAGED) and _software(finding) not in JS_LIBRARIES
+        editable = hosting.get("provider") in HEADERS_EDITABLE
+        platform = hosting.get("platform") and finding.check_id.startswith(PLATFORM_SERVER_ONLY if editable else PLATFORM_MANAGED) and _software(finding) not in JS_LIBRARIES
         if (platform or is_host_managed(finding)) and not (finding.details or {}).get("hosting"):
-            finding.details = {**(finding.details or {}), "hosting": {"managed": True, "provider": hosting.get("provider"), "ask": ASK}}
+            no_headers = platform and hosting.get("provider") == "GitHub Pages" and finding.check_id.startswith(("header:", "cookie:", "cors:"))
+            finding.details = {**(finding.details or {}), "hosting": {"managed": True, "provider": hosting.get("provider"), "ask": ASK_NO_HEADERS if no_headers else ASK}}
     return findings

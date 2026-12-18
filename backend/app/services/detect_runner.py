@@ -361,7 +361,7 @@ async def run(ctx: ScanContext, state: ScanState, guard) -> None:
         state.technologies = detect_tech.merge(*found_all)
         save_technologies(ctx, state.technologies)
         state.steps["technologies"] = {"state": "ok", "found": len(state.technologies), "rules_skipped": rules.skipped}
-        state.hosting = shared_hosting.on_platform(state.hosting, state.technologies)
+        state.hosting = shared_hosting.on_platform(state.hosting, state.technologies, ctx.domain)
 
     if not ports_ok:
         state.steps["technologies"] = {"state": "skipped", "reason": "ports_not_checked"}

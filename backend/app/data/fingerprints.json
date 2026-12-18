@@ -37,6 +37,15 @@
       {"where": "header", "name": "x-generator", "pattern": "Drupal", "version": "Drupal (\\d[\\d.]*)"},
       {"where": "header", "name": "x-drupal-cache", "pattern": "."},
       {"where": "html", "pattern": "/sites/default/files/|Drupal\\.settings"}]},
+    {"name": "GitHub Pages", "category": "Static hosting", "rules": [
+      {"where": "header", "name": "x-github-request-id", "pattern": "."},
+      {"where": "header", "name": "server", "pattern": "^GitHub\\.com$"}]},
+    {"name": "Netlify", "category": "Static hosting", "rules": [
+      {"where": "header", "name": "x-nf-request-id", "pattern": "."},
+      {"where": "header", "name": "server", "pattern": "^Netlify"}]},
+    {"name": "Vercel", "category": "Static hosting", "rules": [
+      {"where": "header", "name": "x-vercel-id", "pattern": "."},
+      {"where": "header", "name": "server", "pattern": "^Vercel"}]},
     {"name": "Shopify", "category": "E-commerce", "rules": [
       {"where": "header", "name": "x-shopid", "pattern": "."},
       {"where": "header", "name": "x-shopify-stage", "pattern": "."},

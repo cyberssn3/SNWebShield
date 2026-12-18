@@ -290,6 +290,8 @@ The app runs from `C:\SNWebShield-Run`, a second checkout that only ever holds `
 After the switch the live data is the run folder's database; the editing folder keeps its own copy for development. Run status commands about the live app from `C:\SNWebShield-Run\backend`.
 
 ## Score and shared hosting
+
+Static hosts: GitHub Pages, Netlify and Vercel are recognised from their own response headers, and Cloudflare Pages from a `*.pages.dev` name. The provider runs the server, so server findings are listed for the provider and not scored. Where the host lets you set headers (Netlify, Vercel, Cloudflare Pages) missing headers stay in your score; on GitHub Pages, which cannot set headers, they are listed with that reason. The grade also states which areas it covers and which could not be checked.
 The score counts each thing to fix once and covers only what you control. Parts run by your hosting provider or platform are listed under *Ask your hosting provider* and are not scored. See `docs/COMPATIBILITY.md`. Updating needs migration 0029 (back up first).
 
 ## Logs

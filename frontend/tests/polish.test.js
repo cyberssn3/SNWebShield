@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 import { resultBanner, tidyPlurals, uniqueNotes } from "../src/lib/detect.js";
 import { changesText, productGroups, productGroupTitle } from "../src/lib/findings.js";
-import { categoryText } from "../src/lib/report.js";
+import { categoryText, gradeCoverage } from "../src/lib/report.js";
 import { coverageView } from "../src/lib/coverage.js";
 import { healthLines } from "../src/lib/health.js";
 
@@ -80,4 +80,15 @@ test("no '(s)' in anything the pages write", () => {
 test("a finding that is only no longer listed is never counted as fixed", () => {
   assert.equal(changesText({ new: 0, fixed: 0, unchanged: 3, no_longer_listed: 5 }), "0 new, 0 fixed, 3 unchanged, 5 no longer listed (not confirmed fixed)");
   assert.match(read("ChangesPanel.jsx"), /No longer listed, not fixed/);
+});
+
+test("the grade says which areas it covers and never counts an area we could not check", () => {
+  const cats = [{ label: "Software updates", status: "checked" }, { label: "Exposed services", status: "checked" }, { label: "Web settings", status: "not_checked" }, { label: "WordPress", status: "not_applicable" }];
+  const text = gradeCoverage({ score: 90, categories: cats });
+  assert.match(text, /covers 2 of 3 areas/);
+  assert.match(text, /We could not check: Web settings, so they are not in the grade/);
+  assert.ok(!text.includes("WordPress"));
+  assert.match(text, /without logging in/);
+  assert.equal(gradeCoverage({ score: null, not_scored: "x", categories: cats }), "");
+  assert.equal(gradeCoverage({ score: 80, categories: [] }), "");
 });
