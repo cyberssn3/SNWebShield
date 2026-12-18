@@ -206,6 +206,13 @@ MIN_FREE_RAM_MB = 1024         # below this the run is stopped cleanly so the co
 def ram_mb() -> tuple[int, int]:
     """(total, free) physical memory in MB, from Windows itself (no extra package)."""
     import ctypes
+    if sys.platform != "win32":     # Linux: read /proc/meminfo (the study is built for Windows, but its tests must also run on the server)
+        values = {}
+        with open("/proc/meminfo", encoding="ascii") as handle:
+            for line in handle:
+                name, _, rest = line.partition(":")
+                values[name] = int(rest.split()[0]) // 1024
+        return values.get("MemTotal", 0), values.get("MemAvailable", 0)
 
     class Status(ctypes.Structure):
         _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong), ("free", ctypes.c_ulonglong),

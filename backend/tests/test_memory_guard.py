@@ -72,6 +72,7 @@ def test_the_check_is_off_in_development_by_default_and_512_in_production_and_ze
     assert memory_guard.too_low()["reason"] == "low_memory"
     monkeypatch.setattr(settings, "scan_min_free_memory_mb", 0)
     assert memory_guard.too_low() is None
+    monkeypatch.delenv("SCAN_MIN_FREE_MEMORY_MB", raising=False)    # a server may set it for its own test run
     assert Settings(_env_file=None).scan_min_free_memory_mb is None
 
 

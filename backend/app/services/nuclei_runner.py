@@ -186,6 +186,10 @@ async def run(binary: Path, templates, targets: list[str], proxy_url: str, guard
     finally:
         if process.returncode is None:
             kill_tree(process)
+            try:    # collect the exit status so the killed process does not stay behind as a zombie entry
+                await asyncio.wait_for(process.wait(), 5)
+            except (asyncio.TimeoutError, Exception):
+                pass
         stderr_task.cancel()
         await asyncio.gather(stderr_task, return_exceptions=True)
         result.stderr_tail = netio.clean_text(b"".join(stderr_chunks)[-2000:], 500)
