@@ -25,6 +25,7 @@ from app.models.watch import ScoreHistory
 from app.core import environment, failure_log
 from app.services import scoring
 from app.services import limits
+from app.services import memory_guard
 from app.services import scan_pace
 from app.core.config import settings
 from app.core.time import as_utc, utc_now
@@ -419,6 +420,15 @@ def claim(db, now=None):
         return None
     candidate = db.scalar(select(Scan).where(Scan.status == "queued").order_by(Scan.requested_at, Scan.id).limit(1))
     if candidate is None:
+        return None
+    low = memory_guard.too_low()
+    if low:      # not enough free memory: the scan stays queued (never failed, never "clean") and is tried again on a later pass
+        if (candidate.progress or {}).get("message") != memory_guard.BUSY_MESSAGE:
+            candidate.progress = {"step": "queued", "message": memory_guard.BUSY_MESSAGE}
+        if memory_guard.should_log():
+            engine.event(db, "scan_deferred_low_memory", resource_id=candidate.website_id, actor_id=candidate.owner_id,
+                         detail={"scan_id": candidate.id, **low})
+        db.commit()
         return None
     token = str(uuid4())
     changed = db.execute(update(Scan).where(Scan.id == candidate.id, Scan.status == "queued").values(

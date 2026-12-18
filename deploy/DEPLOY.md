@@ -1,6 +1,6 @@
 # Deploying Cyberssn on AWS EC2 (Ubuntu 24.04)
 
-**Status: written, not yet run on a real server.** Nothing here has been tested on Linux. The first run on the instance is the test; stop at the first step that does not give the result written here and tell Claude what you saw (never paste `.env` contents, keys or passwords).
+**Status: written, not yet run on a real server. Server: AWS EC2 Sydney (`ap-southeast-2`), `c7i-flex.large` (2 vCPU, 4 GB), Elastic IP `52.65.117.137`.** Nothing here has been tested on Linux. The first run on the instance is the test; stop at the first step that does not give the result written here and tell Claude what you saw (never paste `.env` contents, keys or passwords).
 
 **Launch server decision (owner, 18 Dec 2026): AWS EC2.** **Deep scan stays OFF** (`DEEP_SCAN_ENABLED=false`, ZAP off) until the legal review is done and AWS's network-scanning guidelines have been reviewed (`ROADMAP.md` section 4, `CLAUDE.md`).
 
@@ -8,17 +8,27 @@
 
 | Item | Choice |
 |---|---|
-| Image (AMI) | **Ubuntu Server 24.04 LTS, 64-bit x86 (amd64)**. Not Arm/Graviton: the engine pins in `backend/app/data/engines.lock.json` are `linux_amd64`. |
-| Instance type | **At least 2 vCPU and 8 GB RAM**: `t3.large` (2 vCPU / 8 GB) is the smallest that fits; `m6i.large` if the load is steady. ZAP, when it is ever switched on, needs the memory. |
+| Region | **Asia Pacific (Sydney), `ap-southeast-2`** (fixed for this account). |
+| Image (AMI) | **Ubuntu Server 24.04 LTS, 64-bit x86 (amd64)**. Not Arm/Graviton: the engine pins in `backend/app/data/engines.lock.json` are `linux_amd64`. **Not 26.04**: it offers only Python 3.14 (no `python3.12`), and the project and its tests are built and passed on Python 3.12; its pinned packages are untested on 3.14. `setup.sh` refuses any other Ubuntu version, so confirm it on first login (`lsb_release -a`). In the console the Quick Start list may default to 26.04: pick 24.04 from the dropdown or "Browse more AMIs". |
+| Instance type | **`c7i-flex.large` (2 vCPU, 4 GB RAM)** (fixed for this account). This is **small**: see "Running on 4 GB" below. A bigger machine (2 vCPU / 8 GB, such as `t3.large`) is needed before ZAP or more than one scan at a time. |
 | Disk | 40 GB gp3, **encrypted**. The database, evidence, engines and backups live on it. |
-| Elastic IP | **Yes, one.** Allocate it and attach it to the instance. This is the scanner's public address (`SERVER_PUBLIC_IPS`, the /scanner/ page, customers' firewall allow-lists). Never use the changing public IP. |
+| Elastic IP | **Yes, one: `52.65.117.137`.** Allocate it and attach it to the instance. This is the scanner's public address (`SERVER_PUBLIC_IPS`, the /scanner/ page, customers' firewall allow-lists). Never use the changing public IP. |
 | Security group (inbound) | **22 (SSH) only from your own IP, `/32`**. 80 and 443 from anywhere (`0.0.0.0/0` and `::/0`). Nothing else. Outbound: allow all (the scanner needs it). |
 | Instance metadata | **IMDSv2 required** (`HttpTokens = required`) and **hop limit 1**. The app never needs it; the egress rules also block it from the service user. |
 | Key pair | The one you create for SSH, kept on your computer. Never share it. |
 | IAM role | **None.** The server needs no AWS permissions. |
 | Backups off the machine | EBS snapshot schedule (Data Lifecycle Manager), daily, 14 kept. The database copies in `/var/backups/cyberssn` are on the same disk and do not replace this. |
 
-DNS: an `A` record for `cyberssn.com` pointing to the Elastic IP, at wherever the domain's DNS is hosted. Leave the existing mail records (SPF, DKIM, DMARC) alone.
+DNS: an `A` record for `cyberssn.com` pointing to the Elastic IP `52.65.117.137`, at wherever the domain's DNS is hosted. Leave the existing mail records (SPF, DKIM, DMARC) alone.
+
+### Running on 4 GB (what the kit does for this machine)
+
+- **Swap:** `setup.sh` adds a 4 GB swap file (`/swapfile`, in `/etc/fstab`) and sets `vm.swappiness=10`, so memory spikes (the web build, a scan) use disk instead of being killed. Swap is a safety net, not extra speed.
+- **One scan at a time:** `SCAN_MAX_CONCURRENT=1` in the `.env` template; the supervisor starts one scan worker.
+- **Nuclei Quick set only:** normal scans use the QUICK template set (exposures, misconfiguration, a few sensitive panels, a capped list of recent CVEs). The big set belongs to the Deep scan, which is off.
+- **ZAP off:** `ZAP_ENABLED=false`, `ZAP_ACTIVE_ENABLED=false`, `DEEP_SCAN_ENABLED=false`.
+- **Free-memory check before each scan:** `SCAN_MIN_FREE_MEMORY_MB=600`. If less than 600 MB is available, the next queued scan is **not started and not failed**: it stays queued and its status says "Server busy, try again shortly." It starts on a later pass when memory is free. Every refusal is logged (event `scan_deferred_low_memory`, at most once a minute, with the free and the needed MB). If the memory cannot be read, the scan is held back too. Without the setting: 512 MB in production, off in development.
+- **Look at memory yourself:** `free -m` and `swapon --show`. If swap is often more than half used, the machine is too small for the load.
 
 ## 2. Who does what
 
@@ -33,9 +43,25 @@ DNS: an `A` record for `cyberssn.com` pointing to the Elastic IP, at wherever th
 
 ## 3. Steps
 
-Run these on the instance after `ssh -i <your key> ubuntu@<Elastic IP>`.
+### Connecting from Windows (PowerShell)
 
-1. **Get the kit onto the server.** From your computer: `scp -i <key> -r deploy/ec2 ubuntu@<Elastic IP>:~/ec2` (the repository is private, so the first copy comes from your computer).
+```powershell
+ssh -i "C:\path\to\your-key.pem" ubuntu@52.65.117.137
+```
+
+The first time it asks "Are you sure you want to continue connecting?": type `yes`. If you see **"WARNING: UNPROTECTED PRIVATE KEY FILE"** or "Permissions for ... are too open", Windows lets other accounts read the key. Fix it (this only changes who may read the file on your computer):
+
+```powershell
+$key = "C:\path\to\your-key.pem"
+icacls $key /inheritance:r
+icacls $key /grant:r "$($env:USERNAME):(R)"
+```
+
+Then run the `ssh` command again. Keep the `.pem` on your computer only: never send it to anyone, never put it in the repository, never paste its contents.
+
+Run the steps below on the instance after you are connected.
+
+1. **Get the kit onto the server.** From your computer (in the repository folder): `scp -i "C:\path\to\your-key.pem" -r deploy\ec2 ubuntu@52.65.117.137:~/ec2` (the repository is private, so the first copy comes from your computer).
 2. **Base setup:** `sudo bash ~/ec2/setup.sh`. It creates the user `cyberssn`, folders, the firewall (ufw 22/80/443), fail2ban, SSH hardening (keys only, no root login), Python 3.12, Node 22, Nginx, certbot and nftables. Safe to run again. It holds no secrets.
 3. **Deploy key (read-only access to the private repository):** `sudo -u cyberssn ssh-keygen -t ed25519 -N "" -f /var/lib/cyberssn/.ssh/id_ed25519`. Show the **public** half with `sudo cat /var/lib/cyberssn/.ssh/id_ed25519.pub`, and add it on GitHub: repository `cyberssn3/SNWebShield` → Settings → Deploy keys → Add (leave "Allow write access" **off**). The private half never leaves the server.
 4. **First install:** `sudo bash ~/ec2/first-install.sh`. The first run clones the code and stops with the exact commands to create `backend/.env` from `.env.production.example`. Type the secrets there (the template's comments say how to create each key). Run the script again: it builds the app, upgrades the database, installs the service and starts it, and prints the API's health answer.
