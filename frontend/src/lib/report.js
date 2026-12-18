@@ -39,6 +39,17 @@ export function categoryText(category) {
   return { grade: category.grade, text: category.problems ? `${category.problems} to fix` : "nothing found" };
 }
 
+// What the grade covers, in one sentence: the areas judged, the areas we could not check, and what is outside every grade. Never "all clear" for an area not looked at.
+export function gradeCoverage(summary) {
+  const areas = (summary?.categories || []).filter(c => c.status);
+  if (!areas.length || typeof summary.score !== "number" || summary.not_scored) return "";
+  const judged = areas.filter(c => c.status === "checked"), missed = areas.filter(c => c.status === "not_checked");
+  const inScope = judged.length + missed.length;
+  let text = `This grade covers ${judged.length} of ${inScope} area${inScope === 1 ? "" : "s"} that apply to your website: ${judged.map(c => c.label).join(", ") || "none"}.`;
+  if (missed.length) text += ` We could not check: ${missed.map(c => c.label).join(", ")}, so they are not in the grade.`;
+  return `${text} It is based on what can be seen from outside, without logging in.`;
+}
+
 // How the score was worked out, in plain words. `summary` carries the weights and caps the server used.
 export function scoreExplanation(summary) {
   if (!summary || typeof summary.score !== "number" || summary.not_scored) return [];

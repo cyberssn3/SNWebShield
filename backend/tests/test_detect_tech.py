@@ -45,6 +45,9 @@ CASES = [
     ("Drupal", dict(body='<meta name="Generator" content="Drupal 9 (https://www.drupal.org)">'), "9"),
     ("Drupal", dict(headers={"X-Generator": "Drupal 10 (https://www.drupal.org)"}), "10"),
     ("Shopify", dict(headers={"X-ShopId": "123"}), None),
+    ("GitHub Pages", dict(headers={"Server": "GitHub.com", "X-GitHub-Request-Id": "ABCD:1234"}), None),
+    ("Netlify", dict(headers={"Server": "Netlify", "X-Nf-Request-Id": "01HX"}), None),
+    ("Vercel", dict(headers={"Server": "Vercel", "X-Vercel-Id": "fra1::abc"}), None),
     ("Wix", dict(body='<script src="https://static.wixstatic.com/x.js"></script>'), None),
     ("jQuery", dict(body='<script src="/js/jquery-3.6.0.min.js"></script>'), "3.6.0"),
     ("jQuery", dict(body='<script src="https://cdn.example/ajax/libs/jquery/1.12.4/jquery.min.js"></script>'), "1.12.4"),
@@ -118,3 +121,8 @@ def test_a_hostile_page_is_handled_quickly_and_safely():
     huge_version = page(body='<script src="/jquery-' + "9." * 5000 + '1.min.js"></script>')
     for item in dt.detect(RULES, huge_version):
         assert len(item["version"] or "") <= 30
+
+
+def test_a_page_that_only_mentions_a_static_host_is_not_called_hosted_there():
+    web = page(body='<a href="https://www.netlify.com">Deploy on Netlify</a> <a href="https://vercel.com">Vercel</a> github.com')
+    assert not {"Netlify", "Vercel", "GitHub Pages"} & set(found(web))
