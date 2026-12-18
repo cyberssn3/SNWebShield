@@ -1,0 +1,7 @@
+# One database backup (a verified copy, same tool as update.sh). Started daily by cyberssn-backup.timer.
+[Unit]
+Description=Cyberssn database backup
+
+[Service]
+Type=oneshot
+ExecStart=/opt/cyberssn/deploy/ec2/backup.sh

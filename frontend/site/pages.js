@@ -91,7 +91,7 @@ function header(c) {
 function footer(c, domain) {
   return `<footer><div class="wrap"><div class="cols"><div><strong>${esc(c.product)}</strong> · ${esc(c.tagline)}<br>
 ${esc(c.company)}, ${esc(c.address)}<br><a href="mailto:${esc(c.contactEmail)}">${esc(c.contactEmail)}</a> · ${esc(domain)}</div>
-<nav aria-label="Legal"><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/acceptable-use/">Acceptable Use</a><a href="/scanner/">Our scanner</a></nav></div>
+<nav aria-label="Legal"><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/acceptable-use/">Acceptable Use</a><a href="/scanner/">About our scanner</a></nav></div>
 <p>${DRAFT_NOTICE} (legal pages). © ${new Date().getUTCFullYear()} ${esc(c.company)}. ${esc(c.product)} reports what automated checks found; it never promises a website is safe.</p></div></footer>`;
 }
 
@@ -186,20 +186,26 @@ export function publicScannerIps(text) {
 export const scannerUserAgent = (domain, version, short = brandFile.short) => `${short}-Scanner/${version} (+https://${domain}/scanner)`;
 
 function scannerBody(c, domain, version, ips) {
+  const abuse = esc(c.abuseEmail || c.contactEmail);
   const list = ips.length ? `<ul>${ips.map(ip => `<li><code>${esc(ip)}</code></li>`).join("")}</ul>`
     : "<p>Our scanner addresses are not published yet. Allow the User-Agent above, or ask us for the addresses by email.</p>";
-  return `${header(c)}<main id="main"><div class="wrap legal"><h1>Our website scanner</h1>
+  return `${header(c)}<main id="main"><div class="wrap legal"><h1>About our scanner</h1>
 <p>If you see requests from this scanner in your logs, someone proved that they control your website and asked ${esc(c.product)} to check it. We only scan websites whose owner verified them, and we check that again before every scan.</p>
+<h2>Only verified websites</h2><p>Before the first scan, the person who added a website must prove they control it: a DNS TXT record, a file on the website, or a meta tag on its home page. Without that proof we do not scan it. We check the proof again before every scan and stop if it is gone.</p>
 <h2>User-Agent</h2><p><code>${esc(scannerUserAgent(domain, version, c.short))}</code></p>
-<h2>Scanner addresses</h2>${list}
+<h2>Scanner address</h2>${list}
+<p>The scanner only ever uses the addresses above. If a request claims to be our scanner but comes from another address, it is not us.</p>
 <h2>What we do</h2><ul>
 <li>Check which common network ports answer, at a limited rate.</li>
 <li>Read the pages and a fixed list of well-known files your website serves, and look at its HTTPS certificate and DNS records.</li>
 <li>Follow redirects only on the same site (http to https, with or without www), at most three times.</li>
 <li>Slow down when your server asks us to, and stop when your firewall blocks us.</li></ul>
-<h2>What we do not do</h2><ul><li>We do not try passwords, log in, send forms or exploit anything.</li><li>We never scan a website nobody verified.</li></ul>
-<h2>Allowing the scanner</h2><p>If a firewall or CDN blocks us, your report says so instead of calling your website clean. To let the checks run, allow the User-Agent and the addresses above in your firewall or CDN.</p>
-<h2>Stopping scans or reporting a problem</h2><p>The website owner can remove the website in their account at any time. If you did not ask for these scans, write to <a href="mailto:${esc(c.contactEmail)}">${esc(c.contactEmail)}</a>.</p>
+<h2>What we do not do</h2><ul><li>We do not try passwords, log in, send forms or exploit anything.</li><li>We never scan a website nobody verified.</li><li>We never scan private or internal addresses.</li></ul>
+<h2>Allowing the scanner</h2><p>If a firewall or CDN blocks us, your report says so instead of calling your website clean. To let the checks run, allow the User-Agent and the address above in your firewall or CDN.</p>
+<h2>Stopping scans or reporting a problem</h2><p>The website owner can remove the website in their account at any time, and scans of it stop.</p>
+<p>If you did not ask for these scans, or you think this scanner is being misused, write to <a href="mailto:${abuse}">${abuse}</a>. Please include:</p>
+<ul><li>your website's domain name;</li><li>the date and time (with time zone) of the requests, and the address they came from;</li><li>a few lines from your server log.</li></ul>
+<p>We will look into it and stop scanning your domain if you can show that you control it.</p>
 </div></main>${footer(c, domain)}`;
 }
 
@@ -226,7 +232,7 @@ export function buildSite({ config: given, domain, plans, css, gstMode = "none",
   }
   files["scanner/index.html"] = finish(page(head({
     siteName: config.product,
-    title: `Our website scanner | ${config.product}`, description: `Who the ${config.product} scanner is, what it does and how to allow it.`, canonical: `${base}/scanner/`, siteUrl: base, ogImage: og,
+    title: `About our scanner | ${config.product}`, description: `Who the ${config.product} scanner is, what it does, how to allow it and how to report a problem.`, canonical: `${base}/scanner/`, siteUrl: base, ogImage: og,
   }), scannerBody(config, domain, appVersion, publicScannerIps(scannerIps))));
   files["robots.txt"] = `User-agent: *\nAllow: /\nDisallow: ${APP_PATH}\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`;
   const urls = ["/", ...Object.values(legal).map(d => `/${d.path}/`), "/scanner/"];

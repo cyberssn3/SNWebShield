@@ -1,0 +1,8 @@
+[Unit]
+Description=Cyberssn: test that the engine egress rules really block
+After=nftables.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/cyberssn/deploy/ec2/verify-egress.sh
+SuccessExitStatus=0 1

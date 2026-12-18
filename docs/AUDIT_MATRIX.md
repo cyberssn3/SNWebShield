@@ -210,7 +210,8 @@ Tests: `test_detect_pipeline.py` (optional step down: completed with the note; c
 | Emails go to the outbox until SMTP is configured | Done | existing mailer; `test_a_test_alert_goes_to_the_outbox_and_is_limited` |
 | Workers and scheduler start automatically and restart after a crash; worker health on the admin page | Done (Windows tested; reboot test: see below) | `test_supervisor_*`, `test_a_real_child_process_is_started_logged_and_restarted`, `test_worker_health_*`; `docs/proof/phase5/supervisor-restart.txt`, `supervisor-restart-04-admin-workers.png` |
 | Task Scheduler task: at boot, logged in or not, restarted if the supervisor stops | Script written (`scripts/install-autostart.ps1`) | needs the administrator to run it; reboot result below |
-| systemd unit for Linux | **Written, NOT tested** (`deploy/systemd/snwebshield.service`) | no Linux machine used |
+| AWS EC2 deployment kit (`deploy/`: setup, first install, update with backup and way back, daily backup, Nginx + HTTPS + security headers, engine egress rules and verifier, `.env.production.example` with Deep scan and billing OFF) | **Written, NOT tested on Linux**; two open points need owner decisions (`deploy/DEPLOY.md` section 4) | `backend/tests/test_deploy_kit.py` (static checks only) |
+| systemd unit for Linux | **Written, NOT tested** (`deploy/ec2/cyberssn.service`; kit: `deploy/DEPLOY.md`) | no Linux machine used |
 | Slack / webhook alerts | Moved to Phase 7 (Business plan) | n/a |
 | Expiry emails for accepted risk | Done here (was deferred from Phase 4) | see above |
 

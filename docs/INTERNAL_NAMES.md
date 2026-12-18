@@ -10,7 +10,7 @@ The name itself lives in one file, `backend/app/brand.json` (`BRAND_NAME`, `BRAN
 | --- | --- |
 | Folders | `C:\SNWebShield-Local`, `C:\SNWebShield-Run`, `%USERPROFILE%\SNWebShield-Private`, `%USERPROFILE%\SNWebShield-Backups` |
 | Database file and backup file names | `snwebshield_dev.db`, `snwebshield-before-update-*`, `snwebshield-before-copy-*` |
-| Scheduled task and Linux service | `SNWebShield-Supervisor`, `deploy/systemd/snwebshield.service` |
+| Scheduled task and Linux service | `SNWebShield-Supervisor`, `deploy/ec2/cyberssn.service` (user `cyberssn`) |
 | Firewall rules | `SNWebShield-Nuclei-dev-block`, `SNWebShield-ZAP-dev-block` (and their Linux markers) |
 | Repository, packages, loggers | GitHub `cyberssn3/SNWebShield`, `snwebshield-frontend`, loggers `snwebshield.*` |
 | `.env` variable names and cookie names | unchanged |
