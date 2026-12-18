@@ -5,6 +5,7 @@
 #
 # What it does: a 4 GB swap file (the server has 4 GB RAM), the service user "cyberssn" (no password), folders, the firewall (ufw: 22, 80, 443 only), fail2ban, SSH hardening
 # (keys only, no root login), Python 3.12, Node 22, Nginx, certbot, nftables (for the engine egress rules, see egress.sh).
+# Ubuntu 24.04 (Python 3.12) or 26.04 (Python 3.14, not yet proven: run test-on-server.sh after first-install.sh).
 # What it does NOT do: get the code (first-install.sh), create keys or the .env file, get the certificate (enable-https.sh).
 set -euo pipefail
 
@@ -18,13 +19,22 @@ say() { printf '==> %s\n' "$*"; }
 [ "$(id -u)" -eq 0 ] || { echo "Run as root: sudo bash $0" >&2; exit 1; }
 # shellcheck disable=SC1091
 . /etc/os-release
-[ "${ID:-}" = "ubuntu" ] && [ "${VERSION_ID:-}" = "24.04" ] || { echo "This kit is for Ubuntu 24.04 (found: ${PRETTY_NAME:-unknown}). Nothing was changed." >&2; exit 1; }
+[ "${ID:-}" = "ubuntu" ] && { [ "${VERSION_ID:-}" = "24.04" ] || [ "${VERSION_ID:-}" = "26.04" ]; } || { echo "This kit is for Ubuntu 24.04 or 26.04 (found: ${PRETTY_NAME:-unknown}). Nothing was changed." >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
 
 say "Packages"
 apt-get update -qq
+# Python: 3.12 where the system has it (24.04: the version the project was built and tested on), else 3.14 (26.04: untested until test-on-server.sh passes).
+PYVER=""
+for candidate in 3.12 3.14; do
+  if [ -n "$(apt-cache policy "python${candidate}" 2>/dev/null | awk '/Candidate:/ && $2 != "(none)" {print $2}')" ]; then PYVER="$candidate"; break; fi
+done
+[ -n "${PYVER}" ] || { echo "Neither python3.12 nor python3.14 is available from apt. Nothing was changed after this point." >&2; exit 1; }
+say "Python ${PYVER}"
 apt-get install -y -qq ufw fail2ban nginx certbot nftables git curl ca-certificates gnupg sqlite3 \
-  python3.12 python3.12-venv python3-pip build-essential unattended-upgrades util-linux
+  "python${PYVER}" "python${PYVER}-venv" python3-pip python3-systemd build-essential unattended-upgrades util-linux
+install -d -m 0755 /etc/cyberssn
+echo "python${PYVER}" > /etc/cyberssn/python
 
 say "Node ${NODE_MAJOR}"
 if ! command -v node >/dev/null 2>&1 || [ "$(node -p 'process.versions.node.split(".")[0]')" != "${NODE_MAJOR}" ]; then
@@ -85,6 +95,7 @@ maxretry = 5
 
 [sshd]
 enabled = true
+backend = systemd
 EOF
 systemctl enable --now fail2ban >/dev/null
 systemctl reload fail2ban 2>/dev/null || systemctl restart fail2ban

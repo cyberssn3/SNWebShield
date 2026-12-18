@@ -83,6 +83,15 @@ def test_the_kit_fits_a_4_gb_server_one_scan_a_swap_file_a_memory_check_and_no_z
     assert "swapon --show=NAME --noheadings | grep -qx" in setup          # a second run does not add a second swap file
 
 
+def test_setup_accepts_ubuntu_24_04_and_26_04_and_picks_python_3_12_else_3_14_and_first_install_uses_that_choice():
+    setup = text("setup.sh")
+    assert '"24.04"' in setup and '"26.04"' in setup and "for candidate in 3.12 3.14" in setup and "/etc/cyberssn/python" in setup
+    assert "python3-systemd" in setup and "backend = systemd" in setup          # fail2ban reads the journal on these releases
+    assert "python3.12 -m venv" not in text("first-install.sh") and "/etc/cyberssn/python" in text("first-install.sh")
+    runner = text("test-on-server.sh")
+    assert "SCAN_MIN_FREE_MEMORY_MB=0" in runner and "SCAN_MAX_CONCURRENT=3" in runner and "-p no:cacheprovider" in runner and "nohup" in runner
+
+
 def test_the_scripts_use_unix_line_endings_so_they_can_be_copied_to_the_server_as_they_are():
     for path in list(KIT.glob("*.sh")) + list(KIT.glob("*.service")) + list(KIT.glob("*.timer")) + list(KIT.glob("*.conf")):
         assert b"\r" not in path.read_bytes(), path.name
@@ -105,6 +114,6 @@ def _working_bash() -> bool:      # on Windows, "bash" can be the Windows Subsys
 
 
 @pytest.mark.skipif(not _working_bash(), reason="needs a working bash")
-@pytest.mark.parametrize("name", ["setup.sh", "first-install.sh", "update.sh", "backup.sh", "enable-https.sh", "egress.sh", "verify-egress.sh"])
+@pytest.mark.parametrize("name", ["setup.sh", "first-install.sh", "update.sh", "backup.sh", "enable-https.sh", "egress.sh", "verify-egress.sh", "test-on-server.sh"])
 def test_every_script_is_valid_bash(name):
     assert subprocess.run(["bash", "-n", str(KIT / name)], capture_output=True, timeout=30).returncode == 0
