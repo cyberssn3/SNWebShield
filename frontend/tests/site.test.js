@@ -70,7 +70,7 @@ test("the domain is one setting: canonical, sitemap and robots follow it", () =>
   const other = build({ domain: "example.test" });
   for (const f of ["index.html", "sitemap.xml", "robots.txt"]) {
     assert.ok(other[f].includes("example.test"), f);
-    assert.ok(!other[f].includes("cyberssn.com"), f);
+    assert.ok(!other[f].replaceAll("support@cyberssn.com", "").includes("cyberssn.com"), f);      // the contact address is its own setting, not the site domain
   }
   assert.match(files["sitemap.xml"], /<loc>https:\/\/cyberssn\.com\/terms\/<\/loc>/);
   assert.match(files["robots.txt"], /Disallow: \/app\//);
@@ -91,7 +91,7 @@ test("three legal pages exist, are marked DRAFT and are linked from every page f
 
 test("company details come from the config", () => {
   const html = files["index.html"];
-  assert.ok(html.includes("SNIT") && html.includes("Dilsukhnagar, Hyderabad, Telangana, India") && html.includes("nalavath08@gmail.com"));
+  assert.ok(html.includes("SNIT") && html.includes("Dilsukhnagar, Hyderabad, Telangana, India") && html.includes("support@cyberssn.com"));
 });
 
 test("fast: no framework or external requests, pages stay small", () => {
@@ -134,7 +134,7 @@ test("the /scanner page names the User-Agent, lists only public scanner addresse
   assert.match(html, /We do not try passwords, log in, send forms or exploit anything/);
   assert.match(build()["scanner/index.html"], /not published yet/);
   assert.match(html, /<h1>About our scanner<\/h1>/);
-  assert.match(html, /href="mailto:security@cyberssn\.com"/);                      // the abuse contact, not the general contact address
+  assert.match(html, /href="mailto:support@cyberssn\.com"/);                      // the abuse contact (support@ until security@ exists)
   assert.match(html, /DNS TXT record, a file on the website, or a meta tag/);       // only verified websites, and how
   assert.match(html, /date and time \(with time zone\)/);                           // how to report
   assert.match(build()["index.html"], /href="\/scanner\/"/);

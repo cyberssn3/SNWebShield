@@ -98,4 +98,4 @@ Never test ZAP or active checks on snitsolutions.in or sncyberacademy.com. Scan 
 
 ## Left for launch (not in 1.0)
 
-Server and hosting, domain and HTTPS, real email (SMTP), Razorpay live, legal review of Terms, Privacy and Acceptable Use (placeholders, refund policy, retention periods to confirm with the CA), team members (later, v1.1), ZAP (paused), Linux service file tested on a real server.
+Server and hosting, domain and HTTPS, real email (SMTP), Razorpay live, legal review of Terms, Privacy and Acceptable Use (placeholders, refund policy, retention periods to confirm with the CA) and of the public "About our scanner" page (it promises: "We will look into it and stop scanning your domain if you can show that you control it"; confirm the promise and the contact address), AWS network-scanning guidelines (before Deep scan or scanning at scale), team members (later, v1.1), ZAP (paused), Linux service file tested on a real server.

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Tests that the engine egress rules REALLY block (it does not just look for the rule's name), and writes the result for the app to read:
-#   /run/cyberssn/egress-state     one line per engine:  "<engine> ok|fail <seconds since 1970> <reason>"
+#   /run/cyberssn/egress-state     owned by root, not writable by anyone else (the service user cannot change it). Format:
+#       # cyberssn-egress-state v1
+#       ruleset_sha256 <64 hex: fingerprint of the live rules>
+#       <engine> ok|fail <seconds since 1970> <reason>        (one line per engine)
+#   The app (nuclei_selftest.judge_egress_state) trusts it only if it is root-owned, not writable by others and under 90 seconds old.
+#   If the live rules differ from the ones egress.sh loaded (/etc/cyberssn/egress-rules.sha256), every engine is "fail ruleset_changed".
 # Run by cyberssn-egress-verify.timer every 30 seconds, or by hand. It changes no rule. WRITTEN BUT NOT YET TESTED ON LINUX.
 # An engine that is not installed is reported "fail not_installed": never "ok".
 #
@@ -17,6 +22,9 @@ now="$(date +%s)"
 uid="$(id -u "$APP_USER")"
 tmp="$(mktemp)"
 ruleset="$(nft list ruleset 2>/dev/null || true)"
+live_hash="$(nft list table inet cyberssn_egress 2>/dev/null | sha256sum | cut -d' ' -f1)"
+expected_hash="$(cat /etc/cyberssn/egress-rules.sha256 2>/dev/null || true)"
+[ "$live_hash" = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" ] && live_hash="$(printf 'none' | sha256sum | cut -d' ' -f1)"      # no table at all
 exit_code=0
 
 engine_path() {
@@ -41,6 +49,7 @@ for engine in nuclei zap; do
   if [ -z "$gid" ]; then result="fail no_group"
   elif [ -z "$file" ] || [ ! -f "$file" ]; then result="fail not_installed"
   elif ! grep -qF "snwebshield-$engine-egress" <<<"$ruleset"; then result="fail rule_missing"
+  elif [ -z "$expected_hash" ] || [ "$live_hash" != "$expected_hash" ]; then result="fail ruleset_changed"
   elif [ "$(stat -c '%U:%G:%a' "$file")" != "root:cyberssn-$engine:2755" ]; then result="fail file_not_root_owned_setgid"
   else
     try_connect "$gid" 192.0.2.1 443; rc=$?
@@ -52,7 +61,9 @@ for engine in nuclei zap; do
   echo "$engine $result $now" | awk '{print $1, $2, $NF, ($3 != $NF ? $3 : "")}' >> "$tmp"
   case "$result" in ok*) ;; *) exit_code=1 ;; esac
 done
-install -m 0644 "$tmp" "$STATE_DIR/egress-state"
-rm -f "$tmp"
+{ echo "# cyberssn-egress-state v1"; echo "ruleset_sha256 $live_hash"; cat "$tmp"; } > "$tmp.full"
+chown root:root "$tmp.full"
+install -o root -g root -m 0644 "$tmp.full" "$STATE_DIR/egress-state.new" && mv -f "$STATE_DIR/egress-state.new" "$STATE_DIR/egress-state"
+rm -f "$tmp" "$tmp.full"
 cat "$STATE_DIR/egress-state"
 exit "$exit_code"

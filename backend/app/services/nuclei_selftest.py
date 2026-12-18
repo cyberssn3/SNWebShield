@@ -7,14 +7,16 @@ Checks (each recorded by name; a failure of ANY check fails the whole test, and 
                 CANNOT reach a second canary: the proxy refuses an IP-literal host and a non-allowed port, and that canary
                 receives no request at all
   firewall      the operating-system rule that blocks the binary's own direct network access exists and is active
-                (Windows: `netsh advfirewall`; Linux: the `snwebshield-nuclei-egress` rule). Remove the rule and this check fails
+                (Windows: `netsh advfirewall`; Linux: the root-owned verifier's fresh result file, see below). Remove the rule and this check fails
   kill          a Nuclei run waiting on a hung canary is cancelled and its process tree is gone within seconds
 The canaries listen on loopback only, so the test never contacts anything outside this computer. A passing result is
 remembered for `nuclei_selftest_valid_minutes`; a failing one is never cached as a pass.
 """
 import asyncio
 import json
+import os
 import re
+import stat as stat_module
 import shutil
 import subprocess
 import sys
@@ -134,15 +136,58 @@ def firewall_rule_state(binary: Path, rule_name: str = RULE_NAME, linux_marker: 
         ok = (field("Enabled").lower() == "yes" and field("Direction").lower() == "out" and field("Action").lower() == "block"
               and field("Program").lower() == str(binary).lower())
         return ok, "active" if ok else "rule_present_but_not_blocking_this_binary"
-    try:  # Linux: an nftables or iptables rule carrying our marker comment (set up by the administrator)
-        for command in (["nft", "list", "ruleset"], ["iptables", "-S", "OUTPUT"]):
-            if shutil.which(command[0]):
-                out = subprocess.run(command, capture_output=True, text=True, timeout=20, check=False).stdout
-                if linux_marker in out:
-                    return True, "active"
+    return _linux_egress_state(linux_marker)
+
+
+# --- Linux: the root verifier's result ---------------------------------------------------------------------------------------------------------
+# The service user cannot read the firewall (it has no network-admin rights and must not get any). A root-owned verifier (deploy/ec2/verify-egress.sh,
+# every 30 seconds) tests that the engine's direct access is REALLY blocked and writes the result to a file only root can change. This reads it.
+# Anything doubtful (missing, old, unreadable, not owned by root, writable by anyone else or by this user, badly formed) is "rule_missing": the engine stays off.
+EGRESS_STATE_PATH = Path("/run/cyberssn/egress-state")
+EGRESS_STATE_MAX_AGE_SECONDS = 90
+_STATE_HEADER = "# cyberssn-egress-state v1"
+_MARKER = re.compile(r"^snwebshield-(nuclei|zap)-egress$")
+
+
+def _read_egress_state() -> dict | None:
+    """The file's text and who owns it and who can change it, or None if it cannot be read as a plain file. Nothing is changed."""
+    try:
+        file_stat = os.stat(EGRESS_STATE_PATH, follow_symlinks=False)
+        folder_stat = os.stat(EGRESS_STATE_PATH.parent, follow_symlinks=False)
+        if not stat_module.S_ISREG(file_stat.st_mode) or file_stat.st_size > 4096:
+            return None
+        with open(EGRESS_STATE_PATH, "rb") as handle:
+            text = handle.read(4097).decode("ascii")
+        return {"file_uid": file_stat.st_uid, "folder_uid": folder_stat.st_uid, "file_mode": file_stat.st_mode, "folder_mode": folder_stat.st_mode,
+                "we_can_write": os.access(EGRESS_STATE_PATH, os.W_OK) or os.access(EGRESS_STATE_PATH.parent, os.W_OK), "text": text}
+    except (OSError, UnicodeError, ValueError):
+        return None
+
+
+def judge_egress_state(facts: dict | None, engine: str, now: float) -> tuple[bool, str]:
+    """(active, detail) for one engine from the verifier's file. Pure: no file or clock is read here."""
+    missing = (False, "rule_missing")
+    if not facts or facts.get("file_uid") != 0 or facts.get("folder_uid") != 0:
+        return missing
+    if facts["file_mode"] & 0o022 or facts["folder_mode"] & 0o022 or facts.get("we_can_write"):
+        return missing
+    lines = [line for line in str(facts.get("text", "")).splitlines() if line.strip()]
+    if len(lines) < 3 or lines[0] != _STATE_HEADER or not re.fullmatch(r"ruleset_sha256 [0-9a-f]{64}", lines[1]):
+        return missing
+    found = [m for m in (re.fullmatch(rf"{engine} (ok|fail) (\d{{9,12}}) ([a-z_]{{1,40}})", line) for line in lines[2:]) if m]
+    if len(found) != 1:
+        return missing
+    verdict, stamp, reason = found[0].group(1), int(found[0].group(2)), found[0].group(3)
+    if not (-5 <= now - stamp <= EGRESS_STATE_MAX_AGE_SECONDS):
+        return missing
+    return (True, "active") if verdict == "ok" else (False, reason)
+
+
+def _linux_egress_state(linux_marker: str) -> tuple[bool, str]:
+    found = _MARKER.fullmatch(linux_marker)
+    if not found:
         return False, "rule_missing"
-    except (OSError, subprocess.SubprocessError):
-        return False, "firewall_unreadable"
+    return judge_egress_state(_read_egress_state(), found.group(1), time.time())
 
 
 async def _run_nuclei(binary, templates_dir, target, proxy, guard=None, seconds=40):
