@@ -9,7 +9,7 @@
 | Item | Choice |
 |---|---|
 | Region | **Asia Pacific (Sydney), `ap-southeast-2`** (fixed for this account). |
-| Image (AMI) | **Ubuntu Server 24.04 LTS, 64-bit x86 (amd64)**. Not Arm/Graviton: the engine pins in `backend/app/data/engines.lock.json` are `linux_amd64`. `setup.sh` refuses any other Ubuntu version, so confirm it on first login (`lsb_release -a`). |
+| Image (AMI) | **Ubuntu Server 24.04 LTS, 64-bit x86 (amd64)**. Not Arm/Graviton: the engine pins in `backend/app/data/engines.lock.json` are `linux_amd64`. **Not 26.04**: it offers only Python 3.14 (no `python3.12`), and the project and its tests are built and passed on Python 3.12; its pinned packages are untested on 3.14. `setup.sh` refuses any other Ubuntu version, so confirm it on first login (`lsb_release -a`). In the console the Quick Start list may default to 26.04: pick 24.04 from the dropdown or "Browse more AMIs". |
 | Instance type | **`c7i-flex.large` (2 vCPU, 4 GB RAM)** (fixed for this account). This is **small**: see "Running on 4 GB" below. A bigger machine (2 vCPU / 8 GB, such as `t3.large`) is needed before ZAP or more than one scan at a time. |
 | Disk | 40 GB gp3, **encrypted**. The database, evidence, engines and backups live on it. |
 | Elastic IP | **Yes, one: `52.65.117.137`.** Allocate it and attach it to the instance. This is the scanner's public address (`SERVER_PUBLIC_IPS`, the /scanner/ page, customers' firewall allow-lists). Never use the changing public IP. |
