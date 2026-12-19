@@ -204,10 +204,20 @@ def test_email_links_open_the_app_under_app_and_plans_carry_prices():
     token = latest_link_token("links.owner@example.com", "verify-email")
     assert token
     from app.services import accounts as accounts_service, plans
-    assert accounts_service._link("verify-email", "T") == f"{settings.frontend_base_url.rstrip('/')}/app/verify-email?token=T"
+    assert accounts_service._link("verify-email", "T") == f"{settings.public_app_url.rstrip('/')}/verify-email?token=T"
+
     assert settings.public_app_url.rstrip("/").endswith("/app")
     data = plans.load()
     assert data["currency"] == "INR" and data["plans"]["free"]["price"] == {"monthly": 0, "yearly": 0}
     for name in ("pro", "business"):
         price = data["plans"][name]["price"]
         assert 0 < price["monthly"] < price["yearly"] <= price["monthly"] * 12
+
+
+def test_account_email_links_in_production_go_to_the_public_site_never_a_local_address(monkeypatch):
+    from app.core.config import Settings
+    from app.services import accounts as accounts_service
+    production = Settings(_env_file=None, environment="production", site_domain="cyberssn.com", frontend_base_url="http://localhost:5173")
+    monkeypatch.setattr(accounts_service, "settings", production)
+    for path in ("reset-password", "verify-email", "confirm-email-change"):
+        assert accounts_service._link(path, "T") == f"https://cyberssn.com/app/{path}?token=T"
