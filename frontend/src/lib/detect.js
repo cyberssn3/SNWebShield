@@ -55,7 +55,7 @@ export const STEP_LABELS = {
   ports: "Open ports", versions: "Service versions", page: "Website page", technologies: "Technologies",
   exposed: "Exposed files", dns: "Email and DNS records", subdomains: "Subdomain list",
   configuration: "Security settings", vulnerabilities: "Known vulnerabilities", lifecycle: "End of life", nuclei: "Extra template checks (Nuclei)",
-  zap: "Page-by-page web checks (ZAP)", logged_in: "Logged-in pages",
+  zap: "Page-by-page web checks (ZAP)", logged_in: "Logged-in pages", takeover: "Subdomain takeover",
 };
 
 // Every step that did not finish, in plain words. A step that failed or timed out is "could not check", never "clean".
@@ -103,7 +103,25 @@ const DNS_TEXT = {
   dkim: { title: "DKIM", what: "digital signatures on your email" },
   caa: { title: "CAA", what: "which companies may issue certificates for your domain" },
   mx: { title: "Mail servers (MX)", what: "where your email is delivered" },
+  mta_sts: { title: "MTA-STS", what: "makes other mail servers use encryption when they deliver to you" },
+  tls_rpt: { title: "TLS-RPT", what: "reports when mail to you could not be delivered encrypted" },
+  bimi: { title: "BIMI", what: "shows your logo next to your email in some inboxes (optional)" },
+  dnssec: { title: "DNSSEC", what: "signs your DNS answers so they cannot be faked on the way" },
 };
+
+const SPOOF = {
+  hard: { text: "Hard: receivers are told to block email that pretends to come from you.", tone: "good" },
+  yes: { text: "Yes: others can send email that looks like it comes from you.", tone: "bad" },
+  unknown: { text: "Could not check: some email records did not answer. This does not mean you are protected.", tone: "muted" },
+};
+
+// "Can others send fake email as you?": one plain answer from SPF, DKIM and DMARC, with the reasons.
+export function spoofingView(dns) {
+  const row = (dns || []).find(r => r.key === "spoofing");
+  if (!row) return null;
+  const view = SPOOF[row.status === "present" ? row.data?.answer : "unknown"] || SPOOF.unknown;
+  return { ...view, reasons: row.status === "present" ? (row.data?.reasons || []) : [] };
+}
 
 export function dnsText(row) {
   const info = DNS_TEXT[row.key] || { title: row.key.toUpperCase(), what: "" };

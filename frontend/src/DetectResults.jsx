@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Info, LoaderCircle } from "lucide-react";
 import { api } from "./lib/api.js";
-import { describePort, dnsText, exposedText, isActiveScan, resultBanner, sectionNote, softwareText, stepState, uniqueNotes } from "./lib/detect.js";
+import { describePort, dnsText, exposedText, isActiveScan, resultBanner, sectionNote, softwareText, spoofingView, stepState, uniqueNotes } from "./lib/detect.js";
 
 // Everything below comes from the scanned server and is shown as escaped text (React escapes it), never as HTML.
 
@@ -73,7 +73,9 @@ export function DetectSections({ data, running }) {
     </Section>
 
     <Section title="Email and DNS security" state={stepState(result, "dns")} hasData={data.dns.length > 0} running={running} empty="No DNS information.">
-      {data.dns.length > 0 && <ul className="sw-dns">{data.dns.map(row => { const t = dnsText(row);
+      {spoofingView(data.dns) && (v => <div className={`sw-limit tone-${v.tone}`} role="note" data-testid="spoofing-answer"><div><strong>Can others send fake email as you?</strong> {v.text}
+        {v.reasons.length > 0 && <ul>{v.reasons.map(r => <li key={r}>{r}</li>)}</ul>}</div></div>)(spoofingView(data.dns))}
+      {data.dns.length > 0 && <ul className="sw-dns">{data.dns.filter(row => row.key !== "spoofing").map(row => { const t = dnsText(row);
         return <li key={row.key}><span className={`sw-badge ${t.tone}`}><span />{t.status}</span><div><strong>{t.title}</strong> <small>{t.what}</small>{t.detail && <div className="cell-secondary">{t.detail}</div>}</div></li>; })}</ul>}
     </Section>
 

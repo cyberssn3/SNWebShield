@@ -30,10 +30,10 @@ _STEP_BY_PREFIX = (
     ("cookie:", "configuration"), ("cors:", "configuration"), ("http:", "configuration"), ("cdn:", "configuration"),
     ("disclosure:version-hidden", "vulnerabilities"), ("disclosure:", "configuration"),
     ("cve-more:", "vulnerabilities"), ("cve-group:", "vulnerabilities"), ("cve:", "vulnerabilities"), ("eol:", "lifecycle"), ("wp-", "wordpress"),
-    ("nuclei-panel", "nuclei"), ("nuclei:", "nuclei"), ("zap:", "zap"), ("logged-in:", "logged_in"),
+    ("nuclei-panel", "nuclei"), ("nuclei:", "nuclei"), ("zap:", "zap"), ("logged-in:", "logged_in"), ("takeover:", "takeover"),
 )
 # Findings that only the owner's own action can change are never offered a recheck: the grouped Info line of login pages.
-NOT_RECHECKABLE = ("nuclei-panels", "cve-more:", "cve-group:", "wp-", "zap:", "logged-in:")   # zap: needs a whole crawl; logged-in: needs the owner's session
+NOT_RECHECKABLE = ("nuclei-panels", "cve-more:", "cve-group:", "wp-", "zap:", "logged-in:", "takeover:")   # zap: needs a whole crawl; logged-in: needs the owner's session; takeover: the next full scan re-checks it
 # Findings read from the connection itself (an open port, the TLS handshake): they do not depend on seeing the web page.
 CONNECTION_ONLY = ("port:", "tls:")
 FROM_SOFTWARE = ("cve:", "cve-more:", "cve-group:", "eol:", "disclosure:", "wp-")

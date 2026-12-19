@@ -121,3 +121,15 @@ test("a page we did not see, and a firewall block, are listed with the reason, n
   assert.deepEqual(rows.map(r => [r.label, r.text]), [["Website page", "Could not check: the site showed a maintenance or temporarily-unavailable page"],
     ["Exposed files", "Could not check: blocked by the site's firewall"], ["Email and DNS records", "Could not check"]]);
 });
+
+test("the fake-email answer is plain, has reasons, and is never 'protected' when it could not be checked", async () => {
+  const { spoofingView, dnsText, STEP_LABELS } = await import("../src/lib/detect.js");
+  assert.equal(spoofingView([]), null);
+  const hard = spoofingView([{ key: "spoofing", status: "present", data: { answer: "hard", reasons: ["DMARC tells receivers to reject"] } }]);
+  assert.match(hard.text, /^Hard/) && assert.equal(hard.reasons.length, 1);
+  assert.match(spoofingView([{ key: "spoofing", status: "present", data: { answer: "yes", reasons: [] } }]).text, /^Yes/);
+  const unknown = spoofingView([{ key: "spoofing", status: "could_not_check", data: { answer: "unknown" } }]);
+  assert.match(unknown.text, /Could not check/) && assert.match(unknown.text, /does not mean you are protected/);
+  for (const key of ["mta_sts", "tls_rpt", "bimi", "dnssec"]) assert.ok(dnsText({ key, status: "missing" }).what.length > 10, key);
+  assert.equal(STEP_LABELS.takeover, "Subdomain takeover");
+});

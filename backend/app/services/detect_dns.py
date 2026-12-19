@@ -1,4 +1,5 @@
-"""DNS and email security records for the scanned domain: SPF, DMARC, DKIM (common selectors), CAA and MX.
+"""DNS and email security records for the scanned domain: SPF, DMARC, DKIM (common selectors), CAA, MX, MTA-STS, TLS-RPT, BIMI and DNSSEC,
+plus one plain answer built from them: "Can others send fake email as you?" (key "spoofing").
 
 These are DNS lookups through this machine's resolver (never a third-party DNS-over-HTTPS service); the website's own
 server is not contacted. Each lookup has a short timeout. A lookup that fails or times out is "could not check",
@@ -58,8 +59,43 @@ async def system_lookup(name: str, rdtype: str) -> list[str]:
     raise last or OSError("dns lookup failed")
 
 
-# The seam tests replace, so no test ever queries real DNS.
+async def _exists_once(nameservers, name: str) -> bool:
+    import dns.asyncresolver
+    import dns.resolver
+    resolver = dns.asyncresolver.Resolver(configure=nameservers is None)
+    if nameservers is not None:
+        resolver.nameservers = list(nameservers)
+    resolver.lifetime = settings.scan_dns_timeout_seconds
+    try:
+        await resolver.resolve(name, "A")
+    except dns.resolver.NXDOMAIN:
+        return False
+    except dns.resolver.NoAnswer:
+        return True
+    return True
+
+
+async def system_name_exists(name: str) -> bool:
+    """False only when TWO clean answers (from different resolver sets when a second one is set) say the name does not exist (NXDOMAIN).
+    Raises when DNS does not answer: the caller says "could not check"."""
+    said_no, last = 0, None
+    for nameservers in attempts():
+        try:
+            if await _exists_once(nameservers, name):
+                return True
+            said_no += 1
+            if said_no >= 2:
+                return False
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:   # noqa: BLE001
+            last = error
+    raise last or OSError("dns lookup failed")
+
+
+# The seams tests replace, so no test ever queries real DNS.
 lookup = system_lookup
+name_exists = system_name_exists
 
 
 def email_domain(domain: str) -> str:
@@ -140,4 +176,50 @@ async def check_dns(domain: str, *, guard=None) -> list[dict]:
                     "data": {"records": [clean_text(r, 200) for r in mx[:10]], "domain": base}})
     except Exception:
         out.append({"key": "mx", "status": "could_not_check", "data": {}})
+    for key, name, prefix in (("mta_sts", f"_mta-sts.{base}", "v=stsv1"), ("tls_rpt", f"_smtp._tls.{base}", "v=tlsrptv1"), ("bimi", f"default._bimi.{base}", "v=bimi1")):
+        step()
+        records, error = await _txt(name)
+        hit = [r for r in records if r.lower().replace(" ", "").startswith(prefix)]
+        out.append({"key": key, "status": "could_not_check" if error else "present" if hit else "missing",
+                    "data": {"record": clean_text(hit[0], 300), "domain": base} if hit else {"domain": base}})
+    step()
+    try:
+        ds = await lookup(base, "DS")
+        out.append({"key": "dnssec", "status": "present" if ds else "missing", "data": {"domain": base, "ds_records": len(ds)}})
+    except Exception:
+        out.append({"key": "dnssec", "status": "could_not_check", "data": {"domain": base}})
+    out.append(spoofing(out))
     return out
+
+
+def spoofing(rows: list[dict]) -> dict:
+    """"Can others send fake email as you?" from SPF, DKIM and DMARC. Fail safe: if SPF or DMARC could not be read, so is the answer."""
+    by = {r["key"]: r for r in rows}
+    spf, dmarc, dkim, mx = by.get("spf") or {}, by.get("dmarc") or {}, by.get("dkim") or {}, by.get("mx") or {}
+    if spf.get("status") == "could_not_check" or dmarc.get("status") == "could_not_check":
+        return {"key": "spoofing", "status": "could_not_check", "data": {"answer": "unknown"}}
+    spf_policy = (spf.get("data") or {}).get("policy") if spf.get("status") == "present" else None
+    dmarc_policy = (dmarc.get("data") or {}).get("policy") if dmarc.get("status") == "present" else None
+    reasons = []
+    if dmarc_policy in ("reject", "quarantine") and spf_policy not in ("pass_all", None):
+        answer = "hard"
+        reasons.append(f"DMARC tells receivers to {'reject' if dmarc_policy == 'reject' else 'put in spam'} email that fails the checks.")
+        if dmarc_policy == "quarantine":
+            reasons.append("With p=reject instead of quarantine, fake email would not even reach the spam folder.")
+    elif dmarc_policy == "none":
+        answer = "yes"
+        reasons.append("DMARC is set to p=none: receivers only report fake email, they do not block it.")
+    else:
+        answer = "yes"
+        reasons.append("There is no DMARC record, so receivers have no instruction for email that pretends to come from you."
+                       if dmarc.get("status") == "missing" else "DMARC does not tell receivers to block failing email.")
+    if spf_policy == "pass_all":
+        answer = "yes"
+        reasons.append("Your SPF record allows every server in the world to send as you (+all).")
+    elif spf.get("status") == "missing":
+        reasons.append("There is no SPF record listing the servers allowed to send your email.")
+    if dkim.get("status") == "missing":
+        reasons.append("No DKIM signing key was found under the common names, so your email may not be signed.")
+    if mx.get("status") == "missing" and spf_policy != "fail":
+        reasons.append("This domain receives no email. If it sends none either, publish \"v=spf1 -all\" and a DMARC record with p=reject.")
+    return {"key": "spoofing", "status": "present", "data": {"answer": answer, "reasons": reasons}}

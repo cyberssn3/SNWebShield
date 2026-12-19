@@ -190,7 +190,8 @@ def test_without_a_problem_there_is_no_optional_note(client, monkeypatch):
 
 
 def test_optional_and_core_steps_are_exactly_these():
-    assert set(detect_runner.OPTIONAL_STEPS) == {"subdomains", "nuclei", "zap"}
+    # takeover depends on the subdomain list (an outside service), like "subdomains" itself; its failures are still shown as "could not check"
+    assert set(detect_runner.OPTIONAL_STEPS) == {"subdomains", "nuclei", "zap", "takeover"}
     core = {"ports", "versions", "technologies", "exposed", "dns", "configuration", "vulnerabilities", "lifecycle"}
     assert core <= set(detect_runner.STEP_NAMES) and not core & set(detect_runner.OPTIONAL_STEPS)
 
