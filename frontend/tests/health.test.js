@@ -32,3 +32,11 @@ test("the pace line says whether Nuclei and ZAP ran together", () => {
   assert.match(paceLine({ slow: true, reason: "slow_answers", median_seconds: 1.4, samples: 22 }), /ZAP ran after Nuclei/);
   assert.match(paceLine({ slow: false, reason: null, median_seconds: 0.2, samples: 22 }), /ran together/);
 });
+
+test("npm test runs every test file in tests/, so none is silently skipped", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const script = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts.test;
+  const files = readdirSync(new URL(".", import.meta.url)).filter(f => f.endsWith(".test.js"));
+  assert.ok(files.length > 20);
+  for (const file of files) assert.ok(script.includes(`tests/${file}`), `${file} is not in the npm test script`);
+});

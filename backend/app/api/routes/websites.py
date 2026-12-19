@@ -418,7 +418,7 @@ def website_compliance(website_id: int, framework: str, account: Admin = Depends
     """ISO 27001 or CERT-In: what the latest scan saw for each control. Evidence for a few controls, never a compliance verdict."""
     from app.services import compliance
     website = _visible(db, account, website_id)
-    if framework not in compliance.FRAMEWORKS:
+    if framework not in compliance.available():
         raise HTTPException(404, "Unknown framework")
     return compliance.build(db, website.id, framework)
 
