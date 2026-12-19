@@ -29,7 +29,7 @@ def test_without_a_beta_date_every_account_has_its_own_plan(monkeypatch):
 def test_a_free_account_gets_pro_scanning_limits_until_the_end_of_the_last_day(beta):
     free, pro = plans.get("free"), plans.get("pro")
     trial = plans.for_account(account("free"), NOW)
-    for key in ("automatic_scan", "manual_scans_per_day", "manual_scans_per", "scan_interval_hours", "rechecks_per_day", "full_port_scan", "pdf_report"):
+    for key in ("automatic_scan", "manual_scans_per_day", "manual_scans_per", "scan_interval_hours", "rechecks_per_day", "pdf_report"):
         assert trial[key] == pro[key], key
     assert trial["name"] == "free" and trial["label"] == plans.BETA_LABEL and trial["beta"]["until"].startswith("2027-04-01T00:00:00")
     assert trial["beta"]["own_plan"] == "Free"
@@ -42,6 +42,7 @@ def test_the_trial_never_turns_on_deep_scan_and_never_changes_what_is_stored(bet
     assert plans.get("pro")["deep_scan"] is True and trial["deep_scan"] is False and trial["deep_scans_per_day"] == 0
     assert trial["max_websites"] == plans.get("free")["max_websites"] and trial["history_days"] == plans.get("free")["history_days"]
     assert trial["price"] == plans.get("free")["price"]
+    assert plans.get("pro")["full_port_scan"] is True and trial["full_port_scan"] is False
 
 
 def test_paid_plans_are_never_changed_by_the_beta(beta):

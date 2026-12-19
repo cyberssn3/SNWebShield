@@ -70,7 +70,7 @@ def beta_active(now: datetime | None = None) -> bool:
 
 
 def for_account(account, now: datetime | None = None) -> dict:
-    """The plan an account really gets right now. During the beta an account on the default (Free) plan gets the Pro limits as a trial, except Deep scan (stays off) and the number of websites and the history (stay the account's own).
+    """The plan an account really gets right now. During the beta an account on the default (Free) plan gets the Pro limits as a trial, except Deep scan (stays off), the full port scan (off: the standard port list only), and the number of websites and the history (stay the account's own).
     Nothing is stored on the account: when the beta date passes, the account's own plan applies again by itself. Paid plans are never changed."""
     plan = get(account.plan)
     if account.plan != default_plan() or not beta_active(now):
@@ -80,6 +80,7 @@ def for_account(account, now: datetime | None = None) -> dict:
     # beta ends nothing has to be removed or chosen.
     return {**trial, "name": plan["name"], "label": BETA_LABEL, "deep_scan": False, "deep_scans_per_day": 0, "price": plan["price"],
             "max_websites": plan["max_websites"], "history_days": plan["history_days"],
+            "full_port_scan": plan["full_port_scan"],      # one scan worker on a small server: the beta keeps the standard port list (owner decision, 19 Dec 2026)
             "beta": {"plan": BETA_PLAN, "until": beta_until().isoformat(), "own_plan": plan["label"]}}
 
 

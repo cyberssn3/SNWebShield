@@ -67,6 +67,7 @@ export function scoreExplanation(summary) {
   lines.push(`Each thing to fix is counted once. The first of a severity takes off ${w.critical} (Critical), ${w.high} (High), ${w.medium} (Medium) or ${w.low} (Low); each further one half as much.`);
   lines.push(`While a Critical problem is open the score cannot be above ${c.critical}; High ${c.high}; Medium ${c.medium}. Each further problem of that severity lowers this limit by ${summary.cap_step} (not below ${summary.floors?.critical}, ${summary.floors?.high} and ${summary.floors?.medium}). Items that need checking are not counted.`);
   if (summary.host?.count) lines.push(`This score covers only what you control. ${summary.host.count} item${summary.host.count === 1 ? "" : "s"} managed by your hosting provider ${summary.host.count === 1 ? "is" : "are"} not counted.`);
+  if (summary.header_cap?.applied) lines.push(`Both HSTS and a Content Security Policy are missing, and you can set these headers, so the best grade is B (${summary.header_cap.best} at most) until at least one is added.`);
   if (summary.model_note) lines.push(summary.model_note);
   return lines;
 }

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 import { resultBanner, tidyPlurals, uniqueNotes } from "../src/lib/detect.js";
 import { changesText, productGroups, productGroupTitle } from "../src/lib/findings.js";
-import { betaNotice, categoryText, gradeCoverage } from "../src/lib/report.js";
+import { betaNotice, categoryText, gradeCoverage, scoreExplanation } from "../src/lib/report.js";
 import { coverageView } from "../src/lib/coverage.js";
 import { healthLines } from "../src/lib/health.js";
 
@@ -104,4 +104,10 @@ test("the beta notice names the last day and what applies after it, and is empty
 test("the Beta tag sits next to the name in the app and on the site", () => {
   assert.match(read("Logo.jsx"), /IS_BETA && <span className="sw-beta-tag"/);
   assert.match(read("Console.jsx"), /betaNotice\(plan\) && <div/);
+});
+
+test("the score explanation says when missing HSTS and CSP hold the grade at B", () => {
+  const base = { score: 89, weights: {}, caps: {}, floors: {}, cap_step: 5 };
+  assert.ok(scoreExplanation({ ...base, header_cap: { applied: true, best: 89 } }).some(l => /best grade is B \(89 at most\)/.test(l)));
+  assert.ok(!scoreExplanation({ ...base, header_cap: { applied: false, best: 89 } }).some(l => /best grade is B/.test(l)));
 });
