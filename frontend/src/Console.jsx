@@ -6,6 +6,7 @@ import {
   UserCheck, X, Menu,
 } from "lucide-react";
 import { api } from "./lib/api.js";
+import BadgePanel from "./BadgePanel.jsx";
 import { METHODS, MANUAL_REASON_MIN, manualExpiryText, CONSENT_METHODS, checkView, isStaff, manualDetailsProblem, passwordHint, planLimit, removalConfirmed, scanView, verificationView } from "./lib/account.js";
 import { DetectSections, ScanBanner, useScanDetail } from "./DetectResults.jsx";
 import FindingsPanel from "./FindingsPanel.jsx";
@@ -315,6 +316,7 @@ function MonitorTab({ site, data, refreshKey }) {
     </div>
     <ScoreDetails summary={summary} />
     <TrendChart siteId={site.id} refreshKey={refreshKey} />
+    <BadgePanel site={site} refreshKey={refreshKey} />
   </section>;
 }
 

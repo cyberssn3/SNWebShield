@@ -20,7 +20,7 @@ from app.models.scan import Scan, ScanFinding, ScanObservation, ScanPort, ScanTe
 from app.models.website import Website
 from app.schemas.website import AcceptRiskRequest, ManualVerifyRequest, RemoveRequest, ScanRequest, VerifyRequest, WebsiteCreate
 from app.services import job_engine as engine
-from app.services import comparison, coverage, finding_states, intel, ownership, plans, scans, score_history, scheduling, scoring, uptime
+from app.services import badges, comparison, coverage, finding_states, intel, ownership, plans, scans, score_history, scheduling, scoring, uptime
 from app.services.domains import DomainError, normalize_domain, readable
 
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
@@ -337,6 +337,7 @@ def remove_website(website_id: int, payload: RemoveRequest, account: Admin = Dep
     now = utc_now()
     was = website.verification_status
     stopped = scans.discard_for_removal(db, website)
+    badges.remove_for_website(db, website.id)      # its public badge and page show nothing from now on
     website.verification_status = "unverified"
     website.verification_method = None
     website.verification_token = None

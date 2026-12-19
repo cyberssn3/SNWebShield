@@ -125,7 +125,7 @@ def test_setup_opens_only_22_80_443_and_holds_no_secret():
     script = text("setup.sh")
     assert re.findall(r"ufw allow (\d+)/tcp", script) == ["22", "80", "443"]
     assert "ufw default deny incoming" in script and "PasswordAuthentication no" in script and "PermitRootLogin no" in script
-    for name in ("setup.sh", "first-install.sh", "update.sh", "backup.sh", "enable-https.sh", "egress.sh", "verify-egress.sh", ".env.production.example", "DEPLOY.md"):
+    for name in ("setup.sh", "first-install.sh", "update.sh", "nginx-update.sh", "backup.sh", "enable-https.sh", "egress.sh", "verify-egress.sh", ".env.production.example", "DEPLOY.md"):
         body = (KIT / name).read_text(encoding="utf-8") if name != "DEPLOY.md" else (KIT.parent / name).read_text(encoding="utf-8")
         assert not re.search(r"(AKIA[0-9A-Z]{12}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20})", body), name
 
@@ -138,6 +138,27 @@ def _working_bash() -> bool:      # on Windows, "bash" can be the Windows Subsys
 
 
 @pytest.mark.skipif(not _working_bash(), reason="needs a working bash")
-@pytest.mark.parametrize("name", ["setup.sh", "first-install.sh", "update.sh", "backup.sh", "enable-https.sh", "egress.sh", "verify-egress.sh", "test-on-server.sh"])
+@pytest.mark.parametrize("name", ["setup.sh", "first-install.sh", "update.sh", "backup.sh", "enable-https.sh", "egress.sh", "verify-egress.sh", "test-on-server.sh", "nginx-update.sh"])
 def test_every_script_is_valid_bash(name):
     assert subprocess.run(["bash", "-n", str(KIT / name)], capture_output=True, timeout=30).returncode == 0
+
+
+def test_the_public_badge_page_and_image_go_to_the_api_with_their_own_tighter_limit():
+    conf = text("nginx-cyberssn.conf")
+    assert "limit_req_zone $binary_remote_addr zone=cyberssn_badge:10m rate=5r/s;" in conf
+    for name in ("location /badge/ {", "location /api/v1/badge/ {"):
+        block = conf[conf.index(name):]
+        block = block[:block.index("\n    }")]
+        assert "limit_req zone=cyberssn_badge" in block and "limit_req_status 429;" in block, name
+        assert "proxy_pass http://127.0.0.1:8000;" in block and "proxy_set_header X-Forwarded-For $remote_addr;" in block, name
+        assert "add_header" not in block, name       # no header set here, so the server's full list applies
+    page = conf[conf.index("location /badge/ {"):]
+    assert "limit_except GET { deny all; }" in page[:page.index("proxy_pass")]
+
+
+def test_the_nginx_update_script_needs_the_certificate_keeps_the_old_file_and_puts_it_back_on_a_failed_test():
+    script = text("nginx-update.sh")
+    assert "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" in script and 'cp -p "$SITE" "$SAVED"' in script
+    good, bad = script.index("if nginx -t"), script.index("\nelse")
+    assert "systemctl reload nginx" in script[good:bad] and 'cp -p "$SAVED" "$SITE"' in script[bad:] and "reload" not in script[bad:].split("fi")[0].replace("NOT reloaded", "")
+

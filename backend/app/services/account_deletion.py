@@ -17,6 +17,7 @@ from app.core.config import settings
 from app.core.time import as_utc, utc_now
 from app.models.admin import AccountToken, Admin, EmailChange
 from app.models.billing import Invoice
+from app.models.badge import WebsiteBadge
 from app.models.branding import ReportBranding
 from app.models.intel import FindingReport, KevAlerted
 from app.models.jobs import ExecutionEvent
@@ -35,7 +36,7 @@ INVALID = "This link is invalid or has expired. Start again in Settings."
 AUDIT_DAYS = 365      # the same number is fixed inside the auth_events trigger
 
 BY_SCAN = (DeepScanConsent, ScanLoginCookie, ScanFinding, ScanObservation, ScanPort, ScanTechnology)
-BY_WEBSITE = (FindingRecheck, FindingState, ScoreHistory, UptimeCheck, UptimeState, KevAlerted)
+BY_WEBSITE = (WebsiteBadge, FindingRecheck, FindingState, ScoreHistory, UptimeCheck, UptimeState, KevAlerted)
 BY_ACCOUNT = (AlertPreference, EmailChange, ReportBranding, AccountSession, AccountToken, AccountMfa, MfaBackupCode, LoginChallenge)
 
 

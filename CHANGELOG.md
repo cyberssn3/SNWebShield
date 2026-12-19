@@ -5,6 +5,7 @@
 - Subdomain takeover check (step `takeover`): subdomains whose CNAME points to an unclaimed service (GitHub Pages, Heroku, S3, Azure, Netlify and others) are reported as "Confirmed" or "Needs checking". Nothing is ever claimed.
 - Email and DNS extras: MTA-STS, TLS-RPT, BIMI, DNSSEC and a plain answer to "Can others send fake email as you?".
 - Microsoft Teams webhook alerts (Business plan), with the same safety as Slack. **Not yet tested on a live channel.**
+- "Scanned by Cyberssn" badge and public page (all plans, off by default): grade and date only, shown only for a verified website whose latest full scan finished completely with grade B or better in the last 30 days. Migration 0040.
 
 ## Unreleased — Milestone 6: production hardening and end-to-end integration
 
