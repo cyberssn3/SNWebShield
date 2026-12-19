@@ -34,6 +34,7 @@ import BillingPanel, { BillingBanner, SubscriptionsPanel } from "./BillingPanel.
 import ScanHealthPanel from "./ScanHealthPanel.jsx";
 import DeepScanDialog from "./DeepScanDialog.jsx";
 import OwaspCoverage from "./OwaspCoverage.jsx";
+import ComplianceView from "./ComplianceView.jsx";
 import { deepView } from "./lib/deep.js";
 import ReportReview, { DistroDataPanel, ExploitDataPanel } from "./ReportReview.jsx";
 import WorkersPanel, { SitePricesPanel } from "./WorkersPanel.jsx";
@@ -332,6 +333,7 @@ function ScanTabs({ site, scan, plan, initialTab, autoPrint }) {
     {tab === "detect" && <DetectSections data={data} running={running} />}
     {tab === "vulnerabilities" && <><ChangesPanel site={site} scan={scan} data={data} /><FindingsPanel findings={data.findings || []} resolved={data.resolved_by_distro || []} result={data.scan.result || {}} running={running} site={site} onChanged={refresh} /></>}
     {tab === "owasp" && <OwaspCoverage site={site} refreshKey={`${scan.id}:${data.scan.status}`} />}
+    {tab === "compliance" && <ComplianceView site={site} refreshKey={`${scan.id}:${data.scan.status}`} />}
     {tab === "report" && <ReportView site={site} data={data} plan={plan} scan={scan} autoPrint={autoPrint} />}
   </>;
 }

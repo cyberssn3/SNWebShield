@@ -57,8 +57,8 @@ test("scan duration is shown in seconds or minutes", () => {
   assert.equal(scanDuration({}), "");
 });
 
-test("the website page has exactly the five tabs in order", () => {
-  assert.deepEqual(TABS.map(t => t.label), ["Monitor", "Detect", "Vulnerabilities", "OWASP Top 10", "Report"]);
+test("the website page has exactly the six tabs in order", () => {
+  assert.deepEqual(TABS.map(t => t.label), ["Monitor", "Detect", "Vulnerabilities", "OWASP Top 10", "Compliance", "Report"]);
 });
 
 // --- manual verification -----------------------------------------------------------------------------------------------------
