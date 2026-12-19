@@ -4,13 +4,18 @@ Roles under the supervisor: `scan-worker` and `monitor` (heartbeats), `superviso
 restart count), `api` (this process answers, so it is running) and `web` (the supervisor reports it and the port is probed).
 """
 import socket
+from pathlib import Path
 
 from sqlalchemy import select
+
+from app.core.config import settings
 
 from app.core.time import as_utc, utc_now
 from app.models.jobs import WorkerHeartbeat
 
 STALE_SECONDS = 45
+# On the server there is no web-app process: Nginx serves the built pages from this folder (deploy/ec2). What can be checked is that they were built.
+BUILT_PAGES = Path(__file__).resolve().parents[3] / "frontend" / "dist" / "index.html"
 
 ROLES = (
     ("api", "API", "The service this page talks to."),
@@ -40,6 +45,10 @@ def status(db, now=None, web_port: int = 5173) -> dict:
         row = {"role": key, "label": label, "text": text, "state": "not_started", "age_seconds": None, "restarts": None, "pid": None}
         if key == "api":
             row["state"] = "running"
+        elif key == "web" and settings.environment == "production":
+            built = BUILT_PAGES.is_file()
+            row.update(state="running" if built else "not_running",
+                       text="Served by Nginx from the built pages." if built else "The built pages are missing: run the update again.")
         elif key == "web":
             row["state"] = "running" if _port_open(web_port) else "not_running"
         else:

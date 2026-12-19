@@ -786,3 +786,16 @@ def test_account_emails_are_branded_too(client):
     [message] = inbox(email)
     assert message["Subject"] == "Confirm your Cyberssn email address"
     assert "tok123" in message.get_body(preferencelist=("html",)).get_content() and "Cyberssn" in message.get_body(preferencelist=("plain",)).get_content()
+
+
+def test_on_the_server_the_web_app_is_nginx_and_counts_as_running_when_the_pages_are_built(monkeypatch, tmp_path):
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "environment", "production")
+    page = tmp_path / "index.html"
+    monkeypatch.setattr(worker_health, "BUILT_PAGES", page)
+    with SessionLocal() as db:
+        web = next(r for r in worker_health.status(db, web_port=1)["roles"] if r["role"] == "web")
+        assert web["state"] == "not_running" and "missing" in web["text"]
+        page.write_text("<html></html>")
+        web = next(r for r in worker_health.status(db, web_port=1)["roles"] if r["role"] == "web")
+        assert web["state"] == "running" and "Nginx" in web["text"]
