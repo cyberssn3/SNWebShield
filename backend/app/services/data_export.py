@@ -66,12 +66,13 @@ LEFT_OUT = {
     "login_challenges": "half-finished sign-ins (hashes only)",
     "mfa_backup_codes": "hashes of backup codes",
     "revoked_tokens": "ids of ended sign-ins from before cookie sessions",
+    "scan_login_cookies": "the session cookie of a logged-in scan: a credential, encrypted, deleted when its scan ends",
 }
 README = f"""{settings.brand_name}: your data
 
 One JSON file per kind of record. Times are UTC. Scan details are under websites/<website id>/scans/.
 Not included, on purpose: passwords, sign-in and email-link tokens, two-factor secrets and backup codes, webhook addresses and signing
-secrets (only the host name is listed), website verification codes and server keys.
+secrets (only the host name is listed), session cookies given for logged-in scans, website verification codes and server keys.
 """
 
 

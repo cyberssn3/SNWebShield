@@ -31,9 +31,9 @@ from app.core.config import settings
 from app.core.time import as_utc, utc_now
 from app.models.admin import Admin
 from app.models.jobs import ExecutionEvent
-from app.models.scan import ACTIVE_SCAN_STATES, DeepScanConsent, Scan
+from app.models.scan import ACTIVE_SCAN_STATES, DeepScanConsent, Scan, ScanLoginCookie
 from app.models.website import Website
-from app.services import deep_scan, ip_policy, ownership, plans, scanner_identity
+from app.services import deep_scan, ip_policy, logged_in, ownership, plans, scanner_identity
 from app.services import job_engine as engine
 from app.services.scan_guard import ScanGuard, ScanStopped, stop_latency_seconds
 
@@ -233,6 +233,7 @@ def scan_now_status(db, website: Website, account: Admin) -> dict:
               "resets_at": _next_reset(now), "test_target_remaining": test_remaining, "unlimited": unlimited,
               "allowed": True, "reason": None, "message": None, "limit_info": None}
     status["deep"] = deep_scan.status_for(db, plan, account, website, since)
+    status["logged_in"] = {"available": logged_in.enabled() and not is_test_target(website)}      # off for customers until the lawyer approves
     if website.read_only:
         status.update(allowed=False, reason="read_only", message=MESSAGES["read_only"])
     elif website.verification_status != "verified":
@@ -256,11 +257,24 @@ def manual_limit_info(plan: dict, scope: str, now) -> dict:
                        upgrade=limits.upgrade_helps(plan, "manual_scans_per_day"))
 
 
-def request_manual_scan(db, website: Website, account: Admin, scan_type: str = "standard", consent_version: str | None = None) -> tuple[Scan, dict, bool]:
+def request_manual_scan(db, website: Website, account: Admin, scan_type: str = "standard", consent_version: str | None = None,
+                        session_cookie: str | None = None) -> tuple[Scan, dict, bool]:
     """The Scan now button. Returns (scan, status_after, already_running). Limits come from plans.json.
 
-    A "deep" scan (attack requests) also needs this scan's own consent and a free Deep scan for today."""
+    A "deep" scan (attack requests) also needs this scan's own consent and a free Deep scan for today.
+    `session_cookie` (logged-in scan, logged_in.py): only when LOGGED_IN_SCAN_ENABLED is on, only for a standard scan; stored encrypted
+    for this one scan and deleted when it ends. It is never echoed, logged or put in the audit log."""
     plan = plans.for_account(account)
+    login = None
+    if session_cookie is not None:
+        if not logged_in.enabled():
+            raise HTTPException(404, "Logged-in scanning is not available yet.")
+        if scan_type != "standard" or is_test_target(website):
+            raise HTTPException(422, "Logged-in scanning is only available for a standard scan of your own website.")
+        try:
+            login = logged_in.parse_cookie(session_cookie)
+        except logged_in.CookieError as error:
+            raise HTTPException(422, str(error)) from None
     if scan_type == "deep":
         deep_used = _count_events(db, "deep_scan_requested", since=_day_start(utc_now()), actor_id=account.id)
         deep_scan.check_request(plan, website, consent_version, deep_used, account)
@@ -280,6 +294,11 @@ def request_manual_scan(db, website: Website, account: Admin, scan_type: str = "
         raise _scan_limit_error(status["limit_info"], scope=status["scope"], max=status["limit"],
                                 plan_label=status["plan_label"], resets_at=status["resets_at"])
     scan = request_scan(db, website, "manual", scan_type)
+    if login is not None and scan.status == "queued" and scan.scan_type == "standard":
+        logged_in.save(db, scan, account.id, *login)
+        engine.event(db, "logged_in_scan_requested", resource_id=website.id, actor_id=account.id,
+                     detail={"scan_id": scan.id, "domain": website.domain})      # never the cookie, not even its name
+    login = None
     engine.event(db, "manual_scan_requested", resource_id=website.id, actor_id=account.id,
                  detail={"scan_id": scan.id, "scan_type": scan_type, "domain": website.domain})
     if scan_type == "deep" and scan.scan_type == "deep":      # (an already running scan is returned unchanged and uses nothing up)
@@ -303,6 +322,7 @@ def discard_for_removal(db, website: Website) -> dict:
     now = utc_now()
     queued = select(Scan.id).where(Scan.website_id == website.id, Scan.status == "queued")
     db.execute(delete(DeepScanConsent).where(DeepScanConsent.scan_id.in_(queued)).execution_options(synchronize_session=False))   # its scan never ran
+    db.execute(delete(ScanLoginCookie).where(ScanLoginCookie.scan_id.in_(queued)).execution_options(synchronize_session=False))
     deleted = db.execute(delete(Scan).where(Scan.website_id == website.id, Scan.status == "queued")
                          .execution_options(synchronize_session=False)).rowcount
     stopped = 0
@@ -322,6 +342,8 @@ def discard_for_removal(db, website: Website) -> dict:
 # --- Worker --------------------------------------------------------------------------------------
 
 def _audit_finish(db, scan: Scan):
+    """Every way a scan ends comes through here: its session cookie (logged-in scan) is deleted now, whatever the result."""
+    logged_in.forget(db, scan.id)
     website = db.get(Website, scan.website_id)
     engine.event(db, "scan_finished", resource_id=scan.website_id, actor_id=scan.owner_id, detail={
         "scan_id": scan.id, "user_id": scan.owner_id, "website_id": scan.website_id, "ip": scan.resolved_ip,
@@ -682,6 +704,7 @@ def execute(scan_id: str, token: str, *, resolve=ip_policy.resolve_public, verif
     began = time.monotonic()
     deadline = began + settings.scan_time_limit_seconds
     ready = None
+    login_requested, login, login_problem = False, None, None
     with SessionLocal() as db:
         try:
             scan = _owned(db, scan_id, token)
@@ -742,6 +765,21 @@ def execute(scan_id: str, token: str, *, resolve=ip_policy.resolve_public, verif
                 _finish(db, scan_id, token, "incomplete", "time_limit")
                 return "incomplete"
             override = website.hosting_override
+            # logged-in scan: the cookie goes into memory and its row is deleted now, before any page is fetched
+            login_requested = logged_in.has_cookie(db, scan_id) or logged_in.was_requested(db, scan_id, website.id)
+            login, login_problem = None, None
+            if login_requested:
+                if not logged_in.enabled():
+                    login_problem = "feature_off"
+                elif scan.scan_type != "standard":
+                    login_problem = "not_standard"
+                else:
+                    login = logged_in.load(db, scan_id)
+                    login_problem = None if login else "cookie_gone"
+                logged_in.forget(db, scan_id)
+                engine.event(db, "logged_in_scan_started", resource_id=website.id, actor_id=website.owner_id,
+                             detail={"scan_id": scan_id, "usable": login is not None, **({"reason": login_problem} if login_problem else {})})
+                db.commit()
             ready = (website.id, website.domain, addresses[0], scan.scan_type,
                      {"ownership": reason, "all_addresses": addresses[:8]}, ownership.proven_by_record(db, website))
         except Exception as error:
@@ -764,7 +802,9 @@ def execute(scan_id: str, token: str, *, resolve=ip_policy.resolve_public, verif
     state = detect_runner.ScanState(began=began)
     state.timings["prepare"] = {"start": 0.0, "seconds": round(time.monotonic() - began, 1)}      # ownership check and address look-up
     ctx = detect_runner.ScanContext(scan_id=scan_id, domain=domain, ip=ip, scan_type=scan_type, hosting_override=override, nuclei_allowed=proven,
-                                    progress=lambda step, message: _write_progress(scan_id, token, step, message), resolve=resolve)
+                                    progress=lambda step, message: _write_progress(scan_id, token, step, message), resolve=resolve,
+                                    login_requested=login_requested, login=login, login_problem=login_problem)
+    login = None
     guard = ScanGuard(scan_id, token, deadline)
     try:
         asyncio.run(_drive(ctx, state, guard, detect))

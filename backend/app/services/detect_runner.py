@@ -21,7 +21,7 @@ from app.core.config import settings
 from app.data.ports import SERVICE_NAMES, ports_for
 from app.services import zap_findings
 from app.services import scan_pace
-from app.services import (cdn as cdn_module, scan_notes, detect_dns, detect_exposed, detect_jslibs, detect_ports, detect_secrets, detect_subdomains, detect_tech, detect_versions, engines,
+from app.services import (cdn as cdn_module, scan_notes, detect_dns, detect_exposed, detect_jslibs, detect_ports, detect_secrets, detect_subdomains, detect_tech, detect_versions, engines, logged_in,
                           netio, pacer as pacing, shared_hosting, web_page,
                           finding as finding_format, identify)
 from app.services.scan_guard import ScanStopped
@@ -34,10 +34,11 @@ STEP_LABELS = {
     "exposed": "Checking for exposed files",
     "dns": "Checking email and DNS security",
     "subdomains": "Looking up subdomains",
+    "logged_in": "Checking the logged-in pages",
 }
 STEP_NAMES = {
     "ports": "Open ports", "versions": "Service versions", "page": "Website page", "technologies": "Technologies",
-    "exposed": "Exposed files", "dns": "Email and DNS records", "subdomains": "Subdomain list",
+    "exposed": "Exposed files", "dns": "Email and DNS records", "subdomains": "Subdomain list", "logged_in": "Logged-in pages",
 }
 # OPTIONAL steps depend on an outside service that is not part of the security results. If one cannot check, the scan
 # still ends "completed" with this note. Every other step is CORE: any failure there makes the scan "incomplete".
@@ -71,6 +72,9 @@ class ScanContext:
     hosting_override: str | None = None   # the owner's own answer: own_server | shared (None: detect)
     nuclei_allowed: bool = False       # the Nuclei template checks run only when ownership was proven by a DNS record, a file or a meta tag (never by hand)
     resolve: callable = None           # resolve a redirect target (default: ip_policy.resolve_public); the main host is already pinned in `ip`
+    login_requested: bool = False      # the owner gave a session cookie for this scan (logged_in.py)
+    login: tuple | None = field(default=None, repr=False)      # (name, value) in memory only; None when it could not be used. Never printed (repr=False)
+    login_problem: str | None = None   # why a requested login could not be used (logged_in.SESSION_PROBLEMS)
 
 
 @dataclass
@@ -407,6 +411,61 @@ async def run(ctx: ScanContext, state: ScanState, guard) -> None:
         state.steps["exposed"] = {"state": "skipped", "reason": "ports_not_checked"}
     else:
         await stage("exposed", exposed_step)
+
+    # 4b. logged-in pages: only when the owner gave a session cookie for this scan (logged_in.py). GET only, same host, pinned IP, no redirects.
+    async def logged_in_step():
+        why = ctx.login_problem if ctx.login is None else None
+        endpoint = web_target(ctx, state)
+        if why is None and endpoint is None:
+            why = "no_answer"
+        if why is None and (state.gate in NO_FURTHER_REQUESTS or state.pacer.tripped):
+            why = "no_answer"
+        if why is not None:
+            state.steps["logged_in"] = {"state": "could_not_check", "reason": why, "pages_read": 0}
+            return
+        name, value = ctx.login
+        fetch = state.pacer.wrap(scan_pace.sampled(logged_in.make_fetcher(*endpoint, name, value, timeout=settings.scan_http_request_timeout_seconds), state.answer_times))
+        followed = state.followed
+        public = followed.page.body if followed is not None and followed.page is not None else None
+        start = "/"
+        if followed is not None and followed.hops:      # the page visitors end on (after safe same-site redirects) is where the logged-in visit starts
+            last = urlsplit(followed.hops[-1])
+            start = (last.path or "/") + (f"?{last.query}" if last.query else "")
+        visit = await logged_in.visit(fetch, endpoint[3], start, guard=guard, logged_out=public)
+        if visit.problem is not None:
+            state.steps["logged_in"] = {"state": "could_not_check", "reason": visit.problem, "pages_read": 0}
+            return
+        rows: list[dict] = []
+        for path, html in visit.pages.items():
+            for signature, digests in detect_secrets.scan_text(html).items():
+                rows.append(detect_secrets._observation(logged_in.stored_path(path), signature, digests, 200))
+        script_fetch = state.pacer.wrap(scan_pace.sampled(logged_in.make_fetcher(*endpoint, name, value, timeout=settings.scan_http_request_timeout_seconds,
+                                                                                 read_limit=detect_secrets.SCRIPT_LIMIT), state.answer_times))
+        libs: list[dict] = []
+        scripts = await detect_secrets.check_scripts(script_fetch, list(visit.pages.values()), endpoint[3], guard=guard, only_paths=None,
+                                                     on_text=lambda path, text: libs.extend(detect_jslibs.technologies_from(path, text, endpoint[1])))
+        rows += [{**o, "key": logged_in.stored_path(o["key"])} for o in scripts.observations if o["key"] != "/"]      # "/" is the pages themselves: done above
+        if libs:
+            state.technologies = detect_jslibs.merge(state.technologies, libs)
+            save_technologies(ctx, state.technologies)
+        found = logged_in.findings(ctx.domain, rows)
+        if found:
+            state.findings = finding_format.merge(state.findings + found)
+            save_findings(ctx, state.findings)
+        excluded = sum(logged_in.count_excluded(html, path.split("?")[0], endpoint[3]) for path, html in visit.pages.items())
+        detail = {"pages_read": len(visit.pages), "links_not_opened": excluded, "pages_not_read": len(visit.not_read),
+                  "scripts_read": scripts.checked, "secrets": len(found), "libraries": len(libs)}
+        if visit.stopped_session or state.pacer.tripped:
+            state.steps["logged_in"] = {"state": "could_not_check", "reason": visit.stopped_session or pacing.BLOCKED_REASON, "partial": True, **detail}
+        else:
+            state.steps["logged_in"] = {"state": "ok", **detail}
+
+    if ctx.login_requested:
+        if not ports_ok:
+            state.steps["logged_in"] = {"state": "skipped", "reason": "ports_not_checked"}
+        else:
+            await stage("logged_in", logged_in_step)
+    ctx.login = None      # the cookie leaves memory as soon as the logged-in pages are done
 
     state.notes = scan_notes.build(ctx.domain, ports_ok=ports_ok, open_ports=state.ports.open, probes=state.probes, cdn=state.cdn, steps=state.steps,
                                     technologies=state.technologies, hosting=state.hosting)

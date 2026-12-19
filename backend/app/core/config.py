@@ -63,6 +63,7 @@ class Settings(BaseSettings):
     jwt_access_token_minutes: int = Field(default=20, ge=1, le=1440)   # no longer used (cookie sessions); kept so existing .env files still load
     mfa_encryption_key: SecretStr = SecretStr("")                    # MFA_ENCRYPTION_KEY: Fernet key for two-factor secrets; only in .env
     webhook_encryption_key: SecretStr = SecretStr("")                # WEBHOOK_ENCRYPTION_KEY: Fernet key for webhook addresses and secrets; only in .env
+    login_cookie_encryption_key: SecretStr = SecretStr("")           # LOGIN_COOKIE_ENCRYPTION_KEY: Fernet key for the session cookie of a logged-in scan; only in .env
     session_idle_minutes: int = Field(default=30, ge=5, le=240)      # signed out after this long without using the app
     session_max_hours: int = Field(default=12, ge=1, le=72)          # and after this long in any case
     jwt_issuer: str = "snwebshield-api"
@@ -217,6 +218,7 @@ class Settings(BaseSettings):
     zap_passive_seconds: int = Field(default=60, ge=10, le=300)                 # time for the passive rules to finish after the crawl
     zap_slot_wait_seconds: int = Field(default=120, ge=0, le=600)               # how long a scan waits for the one ZAP slot
     compliance_certin_enabled: bool = False  # COMPLIANCE_CERTIN_ENABLED: the CERT-In compliance view. Off until the legal review of its wording (owner decision, 19 Dec 2026)
+    logged_in_scan_enabled: bool = False  # LOGGED_IN_SCAN_ENABLED: logged-in scanning with a session cookie. Off for customers until the lawyer approves the Terms (CLAUDE.md, 19 Dec 2026)
     deep_scan_enabled: bool = False     # DEEP_SCAN_ENABLED: the Deep scan for customers. Stays off until written permission for active testing and the legal review are on record. Admins may use it only with ENVIRONMENT=development
     zap_active_enabled: bool = False    # the Deep web app scan (attack requests); off until its local proof is accepted. Needs zap_enabled too
     zap_deep_minutes: int = Field(default=45, ge=5, le=120)            # ZAP's own time for crawl + attack rules in one Deep scan

@@ -244,7 +244,7 @@ export const api = {
   websiteAudit: (id) => request(`/websites/${encodeURIComponent(id)}/audit`),
   verifyWebsite: (id, method) => jsonPost(`/websites/${encodeURIComponent(id)}/verify`, { method }),
   websiteScans: (id) => request(`/websites/${encodeURIComponent(id)}/scans?limit=10`),
-  scanNow: (id, scanType = "standard", consentVersion = undefined) => jsonPost(`/websites/${encodeURIComponent(id)}/scan`, { scan_type: scanType, ...(consentVersion ? { consent_version: consentVersion } : {}) }),
+  scanNow: (id, scanType = "standard", consentVersion = undefined, sessionCookie = undefined) => jsonPost(`/websites/${encodeURIComponent(id)}/scan`, { scan_type: scanType, ...(consentVersion ? { consent_version: consentVersion } : {}), ...(sessionCookie ? { session_cookie: sessionCookie } : {}) }),
   owaspCoverage: (id) => request(`/websites/${encodeURIComponent(id)}/owasp`),
   compliance: (id, framework) => request(`/websites/${encodeURIComponent(id)}/compliance/${encodeURIComponent(framework)}`),
   scanDetail: (id, scanId) => request(`/websites/${encodeURIComponent(id)}/scans/${encodeURIComponent(scanId)}`),
