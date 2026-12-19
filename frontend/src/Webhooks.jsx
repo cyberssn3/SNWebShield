@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, ShieldAlert, Webhook } from "lucide-react";
 import { api } from "./lib/api.js";
 import { localTime } from "./lib/limits.js";
-import { addressProblem, deliveryText } from "./lib/webhooks.js";
+import { addressProblem, deliveryText, KIND_LABELS, PLACEHOLDERS } from "./lib/webhooks.js";
 
 // Settings > Webhooks (Business plan). The address and the signing secret are never shown again after saving.
 export default function Webhooks() {
@@ -34,7 +34,7 @@ export default function Webhooks() {
     {error && <div className="form-error" role="alert"><ShieldAlert size={15} />{error}</div>}
     {note && <p className="sw-done" role="status">{note}</p>}
     {!data ? !error && <div className="loading-rows"><div /></div> : <>
-      <p className="sw-note">Send alerts to Slack or to your own system. Each webhook has its own choice of alerts; the email switches do not affect it.</p>
+      <p className="sw-note">Send alerts to Slack, Microsoft Teams or your own system. Each webhook has its own choice of alerts; the email switches do not affect it.</p>
       {!data.included && <p className="sw-note" data-testid="webhooks-plan">Webhooks are part of the Business plan.</p>}
       {data.included && !data.available && <p className="sw-note">Not available on this server yet: the administrator has to create the webhook encryption key.</p>}
       {secret && <div className="sw-limit" role="status" data-testid="webhook-secret"><span><b>Signing secret, shown only now:</b> <code>{secret}</code><br />
@@ -49,7 +49,7 @@ export default function Webhooks() {
           <button type="button" className="secondary-button" onClick={() => { setConfirm(null); setProof(""); }}>Cancel</button></div>
       </form>}
       <ul className="sw-sessions">{data.webhooks.map(h => <li key={h.id}>
-        <div><b>{h.label}</b> <small>{h.kind === "slack" ? "Slack" : "Generic, signed"} · {h.host}</small>
+        <div><b>{h.label}</b> <small>{KIND_LABELS[h.kind] || h.kind} · {h.host}</small>
           <details><summary>Alerts sent here ({h.alert_types.length})</summary>
             {data.types.map(t => <label key={t.type}><input type="checkbox" checked={h.alert_types.includes(t.type)} disabled={Boolean(busy) || !data.included}
               onChange={e => run("types", async () => setData(await api.setWebhookTypes(h.id, toggle(h.alert_types, t.type, e.target.checked))))} /> {t.label}</label>)}</details></div>
@@ -61,10 +61,10 @@ export default function Webhooks() {
         {log?.id === h.id && <ul className="sw-log">{log.rows.length === 0 ? <li>Nothing sent yet.</li> : log.rows.map(r => <li key={r.id}><span>{localTime(r.at)}</span> <b>{r.title}</b> <span>{deliveryText(r)}</span></li>)}</ul>}
       </li>)}</ul>
       {data.included && data.available && data.webhooks.length < data.max && <form className="sw-mfa" onSubmit={submit} aria-label="Add webhook">
-        <label className="form-field"><span>Type</span><select value={kind} onChange={e => setKind(e.target.value)}><option value="slack">Slack</option><option value="generic">Generic (signed)</option></select></label>
+        <label className="form-field"><span>Type</span><select value={kind} onChange={e => setKind(e.target.value)}><option value="slack">Slack</option><option value="teams">Microsoft Teams</option><option value="generic">Generic (signed)</option></select></label>
         <label className="form-field"><span>Name</span><input value={label} onChange={e => setLabel(e.target.value)} maxLength={60} placeholder="Ops channel" /></label>
         <label className="form-field"><span>Address</span><input value={url} onChange={e => setUrl(e.target.value)} maxLength={500} required autoComplete="off"
-          placeholder={kind === "slack" ? "https://hooks.slack.com/services/…" : "https://example.com/hooks/security"} /></label>
+          placeholder={PLACEHOLDERS[kind]} /></label>
         <fieldset><legend>Alerts to send</legend>{data.types.map(t => <label key={t.type}><input type="checkbox" checked={types.includes(t.type)} onChange={e => setTypes(list => toggle(list, t.type, e.target.checked))} /> {t.label}</label>)}</fieldset>
         <button className="primary-button" disabled={busy === "add" || types.length === 0}>Add webhook</button>
       </form>}
