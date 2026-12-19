@@ -198,3 +198,16 @@ class DeepScanConsent(Base):
     consent_version: Mapped[str] = mapped_column(String(20))
     consent_text_sha256: Mapped[str] = mapped_column(String(64))
     accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ScanLoginCookie(Base):
+    """The session cookie the owner pasted for ONE logged-in scan, encrypted (logged_in.py). Deleted when the scan ends, and by the monitor
+    when older than the longest a scan may run: it never outlives its scan. The cookie is never in any other table, log or report."""
+    __tablename__ = "scan_login_cookies"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    scan_id: Mapped[str] = mapped_column(ForeignKey("scans.id", ondelete="CASCADE"), unique=True)
+    website_id: Mapped[int] = mapped_column(ForeignKey("websites.id", ondelete="CASCADE"), index=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("admins.id", ondelete="CASCADE"), index=True)
+    sealed: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)

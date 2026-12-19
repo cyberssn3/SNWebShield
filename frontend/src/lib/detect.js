@@ -55,7 +55,7 @@ export const STEP_LABELS = {
   ports: "Open ports", versions: "Service versions", page: "Website page", technologies: "Technologies",
   exposed: "Exposed files", dns: "Email and DNS records", subdomains: "Subdomain list",
   configuration: "Security settings", vulnerabilities: "Known vulnerabilities", lifecycle: "End of life", nuclei: "Extra template checks (Nuclei)",
-  zap: "Page-by-page web checks (ZAP)",
+  zap: "Page-by-page web checks (ZAP)", logged_in: "Logged-in pages",
 };
 
 // Every step that did not finish, in plain words. A step that failed or timed out is "could not check", never "clean".

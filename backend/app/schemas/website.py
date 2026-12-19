@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 
 class WebsiteCreate(BaseModel):
@@ -26,6 +26,8 @@ class ScanRequest(BaseModel):
     scan_type: Literal["standard", "full", "deep"] = "standard"
     # "deep" (attack requests) needs the version of the consent text that was ticked for THIS scan (services/deep_scan.py)
     consent_version: str | None = Field(default=None, max_length=20)
+    # logged-in scan: ONE session cookie as name=value (logged_in.py). Off unless LOGGED_IN_SCAN_ENABLED; never echoed or logged.
+    session_cookie: SecretStr | None = None
 
 
 class ManualVerifyRequest(BaseModel):

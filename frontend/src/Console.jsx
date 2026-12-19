@@ -33,6 +33,8 @@ import AlertSettings from "./AlertSettings.jsx";
 import BillingPanel, { BillingBanner, SubscriptionsPanel } from "./BillingPanel.jsx";
 import ScanHealthPanel from "./ScanHealthPanel.jsx";
 import DeepScanDialog from "./DeepScanDialog.jsx";
+import LoggedInScanDialog from "./LoggedInScanDialog.jsx";
+import { loggedInAvailable } from "./lib/loggedIn.js";
 import OwaspCoverage from "./OwaspCoverage.jsx";
 import ComplianceView from "./ComplianceView.jsx";
 import { deepView } from "./lib/deep.js";
@@ -339,7 +341,7 @@ function ScanTabs({ site, scan, plan, initialTab, autoPrint }) {
 }
 
 function ScanPanel({ site, scans, onScanNow, onDeepScan, busy, limitNote, onUpgrade, plan, initialTab, autoPrint }) {
-  const [deepOpen, setDeepOpen] = useState(false);
+  const [deepOpen, setDeepOpen] = useState(false), [loginOpen, setLoginOpen] = useState(false);
   const latest = scans[0];
   const view = scanView(latest);
   const scanNow = site.scan_now;
@@ -354,10 +356,13 @@ function ScanPanel({ site, scans, onScanNow, onDeepScan, busy, limitNote, onUpgr
         <button className="primary-button" onClick={onScanNow} disabled={busy || !scanNow.allowed}>
           {busy ? <LoaderCircle className="spin" size={15} /> : <RefreshCw size={15} />}Scan now</button>
         {deep.show && !readOnly && <button className="secondary-button" onClick={() => setDeepOpen(true)} disabled={busy || !deep.enabled} data-testid="deep-scan-button" title={deep.text}>
-          <ShieldAlert size={15} />Deep scan</button>}</div>}
+          <ShieldAlert size={15} />Deep scan</button>}
+        {loggedInAvailable(scanNow) && !readOnly && <button className="secondary-button" onClick={() => setLoginOpen(true)} disabled={busy || !scanNow.allowed} data-testid="logged-in-scan-button">
+          <RefreshCw size={15} />Scan while logged in</button>}</div>}
     </div>
     {showButton && deep.show && !readOnly && <p className="sw-note" data-testid="deep-scan-note">{deep.text}{deep.upgrade && <> <button className="text-button" onClick={onUpgrade}>See plans</button></>}</p>}
     {deepOpen && <DeepScanDialog site={site} consent={scanNow.deep.consent} onClose={() => setDeepOpen(false)} onStart={onDeepScan} />}
+    {loginOpen && <LoggedInScanDialog site={site} onClose={() => setLoginOpen(false)} onStart={onDeepScan} />}
     {readOnly && <div className="sw-limit" role="status" data-testid="read-only-message"><ArrowUpRight size={16} /><span>{scanNow?.message || "This website is read-only: it is above the limit of your plan. Its history is kept, but no new scans run."}</span>
       <button className="secondary-button" onClick={onUpgrade}>See plans</button></div>}
     {!readOnly && limit && <div className="sw-limit" role="status" data-testid="scan-limit-message">
@@ -403,7 +408,7 @@ function WebsiteDetail({ id, onBack, onChanged, onRemoved, onUpgrade, plan, init
       else setError(err.message);
     } finally { setScanBusy(false); }
   };
-  const deepScan = async ({ scanType, consentVersion }) => { await api.scanNow(id, scanType, consentVersion); await load(); };   // an error goes back to the dialog
+  const deepScan = async ({ scanType, consentVersion, sessionCookie }) => { await api.scanNow(id, scanType, consentVersion, sessionCookie); await load(); };   // also the logged-in scan   // an error goes back to the dialog
   if (error) return <div className="form-error" role="alert"><ShieldAlert size={15} />{error}</div>;
   if (!site) return <div className="loading-rows"><div /><div /><div /></div>;
   const v = verificationView(site);

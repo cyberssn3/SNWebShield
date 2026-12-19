@@ -358,9 +358,13 @@ def scan_now(website_id: int, payload: ScanRequest, account: Admin = Depends(get
     """The Scan now button. Owner only. Limits (per website or per account, per day) come from plans.json; a test
     target also has its own stricter limit. Asking while a scan is running returns that scan and uses nothing up."""
     website = _owned(db, account, website_id)
-    scan, status, already_running = scans.request_manual_scan(db, website, account, payload.scan_type, payload.consent_version)
+    cookie = payload.session_cookie.get_secret_value() if payload.session_cookie is not None else None
+    scan, status, already_running = scans.request_manual_scan(db, website, account, payload.scan_type, payload.consent_version, cookie)
+    cookie = None
+    from app.services import logged_in
+    logged = logged_in.has_cookie(db, scan.id)
     db.commit()
-    return {"scan": scans.serial(scan), "scan_now": status, "already_running": already_running}
+    return {"scan": scans.serial(scan), "scan_now": status, "already_running": already_running, "logged_in": logged}
 
 
 @router.get("/{website_id}/scans/{scan_id}")
