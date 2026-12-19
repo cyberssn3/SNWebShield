@@ -1,14 +1,16 @@
-"""Alert webhooks (Business plan): Slack and generic, signed, retried, logged.
+"""Alert webhooks (Business plan): Slack, Microsoft Teams and generic, signed, retried, logged.
 
 The address comes from a customer, so it is treated as hostile:
-* https on port 443 only, a DNS name (never an IP literal), no user name or password in it; Slack addresses must be hooks.slack.com/services/...
+* https on port 443 only, a DNS name (never an IP literal), no user name or password in it; Slack addresses must be hooks.slack.com/services/...;
+  Teams addresses must be a Teams Workflows address (*.logic.azure.com/workflows/... or *.environment.api.powerplatform.com/.../workflows/...)
+  or an older Teams connector address (*.webhook.office.com/webhookb2/...)
 * before EVERY attempt the name is resolved once, every answer must be a public address (ip_policy), and the connection is pinned to that
   address while the certificate is checked against the name;
 * no redirects are followed, only the status number of the answer is looked at (the body is never read or logged), and the whole attempt
   is cut off after a few seconds.
 The address and the signing secret are stored encrypted with WEBHOOK_ENCRYPTION_KEY (backend/.env, docs/RUNBOOK.md); without it nothing is sent.
 
-Generic webhooks are signed:  X-SNWS-Signature: sha256=HMAC-SHA256(secret, "<X-SNWS-Timestamp>." + body).  Slack cannot check a signature.
+Generic webhooks are signed:  X-SNWS-Signature: sha256=HMAC-SHA256(secret, "<X-SNWS-Timestamp>." + body).  Slack and Teams cannot check a signature.
 """
 import hashlib
 import hmac
@@ -39,6 +41,7 @@ HARD_LIMIT_SECONDS = 10
 RETRY_AFTER_SECONDS = (60, 300, 1800, 7200, 43200)   # after attempts 1..5; the sixth failure is final
 KEEP_DAYS = 30
 BATCH = 20
+KINDS = ("slack", "teams", "generic")
 KEY_MISSING = "Webhooks are not available on this server yet: the administrator has to create the webhook encryption key."
 
 
@@ -107,7 +110,24 @@ def check_url(kind: str, url: str) -> tuple[str, str]:
     path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
     if kind == "slack" and (host != "hooks.slack.com" or not parts.path.startswith("/services/")):
         raise WebhookError("A Slack webhook address starts with https://hooks.slack.com/services/")
+    if kind == "teams" and not _teams_address(host, parts.path):
+        raise WebhookError(TEAMS_ADDRESS)
     return host, path
+
+
+TEAMS_ADDRESS = ("Use the address Teams gives you for the 'Post to a channel when a webhook request is received' workflow "
+                 "(it contains logic.azure.com/workflows/ or environment.api.powerplatform.com/.../workflows/), or an older webhook.office.com/webhookb2/ address.")
+
+
+def _teams_address(host: str, path: str) -> bool:
+    """Only Microsoft's own Teams webhook hosts; the host must END with Microsoft's name, so teams.logic.azure.com.evil.example is refused."""
+    if host.endswith(".logic.azure.com"):
+        return path.startswith("/workflows/")
+    if host.endswith(".environment.api.powerplatform.com"):
+        return "/workflows/" in path
+    if host.endswith(".webhook.office.com"):
+        return path.startswith("/webhookb2/")
+    return False
 
 
 def resolve(host: str) -> str:
@@ -155,10 +175,30 @@ def _slack_text(value: str) -> str:
     return str(value).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def _teams_text(value: str, limit: int = 300) -> str:
+    """Plain text for a Teams card: no line breaks, and no [ ] < > so nothing in it can become a link or markup."""
+    text = " ".join(str(value).split())
+    return text.translate(str.maketrans({"[": "(", "]": ")", "<": "\u2039", ">": "\u203a"}))[:limit]
+
+
+def _teams_card(payload: dict) -> dict:
+    """An Adaptive Card message, the format Teams Workflows expects. Same facts as Slack: website, severity, title and our own link; no details."""
+    link = str(payload["link"])
+    card = {"type": "AdaptiveCard", "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "version": "1.4", "body": [
+        {"type": "TextBlock", "text": _teams_text(payload["website"], 120), "weight": "Bolder", "wrap": True},
+        {"type": "TextBlock", "text": f"{_teams_text(payload.get('severity', 'info'), 20).upper()}: {_teams_text(payload['title'])}", "wrap": True},
+    ]}
+    if link.startswith("https://") or link.startswith("http://"):
+        card["actions"] = [{"type": "Action.OpenUrl", "title": f"Open in {settings.brand_short}", "url": link}]
+    return {"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "contentUrl": None, "content": card}]}
+
+
 def _body(hook: AlertWebhook, payload: dict) -> bytes:
     if hook.kind == "slack":
         text = f"*{_slack_text(payload['website'])}*: [{_slack_text(payload.get('severity', 'info')).upper()}] {_slack_text(payload['title'])}\n{_slack_text(payload['link'])}"
         return json.dumps({"text": text}).encode("utf-8")
+    if hook.kind == "teams":
+        return json.dumps(_teams_card(payload)).encode("utf-8")
     return json.dumps(payload, separators=(",", ":")).encode("utf-8")
 
 
@@ -205,8 +245,8 @@ def record_result(delivery: AlertWebhookDelivery, result, now, *, retry: bool = 
 def add(db, account: Admin, kind: str, label: str, url: str, alert_types: list[str]) -> tuple[AlertWebhook, str | None]:
     """The new webhook and, for a generic one, its signing secret (shown this once)."""
     from app.services.alerts import WEBHOOK_TYPES as ALERT_TYPES
-    if kind not in ("slack", "generic"):
-        raise WebhookError("Choose Slack or generic.")
+    if kind not in KINDS:
+        raise WebhookError("Choose Slack, Microsoft Teams or generic.")
     types = [t for t in ALERT_TYPES if t in set(alert_types)]
     if not types or set(alert_types) - set(ALERT_TYPES):
         raise WebhookError("Choose at least one alert type from the list.")

@@ -311,3 +311,79 @@ def test_with_two_factor_on_the_password_is_not_enough(client):
     assert client.post("/api/v1/auth/reconfirm", headers=headers, json={"password": PASSWORD}).status_code == 400
     assert client.post("/api/v1/auth/reconfirm", headers=headers, json={"code": totp_now()}).status_code == 200
     assert add(client, headers, confirmed=False).status_code == 201
+
+
+TEAMS_URL = "https://prod-12.westeurope.logic.azure.com:443/workflows/abc/triggers/manual/paths/invoke?api-version=2016-06-01&sig=tok123"
+
+
+@pytest.mark.parametrize("url", [
+    "https://prod-12.westeurope.logic.azure.com:443/workflows/abc/triggers/manual/paths/invoke?sig=x",
+    "https://default1234.ab.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/abc/triggers/manual/paths/invoke?sig=x",
+    "https://contoso.webhook.office.com/webhookb2/abc@def/IncomingWebhook/ghi/jkl",
+])
+def test_teams_accepts_only_microsofts_teams_addresses(client, url):
+    _, _, headers, _, _ = verified_site(client, plan="business")
+    made = add(client, headers, kind="teams", url=url)
+    assert made.status_code == 201, made.text
+    assert made.json()["secret"] is None
+
+
+@pytest.mark.parametrize("url", [
+    URL, "https://hooks.slack.com/services/T0/B0/xyz",
+    "https://prod-12.westeurope.logic.azure.com.evil.example/workflows/abc",     # Microsoft's name not at the end
+    "https://logic.azure.com.evil.example/workflows/abc",
+    "https://evillogic.azure.com/workflows/abc",                                  # not a subdomain of logic.azure.com
+    "https://prod-12.westeurope.logic.azure.com/other/abc",                      # wrong path
+    "https://contoso.webhook.office.com/other/abc",
+    "https://x.environment.api.powerplatform.com/powerautomate/abc",
+    "http://prod-12.westeurope.logic.azure.com/workflows/abc",
+    "https://prod-12.westeurope.logic.azure.com:8443/workflows/abc",
+])
+def test_teams_refuses_other_addresses(client, url):
+    _, _, headers, _, _ = verified_site(client, plan="business")
+    refused = add(client, headers, kind="teams", url=url)
+    assert refused.status_code == 422, refused.text
+
+
+def test_an_unknown_kind_is_refused(client):
+    _, _, headers, _, _ = verified_site(client, plan="business")
+    assert add(client, headers, kind="discord", url=URL).status_code == 422
+
+
+def test_a_teams_alert_is_an_adaptive_card_without_details_or_a_signature(client):
+    _, _, headers, site, domain, made = business(client, kind="teams", url=TEAMS_URL)
+    raise_one(site)
+    receiver = Receiver(202)
+    assert run(receiver)["delivered"] >= 1
+    ip, host, path, body, sent = [g for g in receiver.got if g[1] == "prod-12.westeurope.logic.azure.com"][0]
+    assert ip == IP and path.startswith("/workflows/abc/") and "sig=tok123" in path
+    assert "X-SNWS-Signature" not in sent and sent["Content-Type"] == "application/json"
+    data = json.loads(body)
+    [attachment] = data["attachments"]
+    assert data["type"] == "message" and attachment["contentType"] == "application/vnd.microsoft.card.adaptive"
+    card = attachment["content"]
+    texts = " ".join(block["text"] for block in card["body"])
+    assert domain in texts and "MEDIUM" in texts
+    assert card["actions"][0]["type"] == "Action.OpenUrl" and f"/#/websites/{site}" in card["actions"][0]["url"]
+    assert b"secret detail" not in body and b"tok123" not in body
+    [entry] = log_of(client, headers, made["created"])
+    assert entry["status"] == "delivered" and entry["response_status"] == 202
+    listed = client.get(W, headers=headers).text
+    assert "tok123" not in listed and "/workflows/" not in listed
+
+
+def test_teams_text_cannot_become_a_link_or_markup():
+    payload = {"website": "a.example.com\n[x](https://evil.example)", "severity": "high", "title": "Bad <b>[click](https://evil.example)</b>",
+               "link": "https://cyberssn.com/app/#/websites/1"}
+    card = webhooks._teams_card(payload)["attachments"][0]["content"]
+    texts = " ".join(block["text"] for block in card["body"])
+    assert "[" not in texts and "]" not in texts and "<" not in texts and ">" not in texts and "\n" not in texts
+    assert [a["url"] for a in card["actions"]] == ["https://cyberssn.com/app/#/websites/1"]
+    odd = webhooks._teams_card({**payload, "link": "javascript:alert(1)"})["attachments"][0]["content"]
+    assert "actions" not in odd
+
+
+def test_a_teams_webhook_has_no_signing_secret_to_replace(client):
+    _, _, headers, _, _, made = business(client, kind="teams", url=TEAMS_URL)
+    confirm(client, headers)
+    assert client.post(f"{W}/{made['created']}/secret", headers=headers).status_code == 422

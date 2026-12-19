@@ -11,7 +11,7 @@ class AlertWebhook(Base):
     __tablename__ = "alert_webhooks"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     account_id: Mapped[int] = mapped_column(ForeignKey("admins.id", ondelete="CASCADE"), index=True)
-    kind: Mapped[str] = mapped_column(String(10))               # slack | generic
+    kind: Mapped[str] = mapped_column(String(10))               # slack | teams | generic
     label: Mapped[str] = mapped_column(String(60))
     url_host: Mapped[str] = mapped_column(String(255))          # shown; the full address (it can hold a token) is only stored encrypted
     url_encrypted: Mapped[str] = mapped_column(Text)
