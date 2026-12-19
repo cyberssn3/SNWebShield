@@ -23,8 +23,10 @@ STEPS = {"page": {"state": "ok"}, "ports": {"state": "ok"}, "configuration": {"s
 @pytest.fixture(autouse=True)
 def fresh_cache():
     badges._cache.clear()
+    badges._seen.clear()
     yield
     badges._cache.clear()
+    badges._seen.clear()
 
 
 def scan(site, owner, *, days_ago=1, status="completed", findings=(), steps=STEPS, scan_type="standard"):
@@ -50,7 +52,7 @@ def slug_of(view):
 
 
 def public(client, slug):
-    return client.get(f"/api/v1/badge/{slug}.svg"), client.get(f"/api/v1/badge/{slug}")
+    return client.get(f"/api/v1/badge/{slug}.svg"), client.get(f"/badge/{slug}")
 
 
 def shown(image):
@@ -198,7 +200,7 @@ def test_switching_needs_the_csrf_token(client):
 @pytest.mark.parametrize("slug", ["short", "a" * 40, "..%2f..%2fetc", "abc def ghi jkl mno", "<script>alert(1)</script>xx"])
 def test_odd_or_unknown_addresses_show_nothing(client, slug):
     image = client.get(f"/api/v1/badge/{slug}.svg")
-    page = client.get(f"/api/v1/badge/{slug}")
+    page = client.get(f"/badge/{slug}")
     assert image.status_code in (200, 404) and "Scanned by" not in image.text
     assert page.status_code == 404 and "<script>alert" not in page.text
     assert not shown(client.get(f"/api/v1/badge/{badges.new_slug()}.svg"))
@@ -222,4 +224,39 @@ def test_the_text_in_the_page_is_escaped():
 def test_embed_code_points_at_our_own_address(client):
     _, _, _, _, view = good_site(client)
     assert view["embed"].startswith(f'<a href="{view["page"]}"><img src="{view["image"]}"')
-    assert view["image"].startswith(badges.public_origin() + "/api/v1/badge/")
+    assert view["image"].startswith("http://testserver/api/v1/badge/") and view["page"].startswith("http://testserver/badge/")
+
+
+def test_in_production_the_addresses_are_on_the_site_domain(monkeypatch):
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "environment", "production")
+    made = badges.urls("abcdefghijklmnop", "http://127.0.0.1:8000/")
+    assert made["page"] == f"https://{settings.site_domain}/badge/abcdefghijklmnop"
+    assert made["image"] == f"https://{settings.site_domain}/api/v1/badge/abcdefghijklmnop.svg"
+
+
+def test_the_page_names_the_website_large_says_copies_do_not_count_and_links_home(client):
+    from app.core.config import settings
+    _, _, _, domain, view = good_site(client)
+    page = public(client, slug_of(view))[1].text
+    assert f"<small>This badge belongs to</small><strong>{domain}</strong>" in page
+    assert f"valid only for {domain}" in page and "copied" in page
+    assert f'href="https://{settings.site_domain}/"' in page and "home page" in page
+
+
+def test_both_public_addresses_are_rate_limited_per_address(client, monkeypatch):
+    _, _, _, _, view = good_site(client)
+    slug = slug_of(view)
+    monkeypatch.setitem(badges.PER_MINUTE, "image", 3)
+    monkeypatch.setitem(badges.PER_MINUTE, "page", 2)
+    images = [client.get(f"/api/v1/badge/{slug}.svg") for _ in range(4)]
+    pages = [client.get(f"/badge/{slug}") for _ in range(3)]
+    assert [r.status_code for r in images] == [200, 200, 200, 429] and [r.status_code for r in pages] == [200, 200, 429]
+    assert images[-1].headers["retry-after"] == "60" and not shown(images[-1]) and "Too many requests" in pages[-1].text
+
+
+def test_the_limit_counts_each_address_separately_and_forgets_after_a_minute():
+    assert all(badges.allowed("page", "198.51.100.1", now=1000.0) for _ in range(badges.PER_MINUTE["page"]))
+    assert not badges.allowed("page", "198.51.100.1", now=1000.0)
+    assert badges.allowed("page", "198.51.100.2", now=1000.0)
+    assert badges.allowed("page", "198.51.100.1", now=1061.0)

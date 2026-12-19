@@ -1,5 +1,5 @@
 """Badge: the owner's switch (signed in) and the public image and page (no sign-in, random id, nothing but name, grade and date)."""
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.routes.websites import _owned
 from app.core.security import get_current_account
+from app.services.auth_audit import client_ip
 from app.db.session import get_db
 from app.models.admin import Admin
 from app.models.badge import WebsiteBadge
@@ -16,6 +17,7 @@ from app.services import badges, finding_states, scans, scoring
 from app.services import job_engine as engine
 
 router = APIRouter(tags=["Badge"])
+public_router = APIRouter(tags=["Badge"])      # no /api/v1 prefix: https://SITE_DOMAIN/badge/<id>
 PUBLIC_CACHE = f"public, max-age={badges.BROWSER_CACHE_SECONDS}"
 PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 IMAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'"
@@ -51,33 +53,33 @@ def _state(db: Session, website: Website, badge: WebsiteBadge | None) -> dict:
                            scan=scan, summary=badge_summary(db, scan))
 
 
-def _view(db: Session, website: Website) -> dict:
+def _view(db: Session, website: Website, request: Request) -> dict:
     badge = badges.of(db, website.id)
     out = {"enabled": bool(badge and badge.enabled), **_state(db, website, badge), "min_grade": "B", "max_age_days": badges.MAX_AGE_DAYS,
            "cache_minutes": badges.BROWSER_CACHE_SECONDS // 60}
     if badge is not None:
-        out.update(badges.urls(badge.slug))
+        out.update(badges.urls(badge.slug, str(request.base_url)))
     return out
 
 
 @router.get("/websites/{website_id}/badge")
-def read_badge(website_id: int, account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
-    return _view(db, _owned(db, account, website_id))
+def read_badge(website_id: int, request: Request, account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
+    return _view(db, _owned(db, account, website_id), request)
 
 
 @router.post("/websites/{website_id}/badge")
-def switch_badge(website_id: int, payload: BadgeSwitch, account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
+def switch_badge(website_id: int, payload: BadgeSwitch, request: Request, account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
     website = _owned(db, account, website_id)
     badge = badges.switch(db, website, payload.enabled)
     engine.event(db, "badge_switched_on" if payload.enabled else "badge_switched_off", resource_id=website.id, actor_id=account.id,
                  detail={"website_id": website.id, "domain": website.domain})
     db.commit()
     badges.forget_cached(badge.slug)
-    return _view(db, website)
+    return _view(db, website, request)
 
 
 @router.post("/websites/{website_id}/badge/new-address")
-def new_address(website_id: int, account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
+def new_address(website_id: int, request: Request, account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
     website = _owned(db, account, website_id)
     badge = badges.of(db, website.id)
     if badge is None:
@@ -87,7 +89,7 @@ def new_address(website_id: int, account: Admin = Depends(get_current_account), 
     engine.event(db, "badge_address_replaced", resource_id=website.id, actor_id=account.id, detail={"website_id": website.id})
     db.commit()
     badges.forget_cached(old)
-    return _view(db, website)
+    return _view(db, website, request)
 
 
 def _public(db: Session, slug: str) -> tuple[dict | None, str | None]:
@@ -105,15 +107,22 @@ def _public(db: Session, slug: str) -> tuple[dict | None, str | None]:
     return (found["state"], found["domain"]) if found else (None, None)
 
 
+TOO_MANY = {"Retry-After": "60", "Cache-Control": "no-store"}
+
+
 @router.get("/badge/{slug}.svg")
-def badge_image(slug: str, db: Session = Depends(get_db)):
+def badge_image(slug: str, request: Request, db: Session = Depends(get_db)):
+    if not badges.allowed("image", client_ip(request)):
+        return Response(badges.svg(None), status_code=429, media_type="image/svg+xml", headers={**TOO_MANY, "Content-Security-Policy": IMAGE_CSP})
     state, _ = _public(db, slug)
     return Response(badges.svg(state), media_type="image/svg+xml", headers={
         "Cache-Control": PUBLIC_CACHE, "Cross-Origin-Resource-Policy": "cross-origin", "Content-Security-Policy": IMAGE_CSP})
 
 
-@router.get("/badge/{slug}")
-def badge_page(slug: str, db: Session = Depends(get_db)):
+@public_router.get("/badge/{slug}")
+def badge_page(slug: str, request: Request, db: Session = Depends(get_db)):
+    if not badges.allowed("page", client_ip(request)):
+        return HTMLResponse(badges.too_many_page(), status_code=429, headers={**TOO_MANY, "Content-Security-Policy": PAGE_CSP})
     state, domain = _public(db, slug)
     return HTMLResponse(badges.page(state, domain), status_code=200 if state else 404,
                         headers={"Cache-Control": PUBLIC_CACHE, "Content-Security-Policy": PAGE_CSP})

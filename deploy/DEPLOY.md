@@ -106,9 +106,17 @@ If any step does not behave as written, stop and send me the output (no `.env` c
 - The TLS weak-cipher check could not run on the Windows OpenSSL: run it on the server (`docs/RUNBOOK.md`).
 - Legal review and AWS network-scanning guidelines before any Deep scan or customer scanning at scale.
 
+### Updating the Nginx site (only when a release says so)
+`update.sh` does not change Nginx. When a release changes `nginx-cyberssn.conf` (for example the badge page at `/badge/`, 19 Dec 2026), run after `update.sh`:
+
+    sudo bash /opt/cyberssn/deploy/ec2/nginx-update.sh
+
+It needs the certificate (from `enable-https.sh`), keeps the old site file in `/root/`, and if the new file fails `nginx -t` it puts the old one back
+without reloading, so the site keeps running as before.
+
 ## 6. Files in `deploy/ec2/`
 
-`setup.sh` · `first-install.sh` · `update.sh` · `backup.sh` · `enable-https.sh` · `egress.sh` · `verify-egress.sh` · `cyberssn.service` · `cyberssn-backup.service` / `.timer` · `cyberssn-egress-verify.service` / `.timer` · `nginx-http.conf` · `nginx-cyberssn.conf` · `.env.production.example`
+`setup.sh` · `first-install.sh` · `update.sh` · `nginx-update.sh` · `backup.sh` · `enable-https.sh` · `egress.sh` · `verify-egress.sh` · `cyberssn.service` · `cyberssn-backup.service` / `.timer` · `cyberssn-egress-verify.service` / `.timer` · `nginx-http.conf` · `nginx-cyberssn.conf` · `.env.production.example`
 
 ## 7. Email records for cyberssn.com (Hostinger mail): your checklist
 

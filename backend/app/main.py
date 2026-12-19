@@ -94,6 +94,7 @@ def create_app() -> FastAPI:
     app.add_middleware(SecurityHeadersMiddleware)
     for router in (health.router, auth.router, websites.router, admin_users.router, alert_routes.router, billing_routes.router, report_routes.router, webhook_routes.router, branding_routes.router, badge_routes.router):
         app.include_router(router, prefix="/api/v1")
+    app.include_router(badge_routes.public_router)      # the badge's public page: https://SITE_DOMAIN/badge/<id> (Nginx passes /badge/ on)
     return app
 
 

@@ -8,8 +8,9 @@ empty image, and the page says there is no current result, without naming the we
   * its grade is B or better. Stricter than the owner's own view: only findings proven fixed are set aside; accepted risks still count,
     so accepting a risk can never earn a badge;
   * that scan ended at most 30 days ago.
-Only the website name, the grade and the date are public: no findings, ports, technologies or account details. The address uses a random
-id, never the domain. Answers may be cached for 10 minutes (browsers) and 1 minute (this server), so a change shows within minutes.
+Only the website name, the grade and the date are public: no findings, ports, technologies or account details. The addresses use a random
+id, never the domain: the page is https://SITE_DOMAIN/badge/<id> (the website name shown large, so a copied badge is easy to spot, and a link
+to the home page) and the image https://SITE_DOMAIN/api/v1/badge/<id>.svg. Both are rate limited per address here and in Nginx. Answers may be cached for 10 minutes (browsers) and 1 minute (this server), so a change shows within minutes.
 """
 import html
 import re
@@ -129,16 +130,40 @@ def cached(slug: str, compute):
     return value
 
 
-def public_origin() -> str:
-    parts = urlsplit(settings.public_app_url)
+def public_origin(request_base: str | None = None) -> str:
+    """Where the public addresses live. Production: https://SITE_DOMAIN (Nginx sends /badge/ and /api/ to the API). Elsewhere: the API itself
+    (the address this request came to), because the development web server does not pass /badge/ on."""
+    if settings.environment == "production" or not request_base:
+        return f"https://{settings.site_domain}"
+    parts = urlsplit(request_base)
     return f"{parts.scheme}://{parts.netloc}"
 
 
-def urls(slug: str) -> dict:
-    base = f"{public_origin()}/api/v1/badge/{slug}"
-    image, page = f"{base}.svg", base
+def urls(slug: str, request_base: str | None = None) -> dict:
+    origin = public_origin(request_base)
+    image, page = f"{origin}/api/v1/badge/{slug}.svg", f"{origin}/badge/{slug}"
     alt = f"Scanned by {settings.brand_short}"
     return {"image": image, "page": page, "embed": f'<a href="{page}"><img src="{image}" alt="{alt}" height="20"></a>'}
+
+
+# Requests per minute from one address (on top of Nginx's own limit). A page that shows the badge loads the image once per visitor
+# (browsers keep it 10 minutes); the public page is opened far less often.
+PER_MINUTE = {"image": 120, "page": 30}
+_seen: dict[tuple[str, str], list[float]] = {}
+
+
+def allowed(kind: str, address: str, now: float | None = None) -> bool:
+    now = time.monotonic() if now is None else now
+    key = (kind, address)
+    recent = [t for t in _seen.get(key, ()) if now - t < 60]
+    if len(recent) >= PER_MINUTE[kind]:
+        _seen[key] = recent
+        return False
+    if len(_seen) > 20000:
+        _seen.clear()
+    recent.append(now)
+    _seen[key] = recent
+    return True
 
 
 def date_text(iso: str) -> str:
@@ -169,27 +194,41 @@ def svg(state: dict | None) -> str:
             f'<text x="{lw + rw / 2:.0f}" y="14" text-anchor="middle">{html.escape(right)}</text></g></svg>')
 
 
-PAGE_STYLE = ("body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;color:#1f2328;line-height:1.5}"
-              "h1{font-size:1.4rem;margin:0 0 4px}.grade{display:inline-block;font-size:2.4rem;font-weight:700;padding:4px 18px;border-radius:8px;color:#fff}"
-              ".a{background:#2e7d32}.b{background:#1f6f8b}.muted{color:#57606a;font-size:.92rem}a{color:#0969da}")
+PAGE_STYLE = ("body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:640px;margin:32px auto;padding:0 20px;color:#1f2328;line-height:1.5}"
+              "header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d0d7de;padding-bottom:12px;margin-bottom:24px}"
+              "header a{font-weight:700;font-size:1.1rem;text-decoration:none;color:#1f2328}"
+              ".site{border:2px solid #1f2328;border-radius:10px;padding:16px 20px;margin:0 0 20px}"
+              ".site small{display:block;color:#57606a;text-transform:uppercase;letter-spacing:.05em;font-size:.75rem}"
+              ".site strong{display:block;font-size:2rem;line-height:1.2;word-break:break-all}"
+              ".grade{display:inline-block;font-size:2.4rem;font-weight:700;padding:4px 18px;border-radius:8px;color:#fff}"
+              ".a{background:#2e7d32}.b{background:#1f6f8b}.muted{color:#57606a;font-size:.92rem}a{color:#0969da}h2{font-size:1.05rem;margin-top:24px}")
 
 
 def page(state: dict | None, domain: str | None) -> str:
     brand = html.escape(settings.brand_name)
-    about = f"https://{html.escape(settings.site_domain)}/scanner/"
+    home = f"https://{html.escape(settings.site_domain)}/"
+    about = f"{home}scanner/"
     head = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<meta name="robots" content="noindex"><style>{PAGE_STYLE}</style>')
+    top = f'<header><a href="{home}">{brand}</a><a class="muted" href="{home}">{brand} home page</a></header>'
     if not state or not state.get("showing") or not domain:
-        return (f"{head}<title>No current result · {brand}</title></head><body><h1>No current result</h1>"
+        return (f"{head}<title>No current result · {brand}</title></head><body>{top}<h1>No current result</h1>"
                 f"<p>There is no current {brand} result to show for this badge.</p>"
                 f'<p class="muted"><a href="{about}">About the {brand} scanner</a></p></body></html>')
     name, grade, when = html.escape(domain), html.escape(state["grade"]), html.escape(date_text(state["scanned_at"]))
-    return (f"{head}<title>{name} · Scanned by {brand}</title></head><body>"
-            f"<p class=\"muted\">Scanned by {brand}</p><h1>{name}</h1>"
+    return (f"{head}<title>{name} · Scanned by {brand}</title></head><body>{top}"
+            f'<div class="site" data-site><small>This badge belongs to</small><strong>{name}</strong></div>'
+            f"<p><b>This result is valid only for {name}.</b> If you found this badge on any other website, it was copied there and says nothing about that website.</p>"
             f'<p><span class="grade {grade.lower()}">{grade}</span></p>'
-            f"<p>Latest complete scan: <b>{when}</b>. The owner has proven that they control this website.</p>"
+            f"<p>Latest complete scan: <b>{when}</b>. The owner of {name} has proven to {brand} that they control it.</p>"
             f"<h2>What this grade covers</h2><p>An outside scan: {brand} looked at the website the way anyone on the internet can, for example "
             f"software versions with known weaknesses, open services, web security settings, the certificate, and email and DNS settings.</p>"
             f"<h2>What it does not cover</h2><p>It does not look inside the server, test the website's code or log in, and it is not a guarantee "
             f"that the website is secure. The grade is from the date above; the website may have changed since.</p>"
-            f'<p class="muted"><a href="{about}">About the {brand} scanner</a></p></body></html>')
+            f'<p class="muted"><a href="{about}">About the {brand} scanner</a> · <a href="{home}">{brand} home page</a></p></body></html>')
+
+
+def too_many_page() -> str:
+    brand = html.escape(settings.brand_name)
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><style>{PAGE_STYLE}</style>'
+            f"<title>Too many requests · {brand}</title></head><body><h1>Too many requests</h1><p>Please try again in a minute.</p></body></html>")
