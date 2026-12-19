@@ -142,8 +142,9 @@ def _apply(db, website: Website, result: dict, now) -> dict:
             days = (state.cert_not_after - now).days
             if days <= settings.certificate_alert_days:
                 when = "has ended" if days < 0 else f"ends in {days} day{'s' if days != 1 else ''} ({state.cert_not_after.date().isoformat()})"
+                stage = "ended" if days < 0 else ("3d" if days <= 3 else "14d")      # one email per stage, not one a day
                 outcome["cert_alert"] = bool(alerts.raise_alert(
-                    db, website, "certificate_expiring", alerts.key_for("cert", state.cert_not_after.date()), headline="Your certificate ends soon" if days >= 0 else "Your certificate has ended",
+                    db, website, "certificate_expiring", alerts.key_for("cert", state.cert_not_after.date(), stage), window_hours=24 * 40, headline="Your certificate ends soon" if days >= 0 else "Your certificate has ended",
                     what=f"The security certificate of your website {when}. After that, visitors see a warning instead of your site.",
                     do="Renew the certificate with your hosting provider or certificate service (many renew automatically; check that this one does).", severity="high" if days < 0 else "medium", now=now))
         except (ValueError, KeyError, TypeError):
@@ -183,7 +184,7 @@ def tick(db, now=None, *, checker=None, concurrency: int = 10) -> dict:
         answers = asyncio.run(run_all())
         for website, answer in zip(sites, answers):
             try:
-                outcome = _apply(db, website, answer, utc_now())
+                outcome = _apply(db, website, answer, now)
                 db.commit()
                 result["checked"] += 1
                 result["down_alerts"] += outcome["down_alert"]

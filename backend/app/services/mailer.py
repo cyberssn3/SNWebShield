@@ -74,20 +74,23 @@ def render_html(subject: str, body: str) -> str:
             f'</table></td></tr></table></body></html>')
 
 
-def _message(to: str, subject: str, body: str) -> EmailMessage:
+def _message(to: str, subject: str, body: str, headers: dict | None = None) -> EmailMessage:
     message = EmailMessage()
     message["From"] = settings.smtp_sender or f"{settings.brand_name} <no-reply@{settings.site_domain}>"
     message["To"] = to
     message["Subject"] = subject
     message["Message-ID"] = f"<{uuid4()}@{settings.site_domain}>"
+    for name, value in (headers or {}).items():
+        if name in ("List-Unsubscribe", "List-Unsubscribe-Post") and "\n" not in value and "\r" not in value:
+            message[name] = value
     message.set_content(body)
     message.add_alternative(render_html(subject, body), subtype="html")
     return message
 
 
-def send(to: str, subject: str, body: str) -> str:
+def send(to: str, subject: str, body: str, headers: dict | None = None) -> str:
     """Send one email. Returns the channel used. Raises on SMTP failure (the caller decides what to show)."""
-    message = _message(to, subject, body)
+    message = _message(to, subject, body, headers)
     if smtp_configured():
         context = ssl.create_default_context()
         if settings.smtp_security == "ssl":

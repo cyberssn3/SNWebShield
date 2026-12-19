@@ -8,7 +8,8 @@ mailer writes each email to the outbox folder (see mailer.py).
 Types (the on/off switches in Settings):
   new_open_port         a port is open that the last scan did not find
   new_serious_finding   a new Critical or High finding
-  certificate_expiring  the certificate ends within 14 days
+  certificate_expiring  the certificate ends within 14 days (one email at 14 days, one at 3 days, one when it has ended)
+  new_subdomain         a subdomain is listed that none of the last scans listed (the first scan only sets the baseline)
   site_down_up          the website is down (2 checks in a row) and when it is back
   verification_lost     ownership could no longer be proved, so scans are paused
   risk_expiring         an accepted risk ends within 7 days
@@ -29,13 +30,17 @@ from app.services import mailer, plans, webhooks
 ALERT_TYPES = {
     "new_open_port": {"label": "A new open port", "help": "A port is open that the last scan did not find."},
     "new_serious_finding": {"label": "A new Critical or High finding", "help": "A scan found a serious problem that was not there before."},
-    "certificate_expiring": {"label": "Certificate ending soon", "help": "Your website's certificate ends within 14 days."},
+    "certificate_expiring": {"label": "Certificate ending soon", "help": "Your website's certificate ends within 14 days. One email at 14 days, one at 3 days, and one if it ends."},
+    "weekly_report": {"label": "Weekly email report", "help": "Once a week: the grade of each verified website, the change since last week and what is open. Every email has a one-click unsubscribe link."},
+    "new_subdomain": {"label": "A new subdomain", "help": "A subdomain of your website appeared in public certificate records that earlier scans did not list."},
     "site_down_up": {"label": "Website down, and back up", "help": "Your website did not answer 2 checks in a row, and when it answers again."},
     "verification_lost": {"label": "Ownership no longer proved", "help": "We could not prove you still own the website, so scans are paused."},
     "risk_expiring": {"label": "Accepted risk ending soon", "help": "A risk you accepted ends within 7 days."},
     "known_exploited_finding": {"label": "An actively exploited problem was found", "help": "A scan confirmed a problem that attackers are using in the real world (CISA list). One email for each."},
     "known_exploited_may_apply": {"label": "Actively exploited issues may apply", "help": "One email a day per website when software versions match issues attackers are using in the real world. Check whether they apply."},
 }
+
+WEBHOOK_TYPES = {key: meta for key, meta in ALERT_TYPES.items() if key != "weekly_report"}      # the weekly report is an email, not an event
 
 
 SEVERITIES = ("critical", "high", "medium", "low", "info")      # worst first
@@ -166,6 +171,8 @@ def after_scan(db, scan, now=None) -> dict:
                            do="If you did not expect this, close the port in your firewall or stop the service that uses it. If you did, no action is needed.",
                            severity="medium", now=now):
                 sent["ports"] = 1
+    if (now_steps.get("subdomains") or {}).get("state") == "ok":
+        sent["subdomains"] = _new_subdomains(db, website, scan, now)
     data = comparison.compare(db, scan)
     is_serious = lambda f: f["severity"] in ("critical", "high") and f["confidence"] == "confirmed"
     changed = [f for f in data["new"] if is_serious(f)]
@@ -182,6 +189,33 @@ def after_scan(db, scan, now=None) -> dict:
                        link=website_link(website, top["fingerprint"]), severity=worst(f["severity"] for f in serious), now=now):
             sent["findings"] = 1
     return sent
+
+
+SUBDOMAIN_BASELINE_SCANS = 5      # a name that dropped out of one listing and came back is not new: compare with the names of the last few scans
+
+
+def _new_subdomains(db, website: Website, scan, now) -> int:
+    """Alert on names that no earlier scan (of the last few with a finished subdomain step) listed. No earlier listing = baseline only, no alert."""
+    from app.models.scan import Scan, ScanObservation
+    from app.services import netio
+    earlier = [s for s in db.scalars(select(Scan).where(Scan.website_id == website.id, Scan.id != scan.id, Scan.scan_type != "recheck",
+                                                         Scan.status.in_(("completed", "incomplete")), Scan.requested_at < scan.requested_at)
+                                     .order_by(Scan.requested_at.desc()).limit(SUBDOMAIN_BASELINE_SCANS * 3))
+               if (((s.result or {}).get("steps") or {}).get("subdomains") or {}).get("state") == "ok"][:SUBDOMAIN_BASELINE_SCANS]
+    if not earlier:
+        return 0
+    names = lambda ids: {o.key.strip().lower().rstrip(".") for o in db.scalars(select(ScanObservation).where(ScanObservation.scan_id.in_(ids),
+                                                                                                             ScanObservation.kind == "subdomain"))}
+    new = sorted(names([scan.id]) - names([s.id for s in earlier]))
+    if not new:
+        return 0
+    shown = [netio.clean_text(n, 120) for n in new[:10]]
+    more = f" and {len(new) - 10} more" if len(new) > 10 else ""
+    raised = raise_alert(db, website, "new_subdomain", key_for("subdomains", *new), headline=f"New subdomain: {shown[0]}" if len(new) == 1 else f"{len(new)} new subdomains",
+                         what=f"Public certificate records now list {'a subdomain' if len(new) == 1 else 'subdomains'} of your website that earlier scans did not: {', '.join(shown)}{more}.",
+                         do="If you or your team set it up, no action is needed. If you do not recognise it, find out who created it: a forgotten or unknown subdomain is a common way in.",
+                         severity="low", window_hours=24 * 30, now=now)
+    return 1 if raised else 0
 
 
 def kev_after_scan(db, scan, now=None) -> dict:

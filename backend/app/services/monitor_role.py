@@ -7,7 +7,7 @@ import time
 
 from app.core import failure_log
 from app.db.session import SessionLocal
-from app.services import account_deletion, alerts, billing, distro_data, finding_states, intel, scheduling, uptime, webhooks, wordfence_data
+from app.services import account_deletion, alerts, billing, distro_data, finding_states, intel, scheduling, uptime, webhooks, weekly_report, wordfence_data
 from app.services import job_engine as engine
 
 NAME = "monitor"
@@ -30,6 +30,7 @@ JOBS = (
     ("scheduled_scans", 60, lambda db: scheduling.run_due(db)),
     ("accepted_risk_expiry", 60, _expire),
     ("alert_sweeps", 300, _sweeps),
+    ("weekly_report", 300, lambda db: weekly_report.tick(db)),   # a few at a time, under the daily limit (weekly_report.py)
     ("webhooks", 15, lambda db: webhooks.tick(db)),
     ("billing", 60, lambda db: billing.tick(db)),
     ("account_deletions", 600, lambda db: account_deletion.tick(db)),

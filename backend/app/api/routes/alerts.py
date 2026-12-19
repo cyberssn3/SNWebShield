@@ -52,6 +52,34 @@ def send_test_alert(account: Admin = Depends(get_current_account), db: Session =
     return {"sent": True, "channel": channel}
 
 
+_PAGE = ("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>{title}</title>"
+         "<meta name=\"robots\" content=\"noindex\"></head><body style=\"font-family:sans-serif;max-width:560px;margin:48px auto;padding:0 16px;line-height:1.5\">"
+         "<h1 style=\"font-size:22px\">{title}</h1>{body}</body></html>")
+
+
+@router.get("/email/unsubscribe", include_in_schema=False)
+def unsubscribe_page(a: int = Query(...), t: str = Query(..., max_length=128)):
+    """The link in the weekly email. A GET only shows a button, so a mail program that opens links by itself switches nothing off."""
+    from fastapi.responses import HTMLResponse
+    from html import escape
+    from app.services import weekly_report
+    if not weekly_report.token_ok(a, t):
+        return HTMLResponse(_PAGE.format(title="This link is not valid", body="<p>Switch the weekly email off in Settings after you log in.</p>"), status_code=400)
+    form = (f"<p>Stop the weekly email report? Alerts about your websites are not affected.</p><form method=\"post\" action=\"?a={int(a)}&amp;t={escape(t)}\">"
+            "<button type=\"submit\" style=\"font-size:16px;padding:8px 16px\">Stop the weekly email</button></form>")
+    return HTMLResponse(_PAGE.format(title="Weekly email report", body=form))
+
+
+@router.post("/email/unsubscribe", include_in_schema=False)
+def unsubscribe_now(a: int = Query(...), t: str = Query(..., max_length=128), db: Session = Depends(get_db)):
+    """The button above, and one-click unsubscribe from mail programs (RFC 8058). Only switches this one email off."""
+    from fastapi.responses import HTMLResponse
+    from app.services import weekly_report
+    if not weekly_report.unsubscribe(db, a, t):
+        return HTMLResponse(_PAGE.format(title="This link is not valid", body="<p>Switch the weekly email off in Settings after you log in.</p>"), status_code=400)
+    return HTMLResponse(_PAGE.format(title="Done", body="<p>You will not get the weekly email report any more. You can switch it on again in Settings.</p>"))
+
+
 class ReadUpTo(BaseModel):
     model_config = ConfigDict(extra="forbid")
     up_to: int

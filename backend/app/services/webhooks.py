@@ -204,7 +204,7 @@ def record_result(delivery: AlertWebhookDelivery, result, now, *, retry: bool = 
 
 def add(db, account: Admin, kind: str, label: str, url: str, alert_types: list[str]) -> tuple[AlertWebhook, str | None]:
     """The new webhook and, for a generic one, its signing secret (shown this once)."""
-    from app.services.alerts import ALERT_TYPES
+    from app.services.alerts import WEBHOOK_TYPES as ALERT_TYPES
     if kind not in ("slack", "generic"):
         raise WebhookError("Choose Slack or generic.")
     types = [t for t in ALERT_TYPES if t in set(alert_types)]

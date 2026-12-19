@@ -139,10 +139,12 @@ class Settings(BaseSettings):
     uptime_failures_before_alert: int = Field(default=2, ge=1, le=10)
     uptime_keep_days: int = Field(default=30, ge=1, le=365)
     scheduled_scans_per_tick: int = Field(default=5, ge=1, le=100)
+    weekly_report_daily_limit: int = Field(default=250, ge=0, le=5000)   # weekly reports in any 24 hours: well under the mailbox limit (Hostinger: 1,000 a day), leaving room for account emails and alerts
+    public_api_url: str = ""          # the API address used in links inside emails (unsubscribe); empty = /api/v1/ on the same site as PUBLIC_APP_URL
     certificate_alert_days: int = Field(default=14, ge=1, le=90)
     alert_repeat_hours: int = Field(default=24, ge=1, le=720)
     site_domain: str = BRAND_FILE["domain"]   # SITE_DOMAIN; the landing page build reads the same one
-    public_app_url: str = "http://127.0.0.1:5173/app/"   # used in the links inside alert emails
+    public_app_url: str = Field(default="http://127.0.0.1:5173/app/", validate_default=True)   # links inside emails; in production a local address is replaced by https://SITE_DOMAIN/app/
     # --- Phase 7 (payments, Razorpay). Keys come ONLY from backend/.env; they are never logged, returned or stored in the database. ---
     razorpay_key_id: str = ""                          # RAZORPAY_KEY_ID      rzp_test_...
     razorpay_key_secret: SecretStr = SecretStr("")     # RAZORPAY_KEY_SECRET
@@ -238,6 +240,15 @@ class Settings(BaseSettings):
         pattern = r"[A-Za-z0-9][A-Za-z0-9 .-]{0,39}" if info.field_name == "brand_name" else r"[A-Za-z0-9][A-Za-z0-9-]{0,23}"
         if not re.fullmatch(pattern, value):
             raise ValueError(f"{info.field_name.upper()} may use only letters, digits, hyphens" + (", spaces and dots" if info.field_name == "brand_name" else ""))
+        return value
+
+    @field_validator("public_app_url")
+    @classmethod
+    def _public_app_url(cls, value, info):
+        """In production an email must never link to a local address: without PUBLIC_APP_URL it is https://SITE_DOMAIN/app/."""
+        local = not value or re.search(r"//(127\.|localhost|0\.0\.0\.0|\[::1\])", value)
+        if info.data.get("environment") == "production" and local and info.data.get("site_domain"):
+            return f"https://{info.data['site_domain']}/app/"
         return value
 
     @field_validator("environment", mode="before")
