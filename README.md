@@ -302,6 +302,8 @@ JavaScript libraries: besides the file name, the scan reads the version banner i
 Beta: set `BETA_PRO_UNTIL=2027-03-31` (any date) in the server's settings file and every account on the Free plan scans with Pro limits until the end of that day, with Deep scan and the full port scan off and the Free plan's number of websites and history. Take the line out (or let the date pass) and the Free plan applies again by itself. Set `IS_BETA` in `frontend/src/lib/brand.js` and `"beta"` in `frontend/site/site.config.json` to false to remove the Beta tags.
 
 Weekly email report and alerts: every account with a verified website gets one summary email a week (on by default, one-click unsubscribe in every email, at most 250 a day so the mailbox limit is never reached). New alerts: a new subdomain in public certificate records, and the certificate alert now emails at 14 days, 3 days and when it ends. Set `PUBLIC_APP_URL=https://cyberssn.com/app/` on the server so links in emails are right.
+
+Compliance view: each website has a Compliance tab that maps what the latest scan saw onto ISO 27001 (Annex A) and CERT-In controls. It shows problems found, no problem seen, not checked, and the many controls an outside scan cannot see. It is evidence for a few controls, not a compliance certificate, and says so on every view.
 The score counts each thing to fix once and covers only what you control. Parts run by your hosting provider or platform are listed under *Ask your hosting provider* and are not scored. See `docs/COMPATIBILITY.md`. Updating needs migration 0029 (back up first).
 
 ## Logs

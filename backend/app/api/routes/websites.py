@@ -413,6 +413,16 @@ def scan_detail(website_id: int, scan_id: str, account: Admin = Depends(get_curr
     }
 
 
+@router.get("/{website_id}/compliance/{framework}")
+def website_compliance(website_id: int, framework: str, account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
+    """ISO 27001 or CERT-In: what the latest scan saw for each control. Evidence for a few controls, never a compliance verdict."""
+    from app.services import compliance
+    website = _visible(db, account, website_id)
+    if framework not in compliance.FRAMEWORKS:
+        raise HTTPException(404, "Unknown framework")
+    return compliance.build(db, website.id, framework)
+
+
 @router.get("/{website_id}/owasp")
 def website_owasp(website_id: int, account: Admin = Depends(get_current_account), db: Session = Depends(get_db)):
     """The OWASP Top 10 coverage page for one website: checked, partly checked or not checked, from what its scans really did."""

@@ -246,6 +246,7 @@ export const api = {
   websiteScans: (id) => request(`/websites/${encodeURIComponent(id)}/scans?limit=10`),
   scanNow: (id, scanType = "standard", consentVersion = undefined) => jsonPost(`/websites/${encodeURIComponent(id)}/scan`, { scan_type: scanType, ...(consentVersion ? { consent_version: consentVersion } : {}) }),
   owaspCoverage: (id) => request(`/websites/${encodeURIComponent(id)}/owasp`),
+  compliance: (id, framework) => request(`/websites/${encodeURIComponent(id)}/compliance/${encodeURIComponent(framework)}`),
   scanDetail: (id, scanId) => request(`/websites/${encodeURIComponent(id)}/scans/${encodeURIComponent(scanId)}`),
   scanComparison: (id, scanId) => request(`/websites/${encodeURIComponent(id)}/scans/${encodeURIComponent(scanId)}/comparison`),
   acceptRisk: (id, fingerprint, reason, days) => jsonPost(`/websites/${encodeURIComponent(id)}/findings/${encodeURIComponent(fingerprint)}/accept`, { reason, days }),
