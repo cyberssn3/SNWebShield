@@ -57,7 +57,9 @@ def consume_token(db, token: str, purpose: str) -> Admin:
 
 
 def _link(path: str, token: str) -> str:
-    return f"{settings.frontend_base_url.rstrip('/')}/app/{path}?token={token}"
+    """Links in account emails (reset password, confirm email, confirm email change). PUBLIC_APP_URL, like every other email: in production it
+    is never a local address (config.py turns one into https://SITE_DOMAIN/app/)."""
+    return f"{settings.public_app_url.rstrip('/')}/{path}?token={token}"
 
 
 def _deliver(*args) -> None:
