@@ -24,6 +24,7 @@ from app.models.session import AccountSession
 from app.models.watch import Alert, AlertPreference, ScoreHistory, UptimeCheck, UptimeState
 from app.models.webhook import AlertWebhook, AlertWebhookDelivery
 from app.models.website import Website
+from app.models.badge import WebsiteBadge
 from app.services import branding
 
 # table -> (model, columns)
@@ -42,6 +43,7 @@ EXPORTED = {
     "finding_rechecks": (FindingRecheck, "scan_id website_id fingerprint check_id requested_at outcome detail"),
     "deep_scan_consents": (DeepScanConsent, "scan_id website_id consent_version accepted_at"),
     "finding_reports": (FindingReport, "website_id scan_id fingerprint check_id cve_id title severity confidence reason comment status created_at reviewed_at"),
+    "website_badges": (WebsiteBadge, "website_id enabled created_at updated_at"),
     "score_history": (ScoreHistory, "website_id scan_id scored_at score grade counts incomplete"),
     "uptime_checks": (UptimeCheck, "website_id checked_at ok status_code response_ms scheme error"),
     "uptime_states": (UptimeState, "website_id consecutive_failures is_down down_since last_checked_at last_ok_at cert_checked_at cert_not_after cert_subject"),
@@ -116,6 +118,7 @@ def build(db, account: Admin):
             archive.writestr("report_logo." + ("png" if logo[1] == "image/png" else "jpg"), logo[0])
         put("websites.json", _rows(db, "websites", Website.owner_id == me))
         for table, model in (("finding_states", FindingState), ("finding_rechecks", FindingRecheck), ("deep_scan_consents", DeepScanConsent), ("score_history", ScoreHistory),
+                             ("website_badges", WebsiteBadge),
                              ("uptime_checks", UptimeCheck), ("uptime_states", UptimeState), ("kev_alerted", KevAlerted)):
             put(f"{table}.json", _rows(db, table, model.website_id.in_(sites)))
         for scan in _rows(db, "scans", Scan.owner_id == me):      # one file per scan, so the whole history is never held in memory at once

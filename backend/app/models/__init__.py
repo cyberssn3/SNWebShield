@@ -29,3 +29,4 @@ from app.models.session import AccountSession
 from app.models.mfa import AccountMfa, LoginChallenge, MfaBackupCode
 from app.models.webhook import AlertWebhook, AlertWebhookDelivery
 from app.models.branding import ReportBranding
+from app.models.badge import WebsiteBadge

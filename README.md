@@ -12,7 +12,7 @@ What 1.0 contains, how to check each feature in the browser and what is paused o
 
 - **Accounts:** sign-up with email confirmation, sessions with CSRF protection, two-factor sign-in, change password and email, download my data, delete my account (7-day grace).
 - **Websites:** ownership by DNS TXT, file or meta tag; automatic first scan; scheduled scans; uptime and certificate monitoring.
-- **Results:** detection, vulnerabilities (NVD, OSV, end-of-life, Ubuntu data, Wordfence, pinned Nuclei templates), findings lifecycle, score and trend, PDF report (white-label on Business), alerts by email, bell and webhooks (Slack, generic).
+- **Results:** detection, vulnerabilities (NVD, OSV, end-of-life, Ubuntu data, Wordfence, pinned Nuclei templates), findings lifecycle, score and trend, PDF report (white-label on Business), alerts by email, bell and webhooks (Slack, Microsoft Teams, generic), and an optional public "Scanned by Cyberssn" badge (grade and date only; shown only for a complete, recent scan with grade B or better).
 - **Plans:** Free, Pro, Business limits from `plans.json`. Payments are built for Razorpay but switched off (`BILLING_ENABLED=false`) until the live check.
 - **Paused / later:** ZAP (off in 1.0; active checks planned for 1.1), team members: owner, member, viewer (later, v1.1), Razorpay live (later).
 - **Runs on:** this Windows computer, from `C:\SNWebShield-Run` (see "Run folder" below). Operations: [docs/RUNBOOK.md](docs/RUNBOOK.md). Demo: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
