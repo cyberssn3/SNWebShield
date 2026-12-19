@@ -152,3 +152,10 @@ test("the landing page and every page header carry the Beta tag and the beta pri
   const off = buildSite({ config: { ...config, beta: false }, plans, css, domain: "cyberssn.com" });
   assert.ok(!off["index.html"].includes('class="beta-tag"') && !off["index.html"].includes('data-testid="beta-note"'));
 });
+
+test("robots.txt lets search engines read the public pages and only keeps them out of the app and the API", () => {
+  const robots = build()["robots.txt"];
+  assert.equal(robots, "User-agent: *\nAllow: /\nDisallow: /app/\nDisallow: /api/\n\nSitemap: https://cyberssn.com/sitemap.xml\n");
+  assert.ok(!/^Disallow:\s*\/\s*$/m.test(robots));       // never "Disallow: /" (that hides the whole site)
+  assert.ok(!build()["index.html"].includes('name="robots" content="noindex"'));
+});
