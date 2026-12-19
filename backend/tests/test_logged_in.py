@@ -436,6 +436,23 @@ def test_switched_off_after_the_request_the_scan_does_not_use_the_cookie_and_del
     assert scan.result["steps"]["logged_in"] == {"state": "could_not_check", "reason": "feature_off", "pages_read": 0}
 
 
+def test_a_logged_in_scan_whose_cookie_was_swept_while_queued_says_could_not_check(api, monkeypatch):
+    quiet_outside(monkeypatch)
+    _, _, _, response = ask(api, monkeypatch)
+    scan_id = response.json()["scan"]["id"]
+    with SessionLocal() as db:
+        db.query(ScanLoginCookie).filter_by(scan_id=scan_id).update({"created_at": utc_now() - timedelta(seconds=logged_in.keep_seconds() + 1)})
+        db.commit()
+        assert logged_in.sweep(db) >= 1
+    with BackgroundServer(site_handler()) as web:
+        status = run_claimed(web.port)
+        assert not any(b"Cookie:" in r for r in web.requests)
+    with SessionLocal() as db:
+        scan = db.get(Scan, scan_id)
+    assert status == "incomplete"
+    assert scan.result["steps"]["logged_in"] == {"state": "could_not_check", "reason": "cookie_gone", "pages_read": 0}
+
+
 def test_a_scan_ended_by_a_dead_worker_or_a_removed_website_loses_its_cookie(api, monkeypatch):
     _, headers, site, response = ask(api, monkeypatch)
     scan_id = response.json()["scan"]["id"]

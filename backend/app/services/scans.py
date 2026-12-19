@@ -766,7 +766,7 @@ def execute(scan_id: str, token: str, *, resolve=ip_policy.resolve_public, verif
                 return "incomplete"
             override = website.hosting_override
             # logged-in scan: the cookie goes into memory and its row is deleted now, before any page is fetched
-            login_requested = logged_in.has_cookie(db, scan_id)
+            login_requested = logged_in.has_cookie(db, scan_id) or logged_in.was_requested(db, scan_id, website.id)
             login, login_problem = None, None
             if login_requested:
                 if not logged_in.enabled():

@@ -138,6 +138,14 @@ def load(db, scan_id: str) -> tuple[str, str] | None:
         return None
 
 
+def was_requested(db, scan_id: str, website_id: int) -> bool:
+    """Whether the owner asked for a logged-in scan, from the audit log: true even after the sweep deleted the cookie of a scan that waited too long,
+    so such a scan says "could not check the logged-in part" instead of quietly running without it."""
+    from app.models.jobs import ExecutionEvent
+    events = db.scalars(select(ExecutionEvent.detail).where(ExecutionEvent.action == "logged_in_scan_requested", ExecutionEvent.resource_id == website_id))
+    return any((detail or {}).get("scan_id") == scan_id for detail in events)
+
+
 def has_cookie(db, scan_id: str) -> bool:
     from app.models.scan import ScanLoginCookie
     return db.scalar(select(ScanLoginCookie.id).where(ScanLoginCookie.scan_id == scan_id)) is not None
