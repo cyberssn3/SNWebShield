@@ -50,7 +50,7 @@ def _own(db, account: Admin, webhook_id: int) -> AlertWebhook:
 def _listing(db, account: Admin) -> dict:
     rows = db.scalars(select(AlertWebhook).where(AlertWebhook.account_id == account.id).order_by(AlertWebhook.id))
     return {"included": webhooks.included(account), "available": webhooks.key_ready(), "max": webhooks.MAX_PER_ACCOUNT,
-            "types": [{"type": k, "label": v["label"]} for k, v in alerts.ALERT_TYPES.items()], "webhooks": [webhooks.view(h) for h in rows]}
+            "types": [{"type": k, "label": v["label"]} for k, v in alerts.WEBHOOK_TYPES.items()], "webhooks": [webhooks.view(h) for h in rows]}
 
 
 @router.get("")
@@ -79,9 +79,9 @@ def change_types(webhook_id: int, payload: Types, session: tuple = Depends(get_c
     hook = _own(db, account, webhook_id)
     reconfirm.require(db, account.id, signed_in.id)
     chosen = set(payload.alert_types)
-    if not chosen or chosen - set(alerts.ALERT_TYPES):
+    if not chosen or chosen - set(alerts.WEBHOOK_TYPES):
         raise HTTPException(422, {"code": "webhook_not_accepted", "message": "Choose at least one alert type from the list."})
-    hook.alert_types = [t for t in alerts.ALERT_TYPES if t in chosen]
+    hook.alert_types = [t for t in alerts.WEBHOOK_TYPES if t in chosen]
     engine.event(db, "webhook_changed", actor_id=account.id, detail={"webhook": hook.id, "alert_types": hook.alert_types})
     db.commit()
     return _listing(db, account)
