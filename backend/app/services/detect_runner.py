@@ -21,7 +21,7 @@ from app.core.config import settings
 from app.data.ports import SERVICE_NAMES, ports_for
 from app.services import zap_findings
 from app.services import scan_pace
-from app.services import (cdn as cdn_module, scan_notes, detect_dns, detect_exposed, detect_jslibs, detect_ports, detect_secrets, detect_subdomains, detect_tech, detect_versions, engines, logged_in,
+from app.services import (cdn as cdn_module, scan_notes, detect_dns, detect_exposed, detect_jslibs, detect_ports, detect_secrets, detect_subdomains, detect_takeover, detect_tech, detect_versions, engines, logged_in,
                           netio, pacer as pacing, shared_hosting, web_page,
                           finding as finding_format, identify)
 from app.services.scan_guard import ScanStopped
@@ -35,15 +35,17 @@ STEP_LABELS = {
     "dns": "Checking email and DNS security",
     "subdomains": "Looking up subdomains",
     "logged_in": "Checking the logged-in pages",
+    "takeover": "Checking subdomains for takeover",
 }
 STEP_NAMES = {
     "ports": "Open ports", "versions": "Service versions", "page": "Website page", "technologies": "Technologies",
-    "exposed": "Exposed files", "dns": "Email and DNS records", "subdomains": "Subdomain list", "logged_in": "Logged-in pages",
+    "exposed": "Exposed files", "dns": "Email and DNS records", "subdomains": "Subdomain list", "logged_in": "Logged-in pages", "takeover": "Subdomain takeover",
 }
 # OPTIONAL steps depend on an outside service that is not part of the security results. If one cannot check, the scan
 # still ends "completed" with this note. Every other step is CORE: any failure there makes the scan "incomplete".
 OPTIONAL_STEPS = {
     "subdomains": "Subdomain list unavailable right now (outside service didn't answer). This does not affect your security results.",
+    "takeover": "Some subdomains could not be checked for takeover this time (DNS or the subdomain did not answer). They are not called safe.",
     "nuclei": "The extra template checks (Nuclei) did not finish this time. Your built-in security results are not affected.",
     "zap": "The page-by-page web checks (ZAP) did not finish this time. Your built-in security results are not affected.",
 }
@@ -90,6 +92,7 @@ class ScanState:
     observations: dict = field(default_factory=lambda: {"exposed_file": 0, "subdomain": 0})
     exposed_rows: list = field(default_factory=list)    # exposed-file observations, read by the configuration engine
     findings: list = field(default_factory=list)        # merged findings of all engines (finding.Finding)
+    subdomain_names: list = field(default_factory=list)  # the names the subdomain step listed (detect_takeover.py looks at their aliases)
     cdn: dict | None = None                             # {"name", "evidence"} when the site is behind a CDN / WAF
     notes: list = field(default_factory=list)           # plain-language limitations of this scan (scan_notes.py)
     publish: object = None                              # set by the runner: engines call it to show partial findings at once
@@ -487,11 +490,35 @@ async def run(ctx: ScanContext, state: ScanState, guard) -> None:
         if result["status"] == "listed":
             save_observations(ctx, "subdomain", [{"key": n, "status": "listed", "data": None} for n in result["names"]])
             state.observations["subdomain"] = len(result["names"])
+            state.subdomain_names = list(result["names"])
             state.steps["subdomains"] = {"state": "ok", "found": len(result["names"]), **({"from_date": result["from_date"]} if result.get("from_date") else {})}
         else:
             state.steps["subdomains"] = {"state": "could_not_check", "reason": result.get("reason")}
 
     await stage("subdomains", subdomains_step)
+
+    # 6b. subdomain takeover: aliases (CNAME) of the listed subdomains that point to an unclaimed hosting service (detect_takeover.py)
+    async def takeover_step():
+        result = await detect_takeover.check(ctx.domain, state.subdomain_names, guard=guard)
+        if result.observations:
+            save_observations(ctx, "takeover", result.observations)
+        if result.findings:
+            state.findings = finding_format.merge(state.findings + result.findings)
+            save_findings(ctx, state.findings)
+        detail = {"checked": result.checked, "aliases": result.aliases, "possible_takeovers": len(result.findings),
+                  "not_checked": len(result.failed), "over_limit": result.over_limit}
+        if result.failed or result.over_limit:
+            state.steps["takeover"] = {"state": "could_not_check" if result.failed else "ok", "partial": True,
+                                       "reason": "some_names_not_checked" if result.failed else "too_many_names", **detail}
+        else:
+            state.steps["takeover"] = {"state": "ok", **detail}
+
+    if state.steps.get("subdomains", {}).get("state") != "ok":
+        state.steps["takeover"] = {"state": "skipped", "reason": "no_subdomain_list"}
+    elif not state.subdomain_names:
+        state.steps["takeover"] = {"state": "ok", "checked": 0, "aliases": 0, "possible_takeovers": 0, "not_checked": 0, "over_limit": 0}
+    else:
+        await stage("takeover", takeover_step)
 
     # 7+. IDENTIFY engines: they use only what the steps above found, and only the one pinned IP.
     # An engine marked `parallel` (Nuclei) starts first and runs at the same time as the others, so a slow database or a long

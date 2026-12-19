@@ -76,6 +76,10 @@ def no_internet(monkeypatch, tmp_path):
     monkeypatch.setattr(distro_data, "_spawn", no_process)
     monkeypatch.setattr(netio, "open_connection", loopback_only)
     monkeypatch.setattr(detect_dns, "lookup", no_dns)
+
+    async def no_dns_exists(name):
+        raise OSError("tests must not query real DNS")
+    monkeypatch.setattr(detect_dns, "name_exists", no_dns_exists)
     monkeypatch.setattr(settings, "crtsh_retry_seconds", 0)
     monkeypatch.setattr(settings, "log_folder", str(tmp_path / "logs"))
     monkeypatch.setattr(detect_subdomains, "fetch", no_crtsh)

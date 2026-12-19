@@ -1,0 +1,22 @@
+{
+  "_help": "Services where a subdomain that still points to them (DNS CNAME) after the account or app behind it was deleted can be claimed by someone else. 'suffixes': the CNAME target ends with one of these ('pattern': or matches this regular expression). 'nxdomain': true when the target name no longer existing in DNS is itself the sign. 'body': text the service shows for a name nobody has claimed (case-sensitive, matched in the first 64 KB). 'confidence': confirmed when the sign is reliable, possible when it can also appear for other reasons (shown as 'Needs checking'). Edit with care: a wrong entry gives false alarms. We only look; we never try to claim anything.",
+  "services": [
+    {"name": "Amazon S3", "suffixes": [], "pattern": "(^|\\.)s3([.-][a-z0-9-]+)*\\.amazonaws\\.com$", "body": ["NoSuchBucket", "The specified bucket does not exist"], "confidence": "confirmed"},
+    {"name": "Microsoft Azure", "suffixes": [".azurewebsites.net", ".cloudapp.net", ".cloudapp.azure.com", ".trafficmanager.net", ".blob.core.windows.net", ".azureedge.net", ".azure-api.net", ".azurehdinsight.net", ".azurecontainer.io", ".database.windows.net", ".azurestaticapps.net"], "nxdomain": true, "confidence": "confirmed"},
+    {"name": "GitHub Pages", "suffixes": [".github.io"], "body": ["There isn't a GitHub Pages site here."], "confidence": "possible"},
+    {"name": "Heroku", "suffixes": [".herokuapp.com", ".herokudns.com", ".herokussl.com"], "body": ["No such app", "herokucdn.com/error-pages/no-such-app.html"], "confidence": "possible"},
+    {"name": "Netlify", "suffixes": [".netlify.app", ".netlify.com"], "body": ["Not Found - Request ID:"], "confidence": "possible"},
+    {"name": "Shopify", "suffixes": [".myshopify.com"], "body": ["Sorry, this shop is currently unavailable."], "confidence": "possible"},
+    {"name": "Fastly", "suffixes": [".fastly.net"], "body": ["Fastly error: unknown domain"], "confidence": "possible"},
+    {"name": "Pantheon", "suffixes": [".pantheonsite.io"], "body": ["The gods are wise, but do not know of the site which you seek."], "confidence": "possible"},
+    {"name": "Surge.sh", "suffixes": [".surge.sh"], "body": ["project not found"], "confidence": "confirmed"},
+    {"name": "Bitbucket", "suffixes": [".bitbucket.io"], "body": ["Repository not found"], "confidence": "confirmed"},
+    {"name": "Ghost", "suffixes": [".ghost.io"], "body": ["Failed to resolve DNS path for this host"], "confidence": "possible"},
+    {"name": "Tumblr", "suffixes": ["domains.tumblr.com"], "body": ["Whatever you were looking for doesn't currently exist at this address."], "confidence": "possible"},
+    {"name": "Zendesk", "suffixes": [".zendesk.com"], "body": ["Help Center Closed"], "confidence": "possible"},
+    {"name": "ReadMe", "suffixes": [".readme.io"], "body": ["Project doesnt exist... yet!"], "confidence": "confirmed"},
+    {"name": "Unbounce", "suffixes": [".unbouncepages.com"], "body": ["The requested URL was not found on this server."], "confidence": "possible"},
+    {"name": "WordPress.com", "suffixes": [".wordpress.com"], "body": ["Do you want to register"], "confidence": "possible"},
+    {"name": "Webflow", "suffixes": [".proxy.webflow.com", ".proxy-ssl.webflow.com"], "body": ["The page you are looking for doesn't exist or has been moved."], "confidence": "possible"}
+  ]
+}

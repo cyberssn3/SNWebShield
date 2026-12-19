@@ -252,7 +252,9 @@ def test_when_all_resolvers_fail_every_record_is_could_not_check_never_missing(m
     system_lookup(monkeypatch, [TimeoutError()])
     rows = {r["key"]: r for r in asyncio.run(dns_checks.check_dns("example.com"))}
     assert {k: v["status"] for k, v in rows.items()} == {"spf": "could_not_check", "dmarc": "could_not_check", "dkim": "could_not_check",
-                                                           "caa": "could_not_check", "mx": "could_not_check"}
+                                                           "caa": "could_not_check", "mx": "could_not_check", "mta_sts": "could_not_check",
+                                                           "tls_rpt": "could_not_check", "bimi": "could_not_check", "dnssec": "could_not_check",
+                                                           "spoofing": "could_not_check"}
 
 
 def test_dkim_gives_up_after_three_failures_in_a_row_instead_of_waiting_through_every_selector(monkeypatch):
@@ -289,3 +291,53 @@ def test_a_scan_with_a_flaky_resolver_completes_instead_of_going_incomplete(monk
     assert state.incomplete_steps() == []
     state.steps = {"dns": {"state": "could_not_check", "unchecked": ["dmarc"]}}
     assert state.incomplete_steps() == ["dns"]
+
+
+# ---- MTA-STS, TLS-RPT, BIMI, DNSSEC and "Can others send fake email as you?" ----
+
+def test_the_email_extras_are_read_and_a_clean_empty_answer_is_missing(monkeypatch):
+    rows, _ = check(monkeypatch, {**GOOD, ("_mta-sts.example.com", "TXT"): ["v=STSv1; id=20261219"], ("_smtp._tls.example.com", "TXT"): ["v=TLSRPTv1; rua=mailto:t@example.com"],
+                                  ("default._bimi.example.com", "TXT"): ["v=BIMI1; l=https://example.com/logo.svg"], ("example.com", "DS"): ["2371 13 2 ABCD"]})
+    assert all(rows[k]["status"] == "present" for k in ("mta_sts", "tls_rpt", "bimi", "dnssec"))
+    rows, _ = check(monkeypatch, GOOD)
+    assert all(rows[k]["status"] == "missing" for k in ("mta_sts", "tls_rpt", "bimi", "dnssec"))
+
+
+def test_a_failed_extra_lookup_is_could_not_check(monkeypatch):
+    rows, _ = check(monkeypatch, {**GOOD, ("_mta-sts.example.com", "TXT"): TimeoutError(), ("example.com", "DS"): OSError()})
+    assert rows["mta_sts"]["status"] == "could_not_check" and rows["dnssec"]["status"] == "could_not_check"
+
+
+def answer(monkeypatch, table):
+    rows, _ = check(monkeypatch, table)
+    return rows["spoofing"]
+
+
+def test_reject_with_strict_spf_is_hard_to_fake(monkeypatch):
+    row = answer(monkeypatch, GOOD)
+    assert row["status"] == "present" and row["data"]["answer"] == "hard"
+
+
+def test_dmarc_none_or_missing_means_yes(monkeypatch):
+    none = {**GOOD, ("_dmarc.example.com", "TXT"): ["v=DMARC1; p=none"]}
+    assert answer(monkeypatch, none)["data"]["answer"] == "yes"
+    missing = {k: v for k, v in GOOD.items() if k[0] != "_dmarc.example.com"}
+    row = answer(monkeypatch, missing)
+    assert row["data"]["answer"] == "yes" and any("no DMARC" in r for r in row["data"]["reasons"])
+
+
+def test_spf_plus_all_is_always_yes(monkeypatch):
+    table = {**GOOD, ("example.com", "TXT"): ["v=spf1 +all"]}
+    row = answer(monkeypatch, table)
+    assert row["data"]["answer"] == "yes" and any("+all" in r for r in row["data"]["reasons"])
+
+
+def test_the_answer_is_unknown_when_spf_or_dmarc_could_not_be_read(monkeypatch):
+    table = {**GOOD, ("_dmarc.example.com", "TXT"): TimeoutError()}
+    assert answer(monkeypatch, table) == {"key": "spoofing", "status": "could_not_check", "data": {"answer": "unknown"}}
+
+
+def test_a_domain_without_mail_is_told_how_to_lock_it(monkeypatch):
+    table = {("example.com", "TXT"): ["v=spf1 ~all"]}
+    row = answer(monkeypatch, table)
+    assert any("v=spf1 -all" in r for r in row["data"]["reasons"])
