@@ -5,14 +5,18 @@ Model (updated 3 Dec 2026):
     problem. Its severity is the worst inside it.
   * DIMINISHING POINTS: the first problem of a severity costs its weight, each further one half the previous (so a severity never costs more than twice its weight).
   * CAPPED BY THE WORST: one Critical caps the score at 59, High at 74, Medium at 89; each further one of that severity lowers the cap by 5 (floors 40, 60, 75).
+  * HEADERS: when both HSTS and CSP are missing on a site whose owner can set headers, the best grade is B (19 Dec 2026). Not on GitHub Pages (host-managed).
 Only OPEN, CONFIRMED problems the owner controls count. "Needs checking", Info, host-managed ("Ask your hosting provider"), fixed and accepted findings do not.
 A score from a scan that did not finish is marked `incomplete`: it can only be too good, never too bad.
 """
 from app.core.config import settings
 
 SEVERITIES = ("critical", "high", "medium", "low")
-MODEL = 2      # stored with each scan; a scan without it was scored with the old model
-MODEL_NOTE = "Scoring updated 3 Dec 2026: older scans are shown with the new model."
+MODEL = 3      # stored with each scan; a scan without it was scored with an older model
+MODEL_NOTE = "Scoring updated 19 Dec 2026: older scans are shown with the new model."
+# Both missing on a site whose owner can set headers: the best grade is B (owner decision, 19 Dec 2026). Where the host does not let the owner set headers
+# (GitHub Pages) the two findings are host-managed, so they are not counted here and the report gives that reason instead.
+HEADER_CAP_KEYS = ("header:hsts-missing", "header:csp-missing")
 CATEGORIES = (("software", "Software updates"), ("services", "Exposed services"), ("web", "Web settings"), ("wordpress", "WordPress"))
 
 
@@ -156,10 +160,16 @@ def summarize(findings, *, incomplete: bool = False, excluded=lambda item: False
                 if key not in problems or SEVERITIES.index(severity) < SEVERITIES.index(problems[key]):
                     problems[key] = severity
     score, penalty = score_of(list(problems.values()))
+    header_cap = all(key in problems for key in HEADER_CAP_KEYS)
+    best_b = settings.grade_a_min - 1
+    if header_cap:
+        score = min(score, best_b)
     categories = []
     for key, label in CATEGORIES:
         inside = [severity for problem, severity in problems.items() if category(problem) == key]
         part = score_of(inside)[0]
+        if header_cap and key == "web":
+            part = min(part, best_b)
         categories.append({"key": key, "label": label, "score": part, "grade": grade_for(part), "problems": len(inside)})
     sure = [severity for severity, confirmed in host if confirmed]
     hosting = {"count": len(host), "worst": min((s for s, _ in host), key=SEVERITIES.index) if host else None, "confirmed": len(sure),
@@ -167,4 +177,5 @@ def summarize(findings, *, incomplete: bool = False, excluded=lambda item: False
     return {"score": score, "grade": grade_for(score), "counts": counts, "needs_checking": needs_checking,
             "confirmed": sum(counts[k] for k in SEVERITIES), "incomplete": bool(incomplete), "set_aside": set_aside, "weights": weights(), "caps": caps(),
             "penalty": penalty, "problems": {"total": len(problems), **{level: sum(1 for s in problems.values() if s == level) for level in SEVERITIES}},
-            "categories": categories, "host": hosting, "cap_step": settings.score_cap_step, "floors": floors()}
+            "categories": categories, "host": hosting, "cap_step": settings.score_cap_step, "floors": floors(),
+            "header_cap": {"applied": header_cap, "best": best_b}}

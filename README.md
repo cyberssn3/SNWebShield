@@ -291,13 +291,15 @@ After the switch the live data is the run folder's database; the editing folder 
 
 ## Score and shared hosting
 
+Headers: if both HSTS and a Content Security Policy are missing and you can set headers (your own server, shared hosting, Netlify, Vercel, Cloudflare Pages), the best grade is B. On GitHub Pages, which cannot set headers, there is no cap and the report says why.
+
 Static hosts: GitHub Pages, Netlify and Vercel are recognised from their own response headers, and Cloudflare Pages from a `*.pages.dev` name. The provider runs the server, so server findings are listed for the provider and not scored. Where the host lets you set headers (Netlify, Vercel, Cloudflare Pages) missing headers stay in your score; on GitHub Pages, which cannot set headers, they are listed with that reason. The grade also states which areas it covers and which could not be checked.
 
 Exposed secrets: besides the fixed list of exposed files (now including `.git/config`, `.env` variants, config and SQL backups, `.htpasswd`, `.aws/credentials`, `id_rsa`), each scan reads the page and up to 12 scripts of the same website and looks for API keys, tokens, private keys and database passwords by pattern. Nothing leaves the scan; the secret itself is never stored or shown, only its kind, the file, a count and a short fingerprint. A script we could not read is listed as not checked.
 
 JavaScript libraries: besides the file name, the scan reads the version banner inside the site's own scripts, so a renamed or bundled jQuery, Bootstrap, Lodash, Moment.js, AngularJS, Vue, React, Handlebars, DOMPurify, Axios or Underscore still gets its real version checked against the public OSV database (the same lookup as before).
 
-Beta: set `BETA_PRO_UNTIL=2027-03-31` (any date) in the server's settings file and every account on the Free plan scans with Pro limits until the end of that day, with Deep scan off and the Free plan's number of websites and history. Take the line out (or let the date pass) and the Free plan applies again by itself. Set `IS_BETA` in `frontend/src/lib/brand.js` and `"beta"` in `frontend/site/site.config.json` to false to remove the Beta tags.
+Beta: set `BETA_PRO_UNTIL=2027-03-31` (any date) in the server's settings file and every account on the Free plan scans with Pro limits until the end of that day, with Deep scan and the full port scan off and the Free plan's number of websites and history. Take the line out (or let the date pass) and the Free plan applies again by itself. Set `IS_BETA` in `frontend/src/lib/brand.js` and `"beta"` in `frontend/site/site.config.json` to false to remove the Beta tags.
 The score counts each thing to fix once and covers only what you control. Parts run by your hosting provider or platform are listed under *Ask your hosting provider* and are not scored. See `docs/COMPATIBILITY.md`. Updating needs migration 0029 (back up first).
 
 ## Logs
