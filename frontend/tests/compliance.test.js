@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FRAMEWORKS, complianceSummary, complianceView } from "../src/lib/compliance.js";
+import { FRAMEWORKS, shownFrameworks, complianceSummary, complianceView } from "../src/lib/compliance.js";
 import { TABS } from "../src/lib/report.js";
 
 const read = name => readFileSync(new URL(`../src/${name}`, import.meta.url), "utf8");
@@ -17,6 +17,13 @@ test("the summary says which scan and when it did not finish", () => {
   assert.match(text, /scan of 2026-12-19 \(it did not finish/);
   assert.match(text, /2 with problems, 3 with no problem seen, 1 not checked, 8 not covered/);
   assert.match(complianceSummary({ last_scan: null, counts: {} }), /No scan has finished yet/);
+});
+
+test("CERT-In gets a button only when the server lists it", () => {
+  assert.deepEqual(shownFrameworks({ available: ["iso27001"] }).map(f => f.id), ["iso27001"]);
+  assert.deepEqual(shownFrameworks(null).map(f => f.id), ["iso27001"]);
+  assert.deepEqual(shownFrameworks({ available: ["iso27001", "certin"] }).map(f => f.id), ["iso27001", "certin"]);
+  assert.match(read("ComplianceView.jsx"), /shownFrameworks\(data\)\.length > 1 &&/);
 });
 
 test("the tab exists for ISO 27001 and CERT-In and always shows the disclaimer", () => {

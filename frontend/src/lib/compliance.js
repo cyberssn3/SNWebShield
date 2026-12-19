@@ -1,6 +1,12 @@
 // The compliance tab: plain words for each answer. Never "compliant" or "passed": an outside scan cannot say that.
 export const FRAMEWORKS = [{ id: "iso27001", label: "ISO 27001" }, { id: "certin", label: "CERT-In" }];
 
+// Only the frameworks the server lists in "available" get a button (CERT-In is hidden until its wording is reviewed). Nothing listed: ISO 27001 only.
+export function shownFrameworks(data) {
+  const available = Array.isArray(data?.available) ? data.available : ["iso27001"];
+  return FRAMEWORKS.filter(f => available.includes(f.id));
+}
+
 const VIEW = {
   problems: { label: "Problems found", tone: "bad" },
   no_problem_seen: { label: "No problem seen", tone: "ok" },

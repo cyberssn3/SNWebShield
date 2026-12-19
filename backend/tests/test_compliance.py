@@ -73,7 +73,8 @@ def test_the_api_builds_from_the_latest_scan_and_only_for_the_owner(client):
     assert rows["5.14"]["status"] == "problems" and "DMARC" in rows["5.14"]["detail"]
     assert rows["8.12"]["status"] == "no_problem_seen" and rows["5.1"]["status"] == "not_covered"
     assert "not a compliance certificate" in iso.json()["disclaimer"]
-    assert client.get(f"/api/v1/websites/{site}/compliance/certin", headers=headers).json()["controls"][0]["status"] == "not_covered"
+    assert iso.json()["available"] == ["iso27001"]
+    assert client.get(f"/api/v1/websites/{site}/compliance/certin", headers=headers).status_code == 404
     assert client.get(f"/api/v1/websites/{site}/compliance/soc2", headers=headers).status_code == 404
     _, _, stranger = account_headers(client)
     assert client.get(f"/api/v1/websites/{site}/compliance/iso27001", headers=stranger).status_code in (403, 404)
@@ -84,3 +85,31 @@ def test_a_website_without_a_finished_scan_shows_not_checked_not_clean(client):
     owner, _, headers, site, _ = verified_site(client)
     rows = client.get(f"/api/v1/websites/{site}/compliance/iso27001", headers=headers).json()["controls"]
     assert {r["status"] for r in rows} == {"not_checked", "not_covered"}
+
+
+def test_cert_in_is_hidden_until_the_setting_turns_it_on(client, monkeypatch):
+    from app.core.config import settings
+    assert settings.compliance_certin_enabled is False
+    owner, _, headers, site, _ = verified_site(client)
+    assert client.get(f"/api/v1/websites/{site}/compliance/certin", headers=headers).status_code == 404
+    monkeypatch.setattr(settings, "compliance_certin_enabled", True)
+    response = client.get(f"/api/v1/websites/{site}/compliance/certin", headers=headers)
+    assert response.status_code == 200 and response.json()["available"] == ["iso27001", "certin"]
+    assert response.json()["controls"][0]["status"] == "not_covered"
+
+
+# The official Annex A titles of the controls we list, kept here only to prove that none of them is shown to customers.
+OFFICIAL_TITLES = {"information transfer", "management of technical vulnerabilities", "configuration management", "data leakage prevention",
+                   "networks security", "security of network services", "use of cryptography", "application security requirements", "secure coding",
+                   "policies for information security", "access control", "information security incident management planning and preparation",
+                   "information security awareness, education and training", "secure authentication", "information backup", "logging",
+                   "monitoring activities"}
+
+
+def test_iso_controls_show_numbers_and_our_own_short_names_never_the_standard_text():
+    spec = compliance.load()["frameworks"]["iso27001"]
+    assert len(spec["controls"]) == len(OFFICIAL_TITLES)
+    for control in spec["controls"]:
+        assert control["name"].strip().lower() not in OFFICIAL_TITLES, control["id"]
+        assert len(control["name"]) <= 40
+    assert "our own" in spec["source_note"] and "not the wording of the standard" in spec["source_note"]

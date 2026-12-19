@@ -4,25 +4,25 @@
   "frameworks": {
     "iso27001": {
       "name": "ISO/IEC 27001:2022 (Annex A)",
-      "source_note": "Control numbers and names follow the public Annex A list of ISO/IEC 27001:2022. Only the controls an outside scan can say something about are mapped; the rest are listed as not covered.",
+      "source_note": "Control numbers refer to Annex A of ISO/IEC 27001:2022. The short names are our own plain descriptions, not the wording of the standard; read the standard itself for the control text. Only the controls an outside scan can say something about are mapped; the rest are listed as not covered.",
       "controls": [
-        {"id": "5.14", "name": "Information transfer", "what": "Email domain protection (SPF, DKIM, DMARC)", "dns": ["spf", "dkim", "dmarc"], "steps": ["dns"]},
-        {"id": "8.8", "name": "Management of technical vulnerabilities", "what": "Known vulnerabilities and end-of-life software we could identify", "checks": ["cve:", "cve-more:", "cve-group:", "eol:", "wp-", "nuclei"], "steps": ["vulnerabilities"]},
-        {"id": "8.9", "name": "Configuration management", "what": "Security headers, cookie flags, cross-origin settings and version disclosure", "checks": ["header:", "cookie:", "cors:", "disclosure:"], "steps": ["configuration"]},
-        {"id": "8.12", "name": "Data leakage prevention", "what": "Exposed files, backups and folder listings", "checks": ["exposed:"], "steps": ["exposed"]},
-        {"id": "8.20", "name": "Networks security", "what": "Open ports reachable from the internet", "checks": ["port:"], "steps": ["ports"]},
-        {"id": "8.21", "name": "Security of network services", "what": "Services and their encryption settings", "checks": ["port:", "tls:"], "steps": ["ports", "configuration"]},
-        {"id": "8.24", "name": "Use of cryptography", "what": "HTTPS, certificates, TLS versions and ciphers, HSTS, secure cookies", "checks": ["tls:", "http:no-https", "http:no-redirect", "http:mixed-content", "header:hsts-missing", "cookie:no-secure"], "steps": ["configuration"]},
-        {"id": "8.26", "name": "Application security requirements", "what": "Browser protection headers and cookie settings", "checks": ["header:csp-missing", "header:xfo-missing", "header:xcto-missing", "cookie:", "cors:"], "steps": ["configuration"]},
-        {"id": "8.28", "name": "Secure coding", "what": "Secrets left in public scripts", "checks": ["exposed:js-secret-"], "steps": ["exposed"]},
-        {"id": "5.1", "name": "Policies for information security"},
-        {"id": "5.15", "name": "Access control"},
-        {"id": "5.24", "name": "Information security incident management planning and preparation"},
-        {"id": "6.3", "name": "Information security awareness, education and training"},
-        {"id": "8.5", "name": "Secure authentication"},
-        {"id": "8.13", "name": "Information backup"},
-        {"id": "8.15", "name": "Logging"},
-        {"id": "8.16", "name": "Monitoring activities"}
+        {"id": "5.14", "name": "Email sent in your domain's name", "what": "Email domain protection (SPF, DKIM, DMARC)", "dns": ["spf", "dkim", "dmarc"], "steps": ["dns"]},
+        {"id": "8.8", "name": "Known flaws and outdated software", "what": "Known vulnerabilities and end-of-life software we could identify", "checks": ["cve:", "cve-more:", "cve-group:", "eol:", "wp-", "nuclei"], "steps": ["vulnerabilities"]},
+        {"id": "8.9", "name": "Server and site settings", "what": "Security headers, cookie flags, cross-origin settings and version disclosure", "checks": ["header:", "cookie:", "cors:", "disclosure:"], "steps": ["configuration"]},
+        {"id": "8.12", "name": "Files that should not be public", "what": "Exposed files, backups and folder listings", "checks": ["exposed:"], "steps": ["exposed"]},
+        {"id": "8.20", "name": "Open network ports", "what": "Open ports reachable from the internet", "checks": ["port:"], "steps": ["ports"]},
+        {"id": "8.21", "name": "Services and their encryption", "what": "Services and their encryption settings", "checks": ["port:", "tls:"], "steps": ["ports", "configuration"]},
+        {"id": "8.24", "name": "Encryption in transit", "what": "HTTPS, certificates, TLS versions and ciphers, HSTS, secure cookies", "checks": ["tls:", "http:no-https", "http:no-redirect", "http:mixed-content", "header:hsts-missing", "cookie:no-secure"], "steps": ["configuration"]},
+        {"id": "8.26", "name": "Browser-side protections", "what": "Browser protection headers and cookie settings", "checks": ["header:csp-missing", "header:xfo-missing", "header:xcto-missing", "cookie:", "cors:"], "steps": ["configuration"]},
+        {"id": "8.28", "name": "Secrets in public code", "what": "Secrets left in public scripts", "checks": ["exposed:js-secret-"], "steps": ["exposed"]},
+        {"id": "5.1", "name": "Written security rules"},
+        {"id": "5.15", "name": "Who can access what"},
+        {"id": "5.24", "name": "Being ready for a security incident"},
+        {"id": "6.3", "name": "Staff security know-how"},
+        {"id": "8.5", "name": "Login protection"},
+        {"id": "8.13", "name": "Keeping backups"},
+        {"id": "8.15", "name": "Keeping records of activity"},
+        {"id": "8.16", "name": "Watching for unusual activity"}
       ]
     },
     "certin": {

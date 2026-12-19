@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { ScrollText } from "lucide-react";
 import { api } from "./lib/api.js";
-import { FRAMEWORKS, complianceSummary, complianceView } from "./lib/compliance.js";
+import { FRAMEWORKS, shownFrameworks, complianceSummary, complianceView } from "./lib/compliance.js";
 
-// ISO 27001 and CERT-In: what the latest scan saw for each control. Evidence for a few controls, never a compliance verdict.
+// ISO 27001 (and CERT-In when the server turns it on): what the latest scan saw for each control. Evidence for a few controls, never a compliance verdict.
 export default function ComplianceView({ site, refreshKey }) {
   const [framework, setFramework] = useState(FRAMEWORKS[0].id);
   const [data, setData] = useState(null), [error, setError] = useState("");
@@ -14,9 +14,9 @@ export default function ComplianceView({ site, refreshKey }) {
     return () => { alive = false; };
   }, [site.id, framework, refreshKey]);
   return <section className="panel sw-owasp" data-testid="compliance-tab" aria-label="Compliance view">
-    <div className="sw-billing-toggle" role="group" aria-label="Framework">{FRAMEWORKS.map(f =>
+    {shownFrameworks(data).length > 1 && <div className="sw-billing-toggle" role="group" aria-label="Framework">{shownFrameworks(data).map(f =>
       <button key={f.id} type="button" className={framework === f.id ? "secondary-button active" : "secondary-button"} aria-pressed={framework === f.id}
-        onClick={() => setFramework(f.id)}>{f.label}</button>)}</div>
+        onClick={() => setFramework(f.id)}>{f.label}</button>)}</div>}
     {error && <div className="form-error" role="alert">{error}</div>}
     {!error && !data && <div className="loading-rows"><div /><div /></div>}
     {data && <>

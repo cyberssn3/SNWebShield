@@ -14,6 +14,12 @@ from app.models.scan import Scan, ScanFinding, ScanObservation
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "compliance_map.json"
 FRAMEWORKS = ("iso27001", "certin")
+
+
+def available() -> list:
+    """The frameworks shown to customers. CERT-In stays hidden (COMPLIANCE_CERTIN_ENABLED=false) until its wording is reviewed."""
+    from app.core.config import get_settings
+    return [f for f in FRAMEWORKS if f != "certin" or get_settings().compliance_certin_enabled]
 SEVERITIES = ("critical", "high", "medium", "low", "info")
 FINISHED = ("completed", "incomplete")
 
@@ -54,7 +60,7 @@ def control_status(control: dict, steps: dict, findings: list, dns: dict) -> dic
 
 
 def build(db, website_id: int, framework: str) -> dict:
-    if framework not in FRAMEWORKS:
+    if framework not in available():
         raise ValueError("unknown_framework")
     data = load()
     spec = data["frameworks"][framework]
@@ -75,5 +81,5 @@ def build(db, website_id: int, framework: str) -> dict:
             rows.append({"id": control["id"], "name": control["name"], "what": control.get("what"), **control_status(control, steps, findings, dns)})
     counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("problems", "no_problem_seen", "not_checked", "not_covered")}
     return {"framework": framework, "name": spec["name"], "source_note": spec["source_note"], "disclaimer": data["disclaimer"], "controls": rows,
-            "counts": counts, "last_scan": (scan.ended_at or scan.requested_at).date().isoformat() if scan else None,
+            "counts": counts, "available": available(), "last_scan": (scan.ended_at or scan.requested_at).date().isoformat() if scan else None,
             "incomplete": bool(scan and scan.status == "incomplete")}
